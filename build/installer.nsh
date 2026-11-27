@@ -1,21 +1,13 @@
-; CodeWall 3D - Windows installer customization.
-; A real optional component is displayed on the Components page.
-; It is checked by default, and the user may clear it.
+; CodeWall 3D - Windows assisted installer.
+; Keep the optional desktop shortcut as a real install section so the
+; Components page remains interactive and the selection is honored.
 !macro customHeader
   Section "Ярлык CodeWall 3D на рабочем столе" SecDesktopShortcut
+    CreateShortCut "$DESKTOP\\CodeWall 3D.lnk" "$INSTDIR\\${APP_EXECUTABLE_FILENAME}"
   SectionEnd
 !macroend
 
-; Show the Components page immediately after the installation-folder page.
+; This page is inserted after the directory picker and before installation.
 !macro customPageAfterChangeDir
   !insertmacro MUI_PAGE_COMPONENTS
-!macroend
-
-; The application files have been copied by this point, so the shortcut target exists.
-!macro customInstall
-  SectionGetFlags ${SecDesktopShortcut} $0
-  IntOp $0 $0 & ${SF_SELECTED}
-  IntCmp $0 0 desktopShortcutDone
-  CreateShortCut "$DESKTOP\\CodeWall 3D.lnk" "$INSTDIR\\${APP_EXECUTABLE_FILENAME}"
-  desktopShortcutDone:
 !macroend
