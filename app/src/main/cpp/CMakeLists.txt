@@ -10,10 +10,6 @@ set(ENGINE_SOURCES
     engine/Engine.cpp
     engine/Renderer.cpp
     engine/CameraControllers.cpp
-    engine/PostProcessPipeline.cpp
-    engine/ParticleSystem.cpp
-    engine/ModelLoader.cpp
-    engine/UBO.cpp
     jni/engine_jni.cpp
 )
 
@@ -22,7 +18,6 @@ add_library(codewall_engine SHARED ${ENGINE_SOURCES})
 target_include_directories(codewall_engine PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/engine
-    ${CMAKE_CURRENT_SOURCE_DIR}/third_party
 )
 
 find_library(log-lib log)
