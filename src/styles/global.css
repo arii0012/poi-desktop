@@ -188,3 +188,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 :root[data-theme="aurora"] .app-root { box-shadow:0 20px 70px rgba(30,10,60,.42),inset 0 1px rgba(255,255,255,.12); }
 :root[data-theme="neon"] .app-root { box-shadow:0 0 0 1px rgba(255,79,216,.10),0 18px 60px rgba(0,0,0,.5); }
 :root[data-theme="minimal"] .app-root { box-shadow:0 12px 40px rgba(0,0,0,.28); }
+
+
+/* Explicit desktop layer ordering: WebGL background must never cover React controls. */
+.app-root { position: relative; isolation: isolate; }
+.sidebar { z-index: 100 !important; }
+.color-studio { z-index: 90 !important; }
+.overlay-widgets { z-index: 80 !important; }
+.window-titlebar { z-index: 5000 !important; }
+.welcome-root { z-index: 6000 !important; }
