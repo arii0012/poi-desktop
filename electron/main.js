@@ -30,6 +30,8 @@ function createWindow() {
     height: Math.min(920, height),
     minWidth: 960,
     minHeight: 640,
+    frame: false,
+    autoHideMenuBar: true,
     backgroundColor: '#0a0c14',
     show: false,
     webPreferences: {
@@ -40,8 +42,12 @@ function createWindow() {
     },
   });
 
+  mainWindow.setMenuBarVisibility(false);
   if (isDev) mainWindow.loadURL('http://localhost:5173');
   else mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
+
+  mainWindow.on('maximize', () => mainWindow?.webContents.send('window-maximized', true));
+  mainWindow.on('unmaximize', () => mainWindow?.webContents.send('window-maximized', false));
 
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();
@@ -78,6 +84,7 @@ function createTray() {
 }
 
 app.whenReady().then(() => {
+  Menu.setApplicationMenu(null);
   createWindow();
   createTray();
 
@@ -206,4 +213,20 @@ ipcMain.handle('open-texture-dialog', async () => {
   const ext = path.extname(filePaths[0]).toLowerCase();
   const mime = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
   return { ok: true, dataUrl: `data:${mime};base64,${buf.toString('base64')}`, path: filePaths[0] };
+});
+
+
+ipcMain.handle('window-minimize', () => {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.minimize();
+  return true;
+});
+ipcMain.handle('window-toggle-maximize', () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return false;
+  if (mainWindow.isMaximized()) mainWindow.unmaximize();
+  else mainWindow.maximize();
+  return mainWindow.isMaximized();
+});
+ipcMain.handle('window-close', () => {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.close();
+  return true;
 });
