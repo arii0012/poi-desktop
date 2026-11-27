@@ -212,7 +212,9 @@ export default function App() {
     ? weather
     : { temp: 0, weatherCode: clockIsDay ? 0 : 1, isDay: clockIsDay, wind: 0, humidity: 50, description: clockIsDay ? 'Day' : 'Night' };
 
-  const showUI = !isWallpaper && !showWelcome;
+  // Keep the studio mounted while the first-run welcome card is shown.
+  // Hiding the entire UI here caused the app to appear briefly and then vanish.
+  const showUI = !isWallpaper;
 
   return (
     <div className="app-root" style={{ width: '100%', height: '100%', position: 'relative' }}>
