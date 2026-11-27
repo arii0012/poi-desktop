@@ -60,6 +60,7 @@ export function GlassySidebar({
   autostart, onToggleAutostart, onCheckUpdates, onImportTexture,
 }: Props) {
   const [open, setOpen] = useState(true);
+  const [altushkaButtonVisible, setAltushkaButtonVisible] = useState(true);
   const L = (k: Parameters<typeof t>[1]) => t(lang, k);
 
   return (
@@ -157,6 +158,19 @@ export function GlassySidebar({
             <button className="set-wallpaper-btn" style={{ marginTop: 8, background: '#2a3348' }} onClick={onToggleLang}>
               {L('language')}: {lang.toUpperCase()}
             </button>
+            {altushkaButtonVisible && (
+              <button
+                className="set-wallpaper-btn altushka-prank-btn"
+                style={{ marginTop: 8 }}
+                onClick={() => {
+                  setAltushkaButtonVisible(false);
+                  (window as any).codewall?.openExternal?.('https://www.google.com/search?q=%D0%94%D0%B0%D0%B9%D0%B2%D0%B8%D0%BD%D1%87%D0%B8%D0%BA');
+                }}
+                title={lang === 'ru' ? 'Одноразовая шуточная кнопка' : 'One-time joke button'}
+              >
+                💘 {lang === 'ru' ? 'Найти альтушку' : 'Find an alt girl'}
+              </button>
+            )}
             <div className="hint">Ctrl+H hub · Ctrl+←/→ presets</div>
           </div>
         )}
