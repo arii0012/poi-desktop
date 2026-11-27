@@ -175,3 +175,31 @@ export function createSunRaysMaterial(): THREE.ShaderMaterial {
     `,
   });
 }
+
+
+/** Dedicated autumn leaves field */
+export function createLeavesParticles(count = 500) {
+  const { points, update: baseUpdate } = createWeatherParticles('clouds', count);
+  const mat = points.material as THREE.PointsMaterial;
+  mat.color.set(0xc45a1a);
+  mat.size = 0.1;
+  mat.opacity = 0.9;
+  const update = (t: number, intensity: number) => {
+    baseUpdate(t, intensity * 0.6);
+    points.rotation.y = t * 0.02;
+  };
+  return { points, update };
+}
+
+/** Fine dust / pollen */
+export function createDustParticles(count = 900) {
+  const { points, update: baseUpdate } = createWeatherParticles('clear', count);
+  const mat = points.material as THREE.PointsMaterial;
+  mat.color.set(0xd4c4a0);
+  mat.size = 0.022;
+  mat.opacity = 0.5;
+  const update = (t: number, intensity: number) => {
+    baseUpdate(t * 0.5, intensity * 0.4);
+  };
+  return { points, update };
+}

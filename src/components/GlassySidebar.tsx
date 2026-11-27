@@ -30,6 +30,10 @@ const ITEMS: { id: string; label: string; icon: string; kind?: 'feature' | 'acti
   { id: 'scenePlanet', label: 'Planet', icon: '🌍' },
   { id: 'sceneOcean', label: 'Ocean', icon: '🌊' },
   { id: 'sceneParticles', label: 'Particles', icon: '✨' },
+  { id: 'sceneLeaves', label: 'Leaves', icon: '🍂' },
+  { id: 'sceneDust', label: 'Dust', icon: '🌫️' },
+  { id: 'dimUnderIcons', label: 'Dim icons', icon: '🌑' },
+  { id: 'autoPauseGame', label: 'Auto-pause', icon: '🎮' },
   { id: 'scenePbr', label: 'PBR Sphere', icon: '🔮' },
   { id: 'audioReactive', label: 'Audio React', icon: '🎵' },
   { id: 'widgetClock', label: 'Clock', icon: '🕐' },
@@ -106,6 +110,16 @@ export function GlassySidebar({
                 disabled={recording}
               >
                 {recording ? `Recording ${Math.round((recordProgress || 0) * 100)}%` : 'Export WebM (5s)'}
+              </button>
+            )}
+            {onExportVideo && (
+              <button
+                className="set-wallpaper-btn"
+                style={{ marginTop: 8, background: recording ? '#333' : 'linear-gradient(135deg,#f39c12,#e67e22)' }}
+                onClick={() => (window as any).__codewallTimelapse?.()}
+                disabled={recording}
+              >
+                Timelapse 20s
               </button>
             )}
             <div className="hint">Ctrl+←/→ presets · Ctrl+Space pause · Ctrl+Shift+E video</div>

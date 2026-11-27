@@ -8,6 +8,7 @@ const {
   listWallpaperWindows,
   setWallpaperPaused,
 } = require('./wallpaper');
+const { startGamePauseWatch, stopGamePauseWatch } = require('./gamePause');
 
 const isDev = !app.isPackaged;
 let mainWindow = null;
@@ -43,10 +44,19 @@ function createWindow() {
   });
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+  createWindow();
+  startGamePauseWatch((isFullscreen) => {
+    setWallpaperPaused(null, isFullscreen);
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('game-fullscreen', isFullscreen);
+    }
+  });
+});
 
 app.on('window-all-closed', () => {
   stopLiveWallpaper(null);
+  stopGamePauseWatch();
   if (process.platform !== 'darwin') app.quit();
 });
 

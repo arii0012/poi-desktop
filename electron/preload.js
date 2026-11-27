@@ -15,4 +15,7 @@ contextBridge.exposeInMainWorld('codewall', {
   onWallpaperPause: (cb) => {
     ipcRenderer.on('wallpaper-pause', (_e, v) => cb(v));
   },
+  onGameFullscreen: (cb) => {
+    ipcRenderer.on('game-fullscreen', (_e, v) => cb(v));
+  },
 });

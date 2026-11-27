@@ -1,5 +1,6 @@
 import type { WeatherSettings } from '../hooks/useWeather';
 import type { WeatherData } from '../hooks/useWeather';
+import type { WeatherIntensity } from '../types';
 import './Panel.css';
 
 interface Props {
@@ -8,9 +9,11 @@ interface Props {
   onChange: (s: WeatherSettings) => void;
   onClose: () => void;
   onRefresh: () => void;
+  intensity: WeatherIntensity;
+  onIntensity: (i: WeatherIntensity) => void;
 }
 
-export function WeatherPanel({ settings, data, onChange, onClose, onRefresh }: Props) {
+export function WeatherPanel({ settings, data, onChange, onClose, onRefresh, intensity, onIntensity }: Props) {
   return (
     <div className="panel-overlay" onClick={onClose}>
       <div className="panel glass" onClick={(e) => e.stopPropagation()}>
@@ -72,6 +75,32 @@ export function WeatherPanel({ settings, data, onChange, onClose, onRefresh }: P
               </button>
             ))}
           </div>
+        </div>
+
+        
+        <div className="panel-section">
+          <label className="panel-label">Intensity</label>
+          {([
+            ['precip', 'Rain / Snow'],
+            ['aurora', 'Aurora'],
+            ['wind', 'Wind'],
+            ['rays', 'Sun rays'],
+          ] as const).map(([key, label]) => (
+            <div key={key} className="slider-row">
+              <span>{label}</span>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                value={intensity[key]}
+                onChange={(e) =>
+                  onIntensity({ ...intensity, [key]: Number(e.target.value) })
+                }
+              />
+              <span className="slider-val">{Math.round(intensity[key] * 100)}%</span>
+            </div>
+          ))}
         </div>
 
         {data && (

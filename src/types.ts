@@ -20,18 +20,30 @@ export interface FeatureFlags {
   scenePbr: boolean;
   scenePlanet: boolean;
   sceneOcean: boolean;
+  sceneLeaves: boolean;
+  sceneDust: boolean;
   audioReactive: boolean;
   widgetClock: boolean;
   widgetDate: boolean;
   widgetMusic: boolean;
   widgetFps: boolean;
+  autoPauseGame: boolean;
+  dimUnderIcons: boolean;
 }
 
 export type PerformanceProfile = 'eco' | 'balance' | 'ultra';
+
+export interface WeatherIntensity {
+  precip: number;
+  aurora: number;
+  wind: number;
+  rays: number;
+}
 
 export interface EngineState {
   features: FeatureFlags;
   color: ColorState;
   lightDir: [number, number, number];
   performance: PerformanceProfile;
+  weatherIntensity: WeatherIntensity;
 }

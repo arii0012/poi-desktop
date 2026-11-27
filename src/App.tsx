@@ -10,6 +10,7 @@ import { PresetPanel } from './components/PresetPanel';
 import { MonitorPanel } from './components/MonitorPanel';
 import { WeatherPanel } from './components/WeatherPanel';
 import { ShaderEditor } from './components/ShaderEditor';
+import { DimOverlay } from './components/DimOverlay';
 import { useAudioReactive } from './hooks/useAudioReactive';
 import { usePresets } from './hooks/usePresets';
 import { useWeather, defaultWeatherSettings } from './hooks/useWeather';
@@ -37,6 +38,7 @@ const initialState: EngineState = {
     widgetDate: true,
     widgetMusic: true,
     widgetFps: false,
+    sceneLeaves: false,
   },
   color: {
     hue: 0.58, saturation: 0.85, value: 0.95,
@@ -44,6 +46,7 @@ const initialState: EngineState = {
   },
   lightDir: [0.45, 0.75, 0.4],
   performance: 'balance',
+  weatherIntensity: { precip: 0.7, aurora: 0.85, wind: 0.5, rays: 0.6 },
 };
 
 type Panel = 'presets' | 'monitors' | 'weather' | 'shader' | null;
@@ -83,7 +86,13 @@ export default function App() {
   useEffect(() => {
     const api = (window as any).codewall;
     api?.onWallpaperPause?.((v: boolean) => setPaused(v));
-  }, []);
+    api?.onGameFullscreen?.((v: boolean) => {
+      if (state.features.autoPauseGame) {
+        setPaused(v);
+        if (v) setToast({ msg: 'Auto-paused', sub: 'Fullscreen app detected' });
+      }
+    });
+  }, [state.features.autoPauseGame]);
 
   const update = useCallback((patch: Partial<EngineState>) => {
     setState((s) => ({ ...s, ...patch }));
@@ -129,7 +138,7 @@ export default function App() {
     onExportVideo: async () => {
       try {
         setToast({ msg: 'Recording…', sub: '5 seconds' });
-        await exportWebM(5);
+        await exportWebM(5, 'normal');
         setToast({ msg: 'Video exported', sub: 'WebM downloaded' });
       } catch {
         setToast({ msg: 'Export failed' });
@@ -139,11 +148,29 @@ export default function App() {
 
   useHotkeys(hotkeyHandlers, !isWallpaper);
 
+  useEffect(() => {
+    (window as any).__codewallTimelapse = async () => {
+      try {
+        setToast({ msg: 'Timelapse…', sub: '20s, camera sped up' });
+        // Flag for SceneCanvas via sessionStorage
+        sessionStorage.setItem('codewall_timelapse', '1');
+        await exportWebM(20, 'timelapse');
+        sessionStorage.removeItem('codewall_timelapse');
+        setToast({ msg: 'Timelapse saved', sub: 'WebM downloaded' });
+      } catch {
+        sessionStorage.removeItem('codewall_timelapse');
+        setToast({ msg: 'Timelapse failed' });
+      }
+    };
+    return () => { delete (window as any).__codewallTimelapse; };
+  }, [exportWebM]);
+
   const showUI = !isWallpaper && !showWelcome;
 
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative' }}>
       {!paused && (
+        <>
         <SceneCanvas
           state={state}
           audio={levels}
@@ -159,6 +186,10 @@ export default function App() {
         }}>
           Paused — Ctrl+Space to resume
         </div>
+      )}
+
+      {(isWallpaper ? state.features.dimUnderIcons : state.features.dimUnderIcons) && (
+        <DimOverlay enabled />
       )}
 
       {showUI && (
@@ -256,6 +287,8 @@ export default function App() {
           onChange={setWeatherSettings}
           onClose={() => setPanel(null)}
           onRefresh={refreshWeather}
+          intensity={state.weatherIntensity}
+          onIntensity={(weatherIntensity) => update({ weatherIntensity })}
         />
       )}
 

@@ -18,6 +18,10 @@ const HELP: Record<string, { title: string; body: string }> = {
   widgetMusic: { title: 'Widget · Music Bars', body: 'Live frequency bars from audio input.' },
   widgetFps: { title: 'Widget · FPS', body: 'Shows current frames per second.' },
   color: { title: 'Color Studio', body: 'Drag sphere for light & materials. Hue slider. Modes: Moon (AO), Drop (sat), Sun (emission).' },
+  sceneLeaves: { title: 'Leaves', body: 'Autumn leaves particle field — independent of weather. Soft tumbling drift.' },
+  sceneDust: { title: 'Dust', body: 'Fine floating dust / pollen. Good for warm daylight scenes.' },
+  dimUnderIcons: { title: 'Dim under icons', body: 'Soft radial dim so desktop icons stay readable over bright wallpapers.' },
+  autoPauseGame: { title: 'Auto-pause', body: 'Automatically pauses live wallpaper when a fullscreen game or app is detected (Windows).' },
   perf: { title: 'Performance', body: 'Eco (half FPS) · Balance · Ultra. Use Eco on weak GPUs.' },
 };
 

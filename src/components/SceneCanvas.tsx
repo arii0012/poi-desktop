@@ -20,6 +20,7 @@ import {
   createAuroraMaterial,
   createSunRaysMaterial,
 } from '../scenes/WeatherEffects';
+// leaves/dust created lazily
 
 interface Props {
   state: EngineState;
@@ -205,7 +206,9 @@ export function SceneCanvas({ state, audio, weather, customShader }: Props) {
 
     const animate = () => {
       raf = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      let t = clock.getElapsedTime();
+      const tl = sessionStorage.getItem('codewall_timelapse') === '1';
+      if (tl) t *= 8; // speed up for timelapse
       const s = stateRef.current;
       const a = audioRef.current;
       frame++;
