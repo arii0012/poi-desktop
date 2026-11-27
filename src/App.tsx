@@ -50,8 +50,11 @@ type Panel = 'presets' | 'monitors' | 'weather' | 'shader' | 'hub' | 'builtin' |
 const MONITOR_PRESETS_KEY = 'codewall_monitor_presets';
 
 export default function App() {
-  const isWallpaper = typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).has('wallpaper');
+  // Only dedicated wallpaper windows use wallpaper mode; unrelated query keys must not hide the UI.
+  const wallpaperParam = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('wallpaper')
+    : null;
+  const isWallpaper = wallpaperParam === '1' || wallpaperParam === 'true';
 
   const [state, setState] = useState<EngineState>(initialState);
   const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('codewall_lang') as Lang) || 'ru');
