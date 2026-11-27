@@ -232,3 +232,15 @@ ipcMain.handle('window-close', () => {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.close();
   return true;
 });
+
+
+// Open only explicitly requested external http(s) links in the user's default browser.
+const { shell } = require('electron');
+ipcMain.handle('open-external', async (_event, target) => {
+  if (typeof target !== 'string') return false;
+  let parsed;
+  try { parsed = new URL(target); } catch { return false; }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+  await shell.openExternal(parsed.toString());
+  return true;
+});
