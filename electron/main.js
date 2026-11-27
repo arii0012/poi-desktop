@@ -31,11 +31,11 @@ function createWindow() {
     minWidth: 960,
     minHeight: 640,
     frame: false,
-    transparent: true,
+    // Use an opaque native window: transparent Electron windows can render blank on some Windows GPU/driver combinations.
     hasShadow: true,
     autoHideMenuBar: true,
-    backgroundColor: '#00000000',
-    show: false,
+    backgroundColor: '#0a0c14',
+    show: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -52,8 +52,16 @@ function createWindow() {
   mainWindow.on('unmaximize', () => mainWindow?.webContents.send('window-maximized', false));
 
   mainWindow.once('ready-to-show', () => {
-    mainWindow.show();
+    if (mainWindow && !mainWindow.isVisible()) mainWindow.show();
+    mainWindow?.focus();
     log('main window ready');
+  });
+
+  mainWindow.webContents.on('did-fail-load', (_event, code, description, validatedURL) => {
+    log(`renderer load failed: ${code} ${description} (${validatedURL})`);
+  });
+  mainWindow.webContents.on('render-process-gone', (_event, details) => {
+    log(`renderer process gone: ${JSON.stringify(details)}`);
   });
 
   mainWindow.on('close', (e) => {
