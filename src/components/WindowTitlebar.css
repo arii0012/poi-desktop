@@ -1,9 +1,10 @@
 .window-titlebar {
-  position: fixed;
+  position: absolute;
   z-index: 5000;
   top: 0;
   left: 0;
   right: 0;
+  border-radius: calc(var(--window-radius, 18px) - 1px) calc(var(--window-radius, 18px) - 1px) 0 0;
   height: 46px;
   display: flex;
   align-items: center;
