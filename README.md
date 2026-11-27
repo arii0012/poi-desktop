@@ -1,43 +1,35 @@
 # CodeWall 3D — Desktop
 
-Beautiful live 3D desktop experience built with **Electron + React + Three.js**.
+Cinematic live 3D desktop experience · Electron + React + Three.js + postprocessing
 
 ## Features
 
-- Real-time PBR sphere with full Color Studio (hue, roughness, metalness, emission)
-- Camera modes: Orbit / Levitation / Breathing
-- Scenes: PBR Sphere, Particles, Black Hole (disc)
-- Post-effect toggles (ASCII, Glitch, CRT — ready for expansion)
-- Glassy sidebar with spring feel and help dialogs
+- **Scenes:** PBR Sphere · Planet · Ocean · Black Hole (raymarch-style) · Particles
+- **Post:** Glitch · CRT (chroma + noise) · Bloom · Vignette
+- **Cameras:** Orbit · Levitation · Breathing (audio-reactive)
+- **Color Studio** with hue slider & material modes
+- **Audio reactive** (mic / Stereo Mix → Spotify, Yandex Music, etc.)
+- **Widgets:** Clock · Date · Music bars · FPS
+- **Welcome onboarding** + success toast when setting wallpaper
 - Performance profiles: Eco / Balance / Ultra
 
-## Quick start
+## Run
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Build installer
+## Build
 
 ```bash
 npm run electron:build
 ```
 
-Output appears in `release/`.
+## GitHub Actions
 
-## Stack
+Push to `main` → Windows `.exe` + Linux AppImage artifacts.
 
-- Electron 33
-- Vite 5 + React 18 + TypeScript
-- Three.js 0.170
+## Audio from Spotify / Yandex
 
-## Project structure
-
-```
-electron/          main + preload
-src/
-  components/      UI + SceneCanvas
-  styles/
-  types.ts
-```
+Windows: enable **Stereo Mix** (Sound settings → Recording) or use VB-Audio Cable, then turn on **Audio React** in the sidebar.

@@ -18,6 +18,13 @@ export interface FeatureFlags {
   sceneBlackhole: boolean;
   sceneParticles: boolean;
   scenePbr: boolean;
+  scenePlanet: boolean;
+  sceneOcean: boolean;
+  audioReactive: boolean;
+  widgetClock: boolean;
+  widgetDate: boolean;
+  widgetMusic: boolean;
+  widgetFps: boolean;
 }
 
 export type PerformanceProfile = 'eco' | 'balance' | 'ultra';

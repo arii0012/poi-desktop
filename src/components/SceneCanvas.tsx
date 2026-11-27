@@ -1,128 +1,160 @@
 import { useRef, useEffect } from 'react';
 import * as THREE from 'three';
+import {
+  EffectComposer,
+  EffectPass,
+  RenderPass,
+  GlitchEffect,
+  ChromaticAberrationEffect,
+  NoiseEffect,
+  BloomEffect,
+  VignetteEffect,
+} from 'postprocessing';
 import type { EngineState } from '../types';
+import type { AudioLevels } from '../hooks/useAudioReactive';
+import { BlackHoleMaterial } from '../scenes/BlackHoleShader';
+import { createOceanMaterial } from '../scenes/OceanShader';
 
 interface Props {
   state: EngineState;
+  audio: AudioLevels;
 }
 
-export function SceneCanvas({ state }: Props) {
+export function SceneCanvas({ state, audio }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef(state);
+  const audioRef = useRef(audio);
   stateRef.current = state;
+  audioRef.current = audio;
 
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
 
-    // Renderer
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: false,
       powerPreference: 'high-performance',
-      alpha: false,
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(mount.clientWidth, mount.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.05;
     mount.appendChild(renderer.domElement);
 
-    // Scene
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x07090f);
+    scene.background = new THREE.Color(0x06080f);
 
-    // Camera
     const camera = new THREE.PerspectiveCamera(
       45,
       mount.clientWidth / mount.clientHeight,
       0.1,
-      100
+      200
     );
-    camera.position.set(0, 0.6, 4.2);
+    camera.position.set(0, 0.8, 5);
 
-    // Lights
-    const ambient = new THREE.AmbientLight(0x222233, 0.4);
-    scene.add(ambient);
-
-    const key = new THREE.DirectionalLight(0xfff5e8, 2.2);
-    key.position.set(2, 3, 2);
+    scene.add(new THREE.AmbientLight(0x1a1a2e, 0.5));
+    const key = new THREE.DirectionalLight(0xfff0dd, 2.4);
+    key.position.set(3, 4, 2);
     scene.add(key);
-
-    const fill = new THREE.DirectionalLight(0x6688ff, 0.5);
-    fill.position.set(-2, 0.5, -1);
+    const fill = new THREE.DirectionalLight(0x6688ff, 0.45);
+    fill.position.set(-3, 1, -2);
     scene.add(fill);
 
-    // PBR Sphere
-    const sphereGeo = new THREE.SphereGeometry(1, 64, 64);
     const sphereMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color().setHSL(0.58, 0.85, 0.55),
       roughness: 0.32,
       metalness: 0.15,
-      envMapIntensity: 1.0,
     });
-    const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+    const sphere = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 64), sphereMat);
     scene.add(sphere);
 
-    // Soft ground reflection (simple plane)
-    const ground = new THREE.Mesh(
-      new THREE.CircleGeometry(3.5, 64),
-      new THREE.MeshStandardMaterial({
-        color: 0x0a0c14,
-        roughness: 0.9,
-        metalness: 0.1,
-      })
+    const planetGroup = new THREE.Group();
+    const planet = new THREE.Mesh(
+      new THREE.SphereGeometry(1.1, 48, 48),
+      new THREE.MeshStandardMaterial({ color: 0x3a7d4a, roughness: 0.85, metalness: 0.05 })
     );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -1.15;
-    scene.add(ground);
+    planetGroup.add(planet);
+    const clouds = new THREE.Mesh(
+      new THREE.SphereGeometry(1.16, 32, 32),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.25, roughness: 1 })
+    );
+    planetGroup.add(clouds);
+    const atmo = new THREE.Mesh(
+      new THREE.SphereGeometry(1.28, 32, 32),
+      new THREE.MeshBasicMaterial({ color: 0x4da6ff, transparent: true, opacity: 0.12, side: THREE.BackSide })
+    );
+    planetGroup.add(atmo);
+    planetGroup.visible = false;
+    scene.add(planetGroup);
 
-    // Particles
-    const particleCount = 1800;
-    const positions = new Float32Array(particleCount * 3);
-    for (let i = 0; i < particleCount; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 10;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 6;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 10;
+    const oceanMat = createOceanMaterial();
+    const ocean = new THREE.Mesh(new THREE.PlaneGeometry(18, 18, 128, 128), oceanMat);
+    ocean.rotation.x = -Math.PI / 2;
+    ocean.position.y = -1.3;
+    ocean.visible = false;
+    scene.add(ocean);
+
+    const COUNT = 2200;
+    const positions = new Float32Array(COUNT * 3);
+    for (let i = 0; i < COUNT; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 12;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 8;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 12;
     }
     const pGeo = new THREE.BufferGeometry();
     pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const pMat = new THREE.PointsMaterial({
-      size: 0.025,
-      color: 0x88aaff,
-      transparent: true,
-      opacity: 0.7,
-      depthWrite: false,
+      size: 0.03, color: 0x88aaff, transparent: true, opacity: 0.75, depthWrite: false,
     });
     const particles = new THREE.Points(pGeo, pMat);
     particles.visible = false;
     scene.add(particles);
 
-    // Simple black-hole disc (placeholder)
-    const disc = new THREE.Mesh(
-      new THREE.RingGeometry(1.3, 2.6, 64),
-      new THREE.MeshBasicMaterial({
-        color: 0xff6622,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0.7,
-      })
-    );
-    disc.rotation.x = Math.PI / 2.3;
-    disc.visible = false;
-    scene.add(disc);
+    const bhMat = BlackHoleMaterial.clone();
+    const bhQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bhMat);
+    bhQuad.frustumCulled = false;
+    const bhScene = new THREE.Scene();
+    bhScene.add(bhQuad);
+    const bhCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-    // Resize
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(4, 64),
+      new THREE.MeshStandardMaterial({ color: 0x0a0c14, roughness: 0.9, metalness: 0.05 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -1.2;
+    scene.add(ground);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+
+    const glitch = new GlitchEffect({
+      delay: new THREE.Vector2(1.5, 3.5),
+      duration: new THREE.Vector2(0.2, 0.4),
+      strength: new THREE.Vector2(0.2, 0.5),
+    });
+    const chroma = new ChromaticAberrationEffect({ offset: new THREE.Vector2(0.001, 0.001) });
+    const noise = new NoiseEffect({ premultiply: true });
+    noise.blendMode.opacity.value = 0.15;
+    const bloom = new BloomEffect({ intensity: 0.6, luminanceThreshold: 0.4, luminanceSmoothing: 0.3 });
+    const vignette = new VignetteEffect({ darkness: 0.45, offset: 0.4 });
+
+    const effectPass = new EffectPass(camera, bloom, chroma, noise, vignette, glitch);
+    composer.addPass(effectPass);
+
     const onResize = () => {
       const w = mount.clientWidth;
       const h = mount.clientHeight;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      composer.setSize(w, h);
+      bhMat.uniforms.uResolution.value.set(w, h);
     };
     window.addEventListener('resize', onResize);
+    onResize();
 
-    // Animation
     let frame = 0;
     let raf = 0;
     const clock = new THREE.Clock();
@@ -131,92 +163,83 @@ export function SceneCanvas({ state }: Props) {
       raf = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
       const s = stateRef.current;
-
-      // Performance throttle
+      const a = audioRef.current;
       frame++;
-      const skip =
-        s.performance === 'eco' ? frame % 2 !== 0 :
-        s.performance === 'balance' ? false : false;
-      if (skip) return;
+      if (s.performance === 'eco' && frame % 2 !== 0) return;
 
-      // Camera behaviours
-      let radius = 4.2;
-      let fov = 45;
+      const bassBoost = s.features.audioReactive ? a.bass : 0;
+      const radius = 5;
 
       if (s.features.camOrbit) {
-        camera.position.x = Math.sin(t * 0.25) * radius;
-        camera.position.z = Math.cos(t * 0.25) * radius;
-        camera.position.y = 0.55 + Math.sin(t * 0.4) * 0.15;
+        camera.position.x = Math.sin(t * 0.22) * radius;
+        camera.position.z = Math.cos(t * 0.22) * radius;
+        camera.position.y = 0.7 + Math.sin(t * 0.35) * 0.2;
       }
-      if (s.features.camLevitation) {
-        camera.position.y += Math.sin(t * 0.8) * 0.01;
-      }
+      if (s.features.camLevitation) camera.position.y += Math.sin(t * 0.9) * 0.012;
       if (s.features.camBreathing) {
-        fov = 45 + Math.sin(t * 0.9) * 3;
-        camera.fov = fov;
+        camera.fov = 45 + Math.sin(t * 0.85) * (3 + bassBoost * 4);
         camera.updateProjectionMatrix();
       }
-
       camera.lookAt(0, 0, 0);
 
-      // Material from Color Studio
       const { hue, saturation, value, roughness, metallic, emission } = s.color;
       sphereMat.color.setHSL(hue, saturation, value * 0.55);
       sphereMat.roughness = roughness;
       sphereMat.metalness = metallic;
-      sphereMat.emissive.setHSL(hue, saturation, emission * 0.4);
-      sphereMat.emissiveIntensity = emission;
+      sphereMat.emissive.setHSL(hue, saturation, emission * 0.35);
+      sphereMat.emissiveIntensity = emission * (1 + bassBoost);
+      key.position.set(s.lightDir[0] * 5, s.lightDir[1] * 5, s.lightDir[2] * 5);
 
-      // Light direction
-      key.position.set(
-        s.lightDir[0] * 4,
-        s.lightDir[1] * 4,
-        s.lightDir[2] * 4
-      );
+      const showBH = s.features.sceneBlackhole;
+      sphere.visible = s.features.scenePbr && !showBH;
+      planetGroup.visible = s.features.scenePlanet && !showBH;
+      ocean.visible = s.features.sceneOcean && !showBH;
+      particles.visible = s.features.sceneParticles && !showBH;
+      ground.visible = !showBH && (s.features.scenePbr || s.features.scenePlanet);
 
-      // Features visibility
-      sphere.visible = s.features.scenePbr;
-      particles.visible = s.features.sceneParticles;
-      disc.visible = s.features.sceneBlackhole;
-
-      // Simple particle drift
+      if (planetGroup.visible) {
+        planet.rotation.y = t * 0.08;
+        clouds.rotation.y = t * 0.12;
+        planetGroup.scale.setScalar(1 + bassBoost * 0.04);
+      }
+      if (ocean.visible) {
+        oceanMat.uniforms.uTime.value = t;
+        oceanMat.uniforms.uBass.value = bassBoost;
+      }
       if (particles.visible) {
         const pos = pGeo.attributes.position as THREE.BufferAttribute;
-        for (let i = 0; i < particleCount; i++) {
-          pos.array[i * 3 + 1] += Math.sin(t + i) * 0.0015;
+        for (let i = 0; i < COUNT; i++) {
+          (pos.array as Float32Array)[i * 3 + 1] += Math.sin(t + i * 0.01) * 0.002;
         }
         pos.needsUpdate = true;
-        particles.rotation.y = t * 0.03;
+        particles.rotation.y = t * 0.04;
+        pMat.size = 0.025 + bassBoost * 0.04;
       }
 
-      if (disc.visible) {
-        disc.rotation.z = t * 0.4;
-      }
+      glitch.mode = s.features.postGlitch ? 1 : 0;
+      const crt = s.features.postCrt || s.features.postGlitch;
+      chroma.offset.set(crt ? 0.0025 + bassBoost * 0.003 : 0.0005, crt ? 0.0025 + bassBoost * 0.003 : 0.0005);
+      noise.blendMode.opacity.value = s.features.postCrt ? 0.22 : 0.06;
+      bloom.intensity = 0.5 + bassBoost * 0.8;
 
-      renderer.render(scene, camera);
+      if (showBH) {
+        bhMat.uniforms.uTime.value = t;
+        bhMat.uniforms.uBass.value = bassBoost;
+        renderer.render(bhScene, bhCam);
+      } else {
+        composer.render();
+      }
     };
     animate();
 
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
+      composer.dispose();
       renderer.dispose();
-      sphereGeo.dispose();
-      sphereMat.dispose();
-      pGeo.dispose();
-      pMat.dispose();
       mount.removeChild(renderer.domElement);
     };
   }, []);
 
-  return (
-    <div
-      ref={mountRef}
-      style={{
-        position: 'absolute',
-        inset: 0,
-        zIndex: 1,
-      }}
-    />
-  );
+  return <div ref={mountRef} style={{ position: 'absolute', inset: 0, zIndex: 1 }} />;
 }

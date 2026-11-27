@@ -1,60 +1,30 @@
 import './HelpDialog.css';
 
 const HELP: Record<string, { title: string; body: string }> = {
-  camOrbit: {
-    title: 'Camera · Orbit',
-    body: 'Camera continuously orbits around the center. Great for showcasing a single object. Adjust speed & radius later in advanced settings.',
-  },
-  camLevitation: {
-    title: 'Camera · Levitation',
-    body: 'Gentle floating motion on all axes. Creates a calm, living feel without spinning the model.',
-  },
-  camBreathing: {
-    title: 'Camera · Breathing',
-    body: 'FOV and distance pulse rhythmically — the scene feels like it is breathing. Perfect for meditative wallpapers.',
-  },
-  postAscii: {
-    title: 'Post · ASCII',
-    body: 'Scene is rendered and then replaced by characters according to luminance of each cell. Classic terminal aesthetic.',
-  },
-  postGlitch: {
-    title: 'Post · Glitch',
-    body: 'Chromatic aberration + horizontal tears. Can be triggered by timer or interaction.',
-  },
-  postCrt: {
-    title: 'Post · CRT',
-    body: 'Curved screen, scanlines and slight flicker. Nostalgic CRT monitor look.',
-  },
-  sceneBlackhole: {
-    title: 'Scene · Black Hole',
-    body: 'Raymarched black hole with gravitational lensing and animated accretion disk.',
-  },
-  sceneParticles: {
-    title: 'Scene · Particles',
-    body: 'Tens of thousands of points driven by Curl Noise. Smooth vortical motion.',
-  },
-  scenePbr: {
-    title: 'Scene · PBR Sphere',
-    body: 'Physically-based rendered sphere. Change color, roughness, metalness and emission in Color Studio.',
-  },
-  color: {
-    title: 'Color Studio',
-    body: 'Drag on the sphere to move the light and change material parameters. Hue slider with precise picking. Modes: Moon (AO), Drop (saturation), Sun (emission).',
-  },
-  perf: {
-    title: 'Performance',
-    body: 'Eco 30 FPS · Balance 60 FPS · Ultra unlocked. Auto mode can later watch GPU load and temperature.',
-  },
+  camOrbit: { title: 'Camera · Orbit', body: 'Camera continuously orbits around the center. Great for showcasing objects.' },
+  camLevitation: { title: 'Camera · Levitation', body: 'Gentle floating motion on all axes — calm, living feel.' },
+  camBreathing: { title: 'Camera · Breathing', body: 'FOV pulses rhythmically. Reacts to audio bass when Audio React is on.' },
+  postAscii: { title: 'Post · ASCII', body: 'Character overlay aesthetic (bloom boost). Full glyph atlas can be expanded later.' },
+  postGlitch: { title: 'Post · Glitch', body: 'Real GlitchEffect from postprocessing — tears, RGB shift, triggered randomly.' },
+  postCrt: { title: 'Post · CRT', body: 'Chromatic aberration + film noise for a CRT monitor look.' },
+  sceneBlackhole: { title: 'Scene · Black Hole', body: 'Raymarched-style black hole with accretion disk, photon ring and gravitational lensing. Reacts to bass.' },
+  scenePlanet: { title: 'Scene · Planet', body: 'Procedural planet with cloud layer and atmosphere glow.' },
+  sceneOcean: { title: 'Scene · Ocean', body: 'Animated vertex-wave ocean with foam and specular sparkle. Bass makes waves higher.' },
+  sceneParticles: { title: 'Scene · Particles', body: 'Thousands of drifting points. Size pulses with audio.' },
+  scenePbr: { title: 'Scene · PBR Sphere', body: 'Physically-based sphere controlled by Color Studio.' },
+  audioReactive: { title: 'Audio Reactive', body: 'Listens to microphone / Stereo Mix. Works with Spotify, Yandex Music, browser — enable Stereo Mix or virtual cable on Windows.' },
+  widgetClock: { title: 'Widget · Clock', body: 'Large glass clock overlay on the scene.' },
+  widgetDate: { title: 'Widget · Date', body: 'Current date under the clock.' },
+  widgetMusic: { title: 'Widget · Music Bars', body: 'Live frequency bars from audio input.' },
+  widgetFps: { title: 'Widget · FPS', body: 'Shows current frames per second.' },
+  color: { title: 'Color Studio', body: 'Drag sphere for light & materials. Hue slider. Modes: Moon (AO), Drop (sat), Sun (emission).' },
+  perf: { title: 'Performance', body: 'Eco (half FPS) · Balance · Ultra. Use Eco on weak GPUs.' },
 };
 
-interface Props {
-  featureId: string;
-  onClose: () => void;
-}
+interface Props { featureId: string; onClose: () => void; }
 
 export function HelpDialog({ featureId, onClose }: Props) {
   const info = HELP[featureId] ?? { title: 'Help', body: 'No description yet.' };
-
   return (
     <div className="help-overlay" onClick={onClose}>
       <div className="help-card glass" onClick={(e) => e.stopPropagation()}>
