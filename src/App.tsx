@@ -6,7 +6,14 @@ import { HelpDialog } from './components/HelpDialog';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { SuccessToast } from './components/SuccessToast';
 import { OverlayWidgets } from './components/OverlayWidgets';
+import { PresetPanel } from './components/PresetPanel';
+import { MonitorPanel } from './components/MonitorPanel';
+import { WeatherPanel } from './components/WeatherPanel';
+import { ShaderEditor } from './components/ShaderEditor';
 import { useAudioReactive } from './hooks/useAudioReactive';
+import { usePresets } from './hooks/usePresets';
+import { useWeather, defaultWeatherSettings } from './hooks/useWeather';
+import type { WeatherSettings } from './hooks/useWeather';
 import type { EngineState } from './types';
 
 const initialState: EngineState = {
@@ -41,26 +48,36 @@ const initialState: EngineState = {
   performance: 'balance',
 };
 
+type Panel = 'presets' | 'monitors' | 'weather' | 'shader' | null;
+
 export default function App() {
+  const isWallpaper = typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).has('wallpaper');
+
   const [state, setState] = useState<EngineState>(initialState);
   const [helpId, setHelpId] = useState<string | null>(null);
-  const [showColorStudio, setShowColorStudio] = useState(true);
+  const [showColorStudio, setShowColorStudio] = useState(!isWallpaper);
   const [showWelcome, setShowWelcome] = useState(false);
   const [toast, setToast] = useState<{ msg: string; sub?: string } | null>(null);
   const [settingWallpaper, setSettingWallpaper] = useState(false);
+  const [panel, setPanel] = useState<Panel>(null);
+  const [customShader, setCustomShader] = useState<string | undefined>();
+  const [weatherSettings, setWeatherSettings] = useState<WeatherSettings>(defaultWeatherSettings);
 
   const { levels, active: audioActive, error: audioError } = useAudioReactive(
-    state.features.audioReactive
+    state.features.audioReactive && !isWallpaper
   );
+  const { presets, savePreset, deletePreset, exportPreset, importPreset } = usePresets();
+  const { data: weather, refresh: refreshWeather } = useWeather(weatherSettings);
 
   useEffect(() => {
-    if (!localStorage.getItem('codewall_welcomed')) setShowWelcome(true);
-  }, []);
-
-  useEffect(() => {
-    if (audioError) {
-      setToast({ msg: 'Audio access', sub: audioError });
+    if (!isWallpaper && !localStorage.getItem('codewall_welcomed')) {
+      setShowWelcome(true);
     }
+  }, [isWallpaper]);
+
+  useEffect(() => {
+    if (audioError) setToast({ msg: 'Audio', sub: audioError });
   }, [audioError]);
 
   const update = useCallback((patch: Partial<EngineState>) => {
@@ -75,31 +92,21 @@ export default function App() {
   }, []);
 
   const handleSetWallpaper = async () => {
-    if (settingWallpaper) return;
-    setSettingWallpaper(true);
-    try {
-      const api = (window as any).codewall;
-      if (api?.setWallpaper) await api.setWallpaper();
-      else await new Promise((r) => setTimeout(r, 900));
-      setToast({
-        msg: 'Wallpaper set successfully',
-        sub: 'Your live 3D scene is now on the desktop',
-      });
-    } catch {
-      setToast({
-        msg: 'Could not set wallpaper',
-        sub: 'Try running as administrator or check permissions',
-      });
-    } finally {
-      setSettingWallpaper(false);
-    }
+    setPanel('monitors');
   };
+
+  const showUI = !isWallpaper && !showWelcome;
 
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative' }}>
-      <SceneCanvas state={state} audio={levels} />
+      <SceneCanvas
+        state={state}
+        audio={levels}
+        weather={weatherSettings.enabled ? weather : null}
+        customShader={customShader}
+      />
 
-      {!showWelcome && (
+      {showUI && (
         <OverlayWidgets
           showClock={state.features.widgetClock}
           showDate={state.features.widgetDate}
@@ -110,7 +117,7 @@ export default function App() {
         />
       )}
 
-      {showColorStudio && !showWelcome && (
+      {showColorStudio && showUI && (
         <ColorSphereStudio
           color={state.color}
           lightDir={state.lightDir}
@@ -119,7 +126,7 @@ export default function App() {
         />
       )}
 
-      {!showWelcome && (
+      {showUI && (
         <GlassySidebar
           features={state.features}
           performance={state.performance}
@@ -129,6 +136,10 @@ export default function App() {
           onOpenColorStudio={() => setShowColorStudio((v) => !v)}
           onSetWallpaper={handleSetWallpaper}
           settingWallpaper={settingWallpaper}
+          onOpenPresets={() => setPanel('presets')}
+          onOpenMonitors={() => setPanel('monitors')}
+          onOpenWeather={() => setPanel('weather')}
+          onOpenShader={() => setPanel('shader')}
         />
       )}
 
@@ -136,6 +147,61 @@ export default function App() {
       {showWelcome && <WelcomeScreen onFinish={() => setShowWelcome(false)} />}
       {toast && (
         <SuccessToast message={toast.msg} sub={toast.sub} onDone={() => setToast(null)} />
+      )}
+
+      {panel === 'presets' && (
+        <PresetPanel
+          presets={presets}
+          currentState={state}
+          customShader={customShader}
+          onSave={(name) => {
+            savePreset(name, state, customShader);
+            setToast({ msg: 'Preset saved', sub: name || 'Untitled' });
+          }}
+          onLoad={(p) => {
+            setState(p.state);
+            if (p.customShader) setCustomShader(p.customShader);
+            setToast({ msg: 'Preset loaded', sub: p.name });
+            setPanel(null);
+          }}
+          onDelete={deletePreset}
+          onExport={(p) => exportPreset(p)}
+          onImport={async () => {
+            const p = await importPreset();
+            if (p) setToast({ msg: 'Preset imported', sub: p.name });
+          }}
+          onClose={() => setPanel(null)}
+        />
+      )}
+
+      {panel === 'monitors' && (
+        <MonitorPanel
+          state={state}
+          onClose={() => setPanel(null)}
+          onToast={(msg, sub) => setToast({ msg, sub })}
+        />
+      )}
+
+      {panel === 'weather' && (
+        <WeatherPanel
+          settings={weatherSettings}
+          data={weather}
+          onChange={setWeatherSettings}
+          onClose={() => setPanel(null)}
+          onRefresh={refreshWeather}
+        />
+      )}
+
+      {panel === 'shader' && (
+        <ShaderEditor
+          initialCode={customShader}
+          onApply={(code) => {
+            setCustomShader(code);
+            setToast({ msg: 'Custom shader applied' });
+            setPanel(null);
+          }}
+          onClose={() => setPanel(null)}
+        />
       )}
     </div>
   );

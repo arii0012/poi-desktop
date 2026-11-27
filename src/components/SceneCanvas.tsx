@@ -18,14 +18,20 @@ import { createOceanMaterial } from '../scenes/OceanShader';
 interface Props {
   state: EngineState;
   audio: AudioLevels;
+  weather?: { isDay: boolean; weatherCode: number; temp: number } | null;
+  customShader?: string;
 }
 
-export function SceneCanvas({ state, audio }: Props) {
+export function SceneCanvas({ state, audio, weather, customShader }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef(state);
   const audioRef = useRef(audio);
+  const weatherRef = useRef(weather);
+  const shaderRef = useRef(customShader);
   stateRef.current = state;
   audioRef.current = audio;
+  weatherRef.current = weather;
+  shaderRef.current = customShader;
 
   useEffect(() => {
     const mount = mountRef.current;

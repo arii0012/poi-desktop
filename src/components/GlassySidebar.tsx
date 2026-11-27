@@ -11,15 +11,18 @@ interface Props {
   onOpenColorStudio: () => void;
   onSetWallpaper: () => void;
   settingWallpaper: boolean;
+  onOpenPresets: () => void;
+  onOpenMonitors: () => void;
+  onOpenWeather: () => void;
+  onOpenShader: () => void;
 }
 
-const ITEMS: { id: keyof FeatureFlags | 'color' | 'perf'; label: string; icon: string }[] = [
+const ITEMS: { id: string; label: string; icon: string; kind?: 'feature' | 'action' }[] = [
   { id: 'camOrbit', label: 'Orbit', icon: '🔄' },
   { id: 'camLevitation', label: 'Float', icon: '🌊' },
   { id: 'camBreathing', label: 'Pulse', icon: '💓' },
   { id: 'postGlitch', label: 'Glitch', icon: '📺' },
   { id: 'postCrt', label: 'CRT', icon: '🖥️' },
-  { id: 'postAscii', label: 'ASCII', icon: '🔤' },
   { id: 'sceneBlackhole', label: 'Black Hole', icon: '🕳️' },
   { id: 'scenePlanet', label: 'Planet', icon: '🌍' },
   { id: 'sceneOcean', label: 'Ocean', icon: '🌊' },
@@ -30,13 +33,18 @@ const ITEMS: { id: keyof FeatureFlags | 'color' | 'perf'; label: string; icon: s
   { id: 'widgetDate', label: 'Date', icon: '📅' },
   { id: 'widgetMusic', label: 'Music Bars', icon: '🎶' },
   { id: 'widgetFps', label: 'FPS', icon: '⚡' },
-  { id: 'color', label: 'Color Studio', icon: '🎨' },
-  { id: 'perf', label: 'Performance', icon: '⚙️' },
+  { id: 'color', label: 'Color Studio', icon: '🎨', kind: 'action' },
+  { id: 'presets', label: 'Presets', icon: '💾', kind: 'action' },
+  { id: 'monitors', label: 'Monitors', icon: '🖥️', kind: 'action' },
+  { id: 'weather', label: 'Weather', icon: '☁️', kind: 'action' },
+  { id: 'shader', label: 'Shader Editor', icon: '⚛️', kind: 'action' },
+  { id: 'perf', label: 'Performance', icon: '⚙️', kind: 'action' },
 ];
 
 export function GlassySidebar({
   features, performance, onToggleFeature, onPerformanceChange,
   onHelp, onOpenColorStudio, onSetWallpaper, settingWallpaper,
+  onOpenPresets, onOpenMonitors, onOpenWeather, onOpenShader,
 }: Props) {
   const [open, setOpen] = useState(true);
 
@@ -53,24 +61,28 @@ export function GlassySidebar({
         <nav className="sidebar-nav">
           {ITEMS.map((item) => {
             const isFeature = item.id in features;
-            const active = isFeature ? features[item.id as keyof FeatureFlags] : item.id === 'color';
+            const active = isFeature ? features[item.id as keyof FeatureFlags] : false;
             return (
               <div key={item.id} className={`nav-item ${active ? 'active' : ''}`}>
                 <button
                   className="nav-btn"
                   onClick={() => {
                     if (item.id === 'color') onOpenColorStudio();
+                    else if (item.id === 'presets') onOpenPresets();
+                    else if (item.id === 'monitors') onOpenMonitors();
+                    else if (item.id === 'weather') onOpenWeather();
+                    else if (item.id === 'shader') onOpenShader();
                     else if (item.id === 'perf') {
                       const next = performance === 'eco' ? 'balance' : performance === 'balance' ? 'ultra' : 'eco';
                       onPerformanceChange(next);
-                    } else onToggleFeature(item.id as keyof FeatureFlags);
+                    } else if (isFeature) onToggleFeature(item.id as keyof FeatureFlags);
                   }}
                 >
                   <span className="nav-icon">{item.icon}</span>
                   {open && <span className="nav-label">{item.label}</span>}
                   {item.id === 'perf' && open && <span className="perf-badge">{performance}</span>}
                 </button>
-                {open && (
+                {open && isFeature && (
                   <button className="help-btn" onClick={() => onHelp(item.id)}>?</button>
                 )}
               </div>
@@ -80,9 +92,9 @@ export function GlassySidebar({
         {open && (
           <div className="sidebar-footer">
             <button className="set-wallpaper-btn" onClick={onSetWallpaper} disabled={settingWallpaper}>
-              {settingWallpaper ? 'Setting…' : 'Set as Wallpaper'}
+              Wallpaper / Monitors
             </button>
-            <div className="hint">Audio: enable Stereo Mix for Spotify / Yandex</div>
+            <div className="hint">Live mode · Presets · Weather · Shaders</div>
           </div>
         )}
       </div>

@@ -1,17 +1,44 @@
 # CodeWall 3D — Desktop
 
-Cinematic live 3D desktop experience · Electron + React + Three.js + postprocessing
+Cinematic live 3D desktop · Electron + React + Three.js + postprocessing
 
 ## Features
 
-- **Scenes:** PBR Sphere · Planet · Ocean · Black Hole (raymarch-style) · Particles
-- **Post:** Glitch · CRT (chroma + noise) · Bloom · Vignette
-- **Cameras:** Orbit · Levitation · Breathing (audio-reactive)
-- **Color Studio** with hue slider & material modes
-- **Audio reactive** (mic / Stereo Mix → Spotify, Yandex Music, etc.)
-- **Widgets:** Clock · Date · Music bars · FPS
-- **Welcome onboarding** + success toast when setting wallpaper
-- Performance profiles: Eco / Balance / Ultra
+### Scenes & effects
+- PBR Sphere · Planet · Ocean · Black Hole · Particles
+- Post: Glitch, CRT, Bloom, Vignette
+- Cameras: Orbit / Levitation / Breathing (audio-reactive)
+- Color Studio
+
+### Live wallpaper
+- **Live mode** — fullscreen window behind desktop icons (per monitor)
+- **Static mode** — capture / set image wallpaper
+- Multi-monitor picker with start/stop per display
+
+### Presets
+- Save / load full scene state
+- Export & import JSON for sharing
+
+### Weather & day/night
+- Open-Meteo integration (no API key)
+- Geo or manual coordinates
+- Auto / force day / force night
+- Influences scene lighting
+
+### Audio
+- Reactive to mic / Stereo Mix (Spotify, Yandex Music…)
+
+### Widgets
+- Clock · Date · Music bars · FPS
+
+### Shader editor
+- Live fragment-shader editing with WebGL preview
+- Apply custom shader to the session
+
+### UX
+- Welcome onboarding
+- Success toasts
+- Performance: Eco / Balance / Ultra
 
 ## Run
 
@@ -28,8 +55,4 @@ npm run electron:build
 
 ## GitHub Actions
 
-Push to `main` → Windows `.exe` + Linux AppImage artifacts.
-
-## Audio from Spotify / Yandex
-
-Windows: enable **Stereo Mix** (Sound settings → Recording) or use VB-Audio Cable, then turn on **Audio React** in the sidebar.
+Push to `main` → Windows + Linux artifacts.
