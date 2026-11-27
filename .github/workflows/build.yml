@@ -1,0 +1,104 @@
+name: Build CodeWall Desktop
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect project root
+        id: root
+        shell: bash
+        run: |
+          if [ -f "package.json" ] && grep -q "codewall-desktop\|electron" package.json; then
+            echo "dir=." >> $GITHUB_OUTPUT
+          elif [ -f "codewall-desktop/package.json" ]; then
+            echo "dir=codewall-desktop" >> $GITHUB_OUTPUT
+          else
+            echo "dir=." >> $GITHUB_OUTPUT
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        working-directory: ${{ steps.root.outputs.dir }}
+        run: npm install
+
+      - name: Build renderer
+        working-directory: ${{ steps.root.outputs.dir }}
+        run: npm run build
+
+      - name: Build Windows packages
+        working-directory: ${{ steps.root.outputs.dir }}
+        run: npx electron-builder --win --publish never
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodeWall-Windows
+          path: |
+            ${{ steps.root.outputs.dir }}/release/*.exe
+            ${{ steps.root.outputs.dir }}/release/*.*
+          retention-days: 14
+          if-no-files-found: warn
+
+  build-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect project root
+        id: root
+        run: |
+          if [ -f "package.json" ] && grep -q "electron" package.json; then
+            echo "dir=." >> $GITHUB_OUTPUT
+          elif [ -f "codewall-desktop/package.json" ]; then
+            echo "dir=codewall-desktop" >> $GITHUB_OUTPUT
+          else
+            echo "dir=." >> $GITHUB_OUTPUT
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        working-directory: ${{ steps.root.outputs.dir }}
+        run: npm install
+
+      - name: Build renderer
+        working-directory: ${{ steps.root.outputs.dir }}
+        run: npm run build
+
+      - name: Build Linux packages
+        working-directory: ${{ steps.root.outputs.dir }}
+        run: npx electron-builder --linux --publish never
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodeWall-Linux
+          path: |
+            ${{ steps.root.outputs.dir }}/release/*.AppImage
+            ${{ steps.root.outputs.dir }}/release/*.deb
+          retention-days: 14
+          if-no-files-found: warn

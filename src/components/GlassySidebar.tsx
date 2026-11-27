@@ -9,6 +9,8 @@ interface Props {
   onPerformanceChange: (p: PerformanceProfile) => void;
   onHelp: (id: string) => void;
   onOpenColorStudio: () => void;
+  onSetWallpaper: () => void;
+  settingWallpaper: boolean;
 }
 
 const ITEMS: { id: keyof FeatureFlags | 'color' | 'perf'; label: string; icon: string }[] = [
@@ -32,6 +34,8 @@ export function GlassySidebar({
   onPerformanceChange,
   onHelp,
   onOpenColorStudio,
+  onSetWallpaper,
+  settingWallpaper,
 }: Props) {
   const [open, setOpen] = useState(true);
 
@@ -96,6 +100,13 @@ export function GlassySidebar({
 
         {open && (
           <div className="sidebar-footer">
+            <button
+              className="set-wallpaper-btn"
+              onClick={onSetWallpaper}
+              disabled={settingWallpaper}
+            >
+              {settingWallpaper ? 'Setting…' : 'Set as Wallpaper'}
+            </button>
             <div className="hint">Click ? for preview & help</div>
           </div>
         )}

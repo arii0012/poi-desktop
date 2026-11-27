@@ -155,3 +155,28 @@
   color: var(--text-dim);
   text-align: center;
 }
+
+.set-wallpaper-btn {
+  width: 100%;
+  border: none;
+  background: linear-gradient(135deg, #4d8cff, #6a5cff);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 12px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 16px rgba(77, 140, 255, 0.3);
+  transition: filter 0.15s, transform 0.15s;
+}
+
+.set-wallpaper-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.set-wallpaper-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
