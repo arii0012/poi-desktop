@@ -1,58 +1,42 @@
 # CodeWall 3D — Desktop
 
-Cinematic live 3D desktop · Electron + React + Three.js + postprocessing
-
 ## Features
 
-### Scenes & effects
-- PBR Sphere · Planet · Ocean · Black Hole · Particles
-- Post: Glitch, CRT, Bloom, Vignette
-- Cameras: Orbit / Levitation / Breathing (audio-reactive)
-- Color Studio
+### Live wallpaper (Windows WorkerW)
+- Window parented under desktop icons (Progman / WorkerW)
+- Per-monitor start/stop · Live or static mode · Pause (Ctrl+Space)
 
-### Live wallpaper
-- **Live mode** — fullscreen window behind desktop icons (per monitor)
-- **Static mode** — capture / set image wallpaper
-- Multi-monitor picker with start/stop per display
+### Scenes
+PBR Sphere · Planet · Ocean · Black Hole · Particles  
+Weather: Aurora · Rain · Snow · Sun rays / dust · Fog (from weather code)
 
-### Presets
-- Save / load full scene state
-- Export & import JSON for sharing
+### Post & audio
+Glitch · CRT · Bloom · Vignette · Audio reactive (Stereo Mix)
 
-### Weather & day/night
-- Open-Meteo integration (no API key)
-- Geo or manual coordinates
-- Auto / force day / force night
-- Influences scene lighting
+### Presets & sync
+Save/load · JSON share · **Export all / Import bundle** (Dropbox/OneDrive folder)
 
-### Audio
-- Reactive to mic / Stereo Mix (Spotify, Yandex Music…)
+### Tools
+Color Studio · Shader Editor · Multi-monitor panel · Weather panel  
+Widgets: clock, date, music bars, FPS  
+**WebM export** (5s) · Hotkeys
 
-### Widgets
-- Clock · Date · Music bars · FPS
-
-### Shader editor
-- Live fragment-shader editing with WebGL preview
-- Apply custom shader to the session
-
-### UX
-- Welcome onboarding
-- Success toasts
-- Performance: Eco / Balance / Ultra
+### Hotkeys
+| Shortcut | Action |
+|----------|--------|
+| Ctrl+→ / Ctrl+← | Next / prev preset |
+| Ctrl+Space | Pause / resume |
+| Ctrl+Shift+A | Toggle audio |
+| Ctrl+S | Quick save preset |
+| Ctrl+Shift+E | Export WebM |
 
 ## Run
-
 ```bash
 npm install
 npm run dev
 ```
 
 ## Build
-
 ```bash
 npm run electron:build
 ```
-
-## GitHub Actions
-
-Push to `main` → Windows + Linux artifacts.

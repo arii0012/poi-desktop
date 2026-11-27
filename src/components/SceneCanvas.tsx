@@ -14,6 +14,12 @@ import type { EngineState } from '../types';
 import type { AudioLevels } from '../hooks/useAudioReactive';
 import { BlackHoleMaterial } from '../scenes/BlackHoleShader';
 import { createOceanMaterial } from '../scenes/OceanShader';
+import {
+  weatherCodeToKind,
+  createWeatherParticles,
+  createAuroraMaterial,
+  createSunRaysMaterial,
+} from '../scenes/WeatherEffects';
 
 interface Props {
   state: EngineState;
@@ -123,6 +129,38 @@ export function SceneCanvas({ state, audio, weather, customShader }: Props) {
     const bhScene = new THREE.Scene();
     bhScene.add(bhQuad);
     const bhCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+    
+    // Weather systems
+    let weatherParticles: ReturnType<typeof createWeatherParticles> | null = null;
+    const auroraMat = createAuroraMaterial();
+    const aurora = new THREE.Mesh(new THREE.PlaneGeometry(20, 10), auroraMat);
+    aurora.position.set(0, 3, -6);
+    aurora.visible = false;
+    scene.add(aurora);
+
+    const sunRaysMat = createSunRaysMaterial();
+    const sunRays = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), sunRaysMat);
+    sunRays.position.set(2, 4, -3);
+    sunRays.visible = false;
+    scene.add(sunRays);
+
+    const rebuildWeather = (kind: string) => {
+      if (weatherParticles) {
+        scene.remove(weatherParticles.points);
+        weatherParticles.points.geometry.dispose();
+        (weatherParticles.points.material as THREE.Material).dispose();
+      }
+      if (kind === 'aurora' || kind === 'clear' || kind === 'clouds' || kind === 'fog' || kind === 'rain' || kind === 'snow' || kind === 'storm') {
+        weatherParticles = createWeatherParticles(kind as any, kind === 'clear' ? 600 : 1400);
+        scene.add(weatherParticles.points);
+      } else {
+        weatherParticles = null;
+      }
+      aurora.visible = kind === 'aurora';
+      sunRays.visible = kind === 'clear';
+    };
+    rebuildWeather('clear');
 
     const ground = new THREE.Mesh(
       new THREE.CircleGeometry(4, 64),

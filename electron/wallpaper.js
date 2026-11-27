@@ -1,26 +1,8 @@
-/**
- * Live wallpaper worker window helpers (Windows-focused).
- * Creates a borderless fullscreen window behind desktop icons.
- */
 const { BrowserWindow, screen } = require('electron');
 const path = require('path');
+const { attachToWorkerW } = require('./workerw');
 
-let wallpaperWindows = new Map(); // displayId -> BrowserWindow
-
-function setBehindDesktop(win) {
-  if (process.platform !== 'win32') {
-    // On other platforms: just fullscreen always-on-bottom
-    win.setAlwaysOnTop(false);
-    return;
-  }
-  try {
-    // HWND_BOTTOM via setAlwaysOnTop levels isn't enough;
-    // electron-as-wallpaper style: lowest z-order
-    win.setAlwaysOnTop(false);
-    win.setSkipTaskbar(true);
-    win.setMenuBarVisibility(false);
-  } catch (_) {}
-}
+let wallpaperWindows = new Map();
 
 function createWallpaperWindow(display, isDev, presetPayload) {
   const { x, y, width, height } = display.bounds;
@@ -51,7 +33,6 @@ function createWallpaperWindow(display, isDev, presetPayload) {
   });
 
   win.setMenuBarVisibility(false);
-  setBehindDesktop(win);
 
   const qs = presetPayload
     ? `?wallpaper=1&preset=${encodeURIComponent(JSON.stringify(presetPayload))}`
@@ -67,7 +48,9 @@ function createWallpaperWindow(display, isDev, presetPayload) {
 
   win.webContents.on('did-finish-load', () => {
     win.showInactive();
-    setBehindDesktop(win);
+    // Attach under desktop icons (Windows WorkerW)
+    const result = attachToWorkerW(win);
+    win.webContents.send('wallpaper-attach-result', result);
   });
 
   return win;
@@ -75,19 +58,13 @@ function createWallpaperWindow(display, isDev, presetPayload) {
 
 function startLiveWallpaper(displayId, isDev, presetPayload) {
   stopLiveWallpaper(displayId);
-
   const displays = screen.getAllDisplays();
   const display =
     displays.find((d) => String(d.id) === String(displayId)) ||
     screen.getPrimaryDisplay();
-
   const win = createWallpaperWindow(display, isDev, presetPayload);
   wallpaperWindows.set(String(display.id), win);
-
-  win.on('closed', () => {
-    wallpaperWindows.delete(String(display.id));
-  });
-
+  win.on('closed', () => wallpaperWindows.delete(String(display.id)));
   return { ok: true, displayId: display.id };
 }
 
@@ -109,8 +86,22 @@ function listWallpaperWindows() {
   return [...wallpaperWindows.keys()];
 }
 
+function setWallpaperPaused(displayId, paused) {
+  const targets =
+    displayId != null
+      ? [wallpaperWindows.get(String(displayId))].filter(Boolean)
+      : [...wallpaperWindows.values()];
+  for (const win of targets) {
+    if (win && !win.isDestroyed()) {
+      win.webContents.send('wallpaper-pause', !!paused);
+    }
+  }
+  return { ok: true };
+}
+
 module.exports = {
   startLiveWallpaper,
   stopLiveWallpaper,
   listWallpaperWindows,
+  setWallpaperPaused,
 };

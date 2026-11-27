@@ -6,6 +6,7 @@ const {
   startLiveWallpaper,
   stopLiveWallpaper,
   listWallpaperWindows,
+  setWallpaperPaused,
 } = require('./wallpaper');
 
 const isDev = !app.isPackaged;
@@ -76,6 +77,8 @@ ipcMain.handle('wallpaper-stop', (_e, displayId) => {
 });
 
 ipcMain.handle('wallpaper-list', () => listWallpaperWindows());
+
+ipcMain.handle('wallpaper-pause', (_e, { displayId, paused }) => setWallpaperPaused(displayId, paused));
 
 // --- Static wallpaper image ---
 ipcMain.handle('set-wallpaper', async (_event, dataUrl) => {

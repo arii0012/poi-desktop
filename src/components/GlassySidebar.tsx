@@ -15,6 +15,9 @@ interface Props {
   onOpenMonitors: () => void;
   onOpenWeather: () => void;
   onOpenShader: () => void;
+  onExportVideo?: () => void;
+  recording?: boolean;
+  recordProgress?: number;
 }
 
 const ITEMS: { id: string; label: string; icon: string; kind?: 'feature' | 'action' }[] = [
@@ -45,6 +48,7 @@ export function GlassySidebar({
   features, performance, onToggleFeature, onPerformanceChange,
   onHelp, onOpenColorStudio, onSetWallpaper, settingWallpaper,
   onOpenPresets, onOpenMonitors, onOpenWeather, onOpenShader,
+  onExportVideo, recording, recordProgress,
 }: Props) {
   const [open, setOpen] = useState(true);
 
@@ -94,7 +98,17 @@ export function GlassySidebar({
             <button className="set-wallpaper-btn" onClick={onSetWallpaper} disabled={settingWallpaper}>
               Wallpaper / Monitors
             </button>
-            <div className="hint">Live mode · Presets · Weather · Shaders</div>
+            {onExportVideo && (
+              <button
+                className="set-wallpaper-btn"
+                style={{ marginTop: 8, background: recording ? '#333' : 'linear-gradient(135deg,#2ecc71,#27ae60)' }}
+                onClick={onExportVideo}
+                disabled={recording}
+              >
+                {recording ? `Recording ${Math.round((recordProgress || 0) * 100)}%` : 'Export WebM (5s)'}
+              </button>
+            )}
+            <div className="hint">Ctrl+←/→ presets · Ctrl+Space pause · Ctrl+Shift+E video</div>
           </div>
         )}
       </div>

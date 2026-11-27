@@ -13,6 +13,8 @@ interface Props {
   onExport: (preset: Preset) => void;
   onImport: () => void;
   onClose: () => void;
+  onExportAll?: () => void;
+  onImportBundle?: () => void;
 }
 
 export function PresetPanel({
@@ -23,6 +25,8 @@ export function PresetPanel({
   onExport,
   onImport,
   onClose,
+  onExportAll,
+  onImportBundle,
 }: Props) {
   const [name, setName] = useState('');
 
@@ -48,6 +52,12 @@ export function PresetPanel({
 
         <div className="panel-row">
           <button className="btn-ghost sm" onClick={onImport}>Import JSON</button>
+          {onImportBundle && (
+            <button className="btn-ghost sm" onClick={onImportBundle}>Import bundle</button>
+          )}
+          {onExportAll && (
+            <button className="btn-ghost sm" onClick={onExportAll}>Export all (sync)</button>
+          )}
         </div>
 
         <div className="preset-list">
