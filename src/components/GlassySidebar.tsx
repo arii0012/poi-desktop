@@ -22,6 +22,7 @@ interface Props {
   recordProgress?: number;
   onOpenBuiltin?: () => void;
   onOpenHub?: () => void;
+  onOpenInterfaceSettings?: () => void;
   onToggleLang?: () => void;
   lang?: Lang;
   autostart?: boolean;
@@ -55,7 +56,7 @@ export function GlassySidebar({
   onHelp, onOpenColorStudio, onSetWallpaper, settingWallpaper,
   onOpenPresets, onOpenMonitors, onOpenWeather, onOpenShader,
   onExportVideo, recording, recordProgress,
-  onOpenBuiltin, onOpenHub, onToggleLang, lang = 'en',
+  onOpenBuiltin, onOpenHub, onOpenInterfaceSettings, onToggleLang, lang = 'en',
   autostart, onToggleAutostart, onCheckUpdates, onImportTexture,
 }: Props) {
   const [open, setOpen] = useState(true);
@@ -137,6 +138,9 @@ export function GlassySidebar({
         {open && (
           <div className="sidebar-footer">
             <button className="set-wallpaper-btn" onClick={onSetWallpaper}>{L('wallpaper')}</button>
+            <button className="set-wallpaper-btn appearance-btn" onClick={onOpenInterfaceSettings}>
+              <span>◈</span> {lang === 'ru' ? 'Внешний вид' : 'Appearance'}
+            </button>
             {onExportVideo && (
               <button className="set-wallpaper-btn" style={{ marginTop: 8, background: recording ? '#333' : 'linear-gradient(135deg,#2ecc71,#27ae60)' }} onClick={onExportVideo} disabled={recording}>
                 {recording ? `${Math.round((recordProgress || 0) * 100)}%` : L('exportWebm')}
