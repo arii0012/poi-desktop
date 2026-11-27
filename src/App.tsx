@@ -13,6 +13,7 @@ import { ShaderEditor } from './components/ShaderEditor';
 import { QuickHub } from './components/QuickHub';
 import { BuiltInPresets } from './components/BuiltInPresets';
 import { DimOverlay } from './components/DimOverlay';
+import { WindowTitlebar } from './components/WindowTitlebar';
 import { InterfaceSettings, type InterfaceTheme } from './components/InterfaceSettings';
 import { useAudioReactive } from './hooks/useAudioReactive';
 import { usePresets } from './hooks/usePresets';
@@ -214,7 +215,8 @@ export default function App() {
   const showUI = !isWallpaper && !showWelcome;
 
   return (
-    <div style={{ width: '100%', height: '100%', position: 'relative' }}>
+    <div className="app-root" style={{ width: '100%', height: '100%', position: 'relative' }}>
+      {!isWallpaper && <WindowTitlebar />}
       {!paused && (
         <SceneCanvas
           state={state}
