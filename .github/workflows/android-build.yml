@@ -3,12 +3,8 @@ name: Android Build
 on:
   push:
     branches: [ main, feat/android-3d-cpp ]
-    paths:
-      - 'android/**'
   pull_request:
     branches: [ main ]
-    paths:
-      - 'android/**'
   workflow_dispatch:
 
 jobs:
@@ -29,28 +25,28 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install NDK
+      - name: Install NDK + CMake
         run: |
           sdkmanager --install "ndk;26.1.10909125" "cmake;3.22.1"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.1.10909125" >> $GITHUB_ENV
 
-      - name: Grant execute permission for gradlew
-        working-directory: android
-        run: chmod +x gradlew || true
+      - name: Create Gradle Wrapper
+        run: |
+          gradle wrapper --gradle-version 8.7 || true
+          chmod +x gradlew || true
 
       - name: Build Debug APK
-        working-directory: android
         run: |
           if [ -f "./gradlew" ]; then
             ./gradlew assembleDebug --stacktrace
           else
-            gradle wrapper
-            ./gradlew assembleDebug --stacktrace
+            gradle assembleDebug --stacktrace
           fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: CodeWall-native-debug
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*.apk
           retention-days: 14
+          if-no-files-found: warn
