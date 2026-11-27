@@ -31,8 +31,10 @@ function createWindow() {
     minWidth: 960,
     minHeight: 640,
     frame: false,
+    transparent: true,
+    hasShadow: true,
     autoHideMenuBar: true,
-    backgroundColor: '#0a0c14',
+    backgroundColor: '#00000000',
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
