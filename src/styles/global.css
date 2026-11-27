@@ -1,0 +1,43 @@
+:root {
+  --bg: #0a0c14;
+  --glass: rgba(18, 22, 40, 0.72);
+  --glass-border: rgba(160, 190, 255, 0.18);
+  --accent: #4d8cff;
+  --accent-soft: rgba(77, 140, 255, 0.25);
+  --text: #e8eefc;
+  --text-dim: #8a9bb8;
+  --radius: 18px;
+  --blur: 24px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  color: var(--text);
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Glass panel */
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 150, 220, 0.35);
+  border-radius: 3px;
+}

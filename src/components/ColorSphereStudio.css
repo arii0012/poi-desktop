@@ -1,0 +1,29 @@
+.color-studio {
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  width: 280px;
+  height: 360px;
+  z-index: 15;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+.studio-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  padding-left: 4px;
+}
+
+.studio-canvas {
+  flex: 1;
+  width: 100%;
+  border-radius: 12px;
+  cursor: crosshair;
+  touch-action: none;
+}
