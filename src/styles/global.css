@@ -41,3 +41,54 @@ body {
   background: rgba(120, 150, 220, 0.35);
   border-radius: 3px;
 }
+
+
+/* Application interface themes. The 5 presets are switched from Appearance settings. */
+:root[data-theme="liquid"] {
+  --bg:#0a0c14; --glass:rgba(18,22,40,.72); --glass-border:rgba(160,190,255,.22);
+  --accent:#69aaff; --accent-soft:rgba(77,140,255,.28); --text:#e8eefc; --text-dim:#8a9bb8; --radius:20px; --blur:26px;
+}
+:root[data-theme="midnight"] {
+  --bg:#080d12; --glass:rgba(15,22,29,.96); --glass-border:rgba(91,133,145,.25);
+  --accent:#42d6c5; --accent-soft:rgba(66,214,197,.16); --text:#e3f0ef; --text-dim:#8ba5a5; --radius:13px; --blur:12px;
+}
+:root[data-theme="aurora"] {
+  --bg:#100d20; --glass:rgba(29,20,51,.82); --glass-border:rgba(177,145,255,.3);
+  --accent:#a78bfa; --accent-soft:rgba(167,139,250,.22); --text:#f0eaff; --text-dim:#b0a2ce; --radius:22px; --blur:30px;
+}
+:root[data-theme="neon"] {
+  --bg:#090710; --glass:rgba(18,12,28,.94); --glass-border:rgba(255,79,216,.34);
+  --accent:#ff4fd8; --accent-soft:rgba(255,79,216,.2); --text:#fff0fc; --text-dim:#b79ab8; --radius:12px; --blur:16px;
+}
+:root[data-theme="minimal"] {
+  --bg:#11151b; --glass:rgba(29,35,43,.98); --glass-border:rgba(190,202,218,.16);
+  --accent:#a9b5c5; --accent-soft:rgba(169,181,197,.16); --text:#f1f4f8; --text-dim:#a1adbb; --radius:10px; --blur:0px;
+}
+:root[data-theme="midnight"] .glass,
+:root[data-theme="minimal"] .glass {
+  box-shadow:0 12px 34px rgba(0,0,0,.32);
+}
+:root[data-theme="aurora"] .glass {
+  box-shadow:0 12px 42px rgba(101,65,171,.22), inset 0 1px rgba(255,255,255,.08);
+}
+:root[data-theme="neon"] .glass {
+  box-shadow:0 0 0 1px rgba(255,79,216,.07), 0 12px 34px rgba(0,0,0,.48), 0 0 24px rgba(255,79,216,.08);
+}
+:root[data-theme="minimal"] .glass {
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+:root[data-theme="midnight"] .set-wallpaper-btn,
+:root[data-theme="aurora"] .set-wallpaper-btn,
+:root[data-theme="neon"] .set-wallpaper-btn,
+:root[data-theme="minimal"] .set-wallpaper-btn {
+  background:var(--accent);
+  box-shadow:none;
+  color:#071018;
+}
+:root[data-theme="neon"] .set-wallpaper-btn { color:#180b1a; }
+:root[data-theme="aurora"] .set-wallpaper-btn { color:#160f27; }
+:root[data-theme="midnight"] .nav-item.active { background:rgba(66,214,197,.14); }
+:root[data-theme="aurora"] .nav-item.active { background:rgba(167,139,250,.2); }
+:root[data-theme="neon"] .nav-item.active { background:rgba(255,79,216,.16); }
+:root[data-theme="minimal"] .nav-item.active { background:rgba(169,181,197,.13); }
