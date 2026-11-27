@@ -2,6 +2,10 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('codewall', {
   platform: process.platform,
+  windowMinimize: () => ipcRenderer.invoke('window-minimize'),
+  windowToggleMaximize: () => ipcRenderer.invoke('window-toggle-maximize'),
+  windowClose: () => ipcRenderer.invoke('window-close'),
+  onWindowMaximized: (cb) => ipcRenderer.on('window-maximized', (_e, v) => cb(v)),
   getDisplays: () => ipcRenderer.invoke('get-displays'),
   setWallpaper: (dataUrl) => ipcRenderer.invoke('set-wallpaper', dataUrl),
   wallpaperStart: (displayId, preset) => ipcRenderer.invoke('wallpaper-start', { displayId, preset }),
