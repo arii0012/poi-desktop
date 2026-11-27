@@ -147,12 +147,11 @@ button { -webkit-tap-highlight-color:transparent; }
 :root[data-theme="neon"] { --window-radius:16px; --surface-radius:14px; --control-radius:9px; --small-radius:7px; }
 :root[data-theme="minimal"] { --window-radius:14px; --surface-radius:12px; --control-radius:8px; --small-radius:6px; }
 
-html, body, #root { background: transparent; }
+html, body, #root { background: #0a0c14; }
 .app-root {
   border-radius: var(--window-radius);
   border: 1px solid var(--glass-border);
   overflow: hidden;
-  clip-path: inset(0 round var(--window-radius));
   box-shadow: 0 18px 60px rgba(0,0,0,.34), inset 0 1px rgba(255,255,255,.09);
 }
 .glass, .sidebar-inner, .color-studio, .widget, .help-card, .panel,
