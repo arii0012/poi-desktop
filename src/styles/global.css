@@ -132,3 +132,60 @@ button { -webkit-tap-highlight-color:transparent; }
 :root[data-theme="neon"] .btn-primary { color:#210d20; }
 :root[data-theme="aurora"] .btn-primary { color:#171026; }
 :root[data-theme="minimal"] .btn-primary { color:#111820; }
+
+
+/* Consistent rounded geometry across every theme and floating surface. */
+:root {
+  --window-radius: 18px;
+  --surface-radius: calc(var(--radius) + 2px);
+  --control-radius: 11px;
+  --small-radius: 8px;
+}
+:root[data-theme="liquid"] { --window-radius:20px; --surface-radius:22px; --control-radius:13px; --small-radius:9px; }
+:root[data-theme="midnight"] { --window-radius:16px; --surface-radius:15px; --control-radius:9px; --small-radius:7px; }
+:root[data-theme="aurora"] { --window-radius:22px; --surface-radius:24px; --control-radius:14px; --small-radius:10px; }
+:root[data-theme="neon"] { --window-radius:16px; --surface-radius:14px; --control-radius:9px; --small-radius:7px; }
+:root[data-theme="minimal"] { --window-radius:14px; --surface-radius:12px; --control-radius:8px; --small-radius:6px; }
+
+html, body, #root { background: transparent; }
+.app-root {
+  border-radius: var(--window-radius);
+  border: 1px solid var(--glass-border);
+  overflow: hidden;
+  clip-path: inset(0 round var(--window-radius));
+  box-shadow: 0 18px 60px rgba(0,0,0,.34), inset 0 1px rgba(255,255,255,.09);
+}
+.glass, .sidebar-inner, .color-studio, .widget, .help-card, .panel,
+.interface-dialog, .welcome-card, .success-toast {
+  border-radius: var(--surface-radius);
+}
+.sidebar-inner { overflow: hidden; }
+.sidebar-toggle { border-radius: var(--control-radius); }
+.nav-item, .nav-btn, .help-btn, .perf-badge, .badge,
+.set-wallpaper-btn, .appearance-btn, .btn-primary, .btn-ghost,
+.btn-primary.sm, .btn-ghost.sm, .panel-x, .interface-close,
+.interface-footer button, .help-close, .window-control {
+  border-radius: var(--control-radius);
+}
+.panel-input, .shader-code, .monitor-card, .weather-card,
+.preset-item, .preset-actions button, .chip, .tag,
+.interface-theme-card, .interface-preview, .preview-sidebar,
+.preview-panel, .welcome-dots .dot, .studio-canvas {
+  border-radius: var(--small-radius);
+}
+button, input, select, textarea {
+  border-radius: var(--control-radius);
+}
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.panel, .help-card, .interface-dialog, .welcome-card, .success-toast {
+  border: 1px solid var(--glass-border);
+  overflow: hidden;
+}
+.window-titlebar { border-radius: calc(var(--window-radius) - 1px) calc(var(--window-radius) - 1px) 0 0; }
+:root[data-theme="liquid"] .app-root { box-shadow:0 20px 70px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.18); }
+:root[data-theme="aurora"] .app-root { box-shadow:0 20px 70px rgba(30,10,60,.42),inset 0 1px rgba(255,255,255,.12); }
+:root[data-theme="neon"] .app-root { box-shadow:0 0 0 1px rgba(255,79,216,.10),0 18px 60px rgba(0,0,0,.5); }
+:root[data-theme="minimal"] .app-root { box-shadow:0 12px 40px rgba(0,0,0,.28); }
