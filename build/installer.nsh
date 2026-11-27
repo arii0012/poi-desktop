@@ -1,7 +1,8 @@
-; Custom NSIS pages for CodeWall 3D.
-; The desktop shortcut is an optional component on the installer page.
+; CodeWall 3D - assisted NSIS installer customization.
+; This section is shown on the Components page after the install directory page.
+; It is selected by default, but users can clear the checkbox.
 !macro customHeader
-  Section /o "Ярлык CodeWall 3D на рабочем столе" SecDesktopShortcut
+  Section "Ярлык CodeWall 3D на рабочем столе" SecDesktopShortcut
     CreateShortCut "$DESKTOP\\CodeWall 3D.lnk" "$INSTDIR\\${APP_EXECUTABLE_FILENAME}"
   SectionEnd
 !macroend
