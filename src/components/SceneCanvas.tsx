@@ -301,5 +301,5 @@ export function SceneCanvas({ state, audio, weather, customShader }: Props) {
     };
   }, []);
 
-  return <div ref={mountRef} style={{ position: 'absolute', inset: 0, zIndex: 1 }} />;
+  return <div ref={mountRef} aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }} />;
 }
