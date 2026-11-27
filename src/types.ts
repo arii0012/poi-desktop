@@ -22,6 +22,7 @@ export interface FeatureFlags {
   sceneOcean: boolean;
   sceneLeaves: boolean;
   sceneDust: boolean;
+  sceneTunnel: boolean;
   audioReactive: boolean;
   widgetClock: boolean;
   widgetDate: boolean;

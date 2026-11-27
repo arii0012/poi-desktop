@@ -14,6 +14,7 @@ import type { EngineState } from '../types';
 import type { AudioLevels } from '../hooks/useAudioReactive';
 import { BlackHoleMaterial } from '../scenes/BlackHoleShader';
 import { createOceanMaterial } from '../scenes/OceanShader';
+import { TunnelMaterial } from '../scenes/TunnelShader';
 import {
   weatherCodeToKind,
   createWeatherParticles,
@@ -130,6 +131,13 @@ export function SceneCanvas({ state, audio, weather, customShader }: Props) {
     const bhScene = new THREE.Scene();
     bhScene.add(bhQuad);
     const bhCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+    const tunnelMat = TunnelMaterial.clone();
+    const tunnelQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), tunnelMat);
+    tunnelQuad.frustumCulled = false;
+    const tunnelScene = new THREE.Scene();
+    tunnelScene.add(tunnelQuad);
+
 
     
     // Weather systems
@@ -273,6 +281,11 @@ export function SceneCanvas({ state, audio, weather, customShader }: Props) {
         bhMat.uniforms.uTime.value = t;
         bhMat.uniforms.uBass.value = bassBoost;
         renderer.render(bhScene, bhCam);
+      } else if (s.features.sceneTunnel) {
+        tunnelMat.uniforms.uTime.value = t;
+        tunnelMat.uniforms.uBass.value = bassBoost;
+        tunnelMat.uniforms.uResolution.value.set(mount.clientWidth, mount.clientHeight);
+        renderer.render(tunnelScene, bhCam);
       } else {
         composer.render();
       }

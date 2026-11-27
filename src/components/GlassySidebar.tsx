@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { FeatureFlags, PerformanceProfile } from '../types';
+import type { Lang } from '../i18n';
+import { t } from '../i18n';
 import './GlassySidebar.css';
 
 interface Props {
@@ -18,111 +20,140 @@ interface Props {
   onExportVideo?: () => void;
   recording?: boolean;
   recordProgress?: number;
+  onOpenBuiltin?: () => void;
+  onOpenHub?: () => void;
+  onToggleLang?: () => void;
+  lang?: Lang;
+  autostart?: boolean;
+  onToggleAutostart?: () => void;
+  onCheckUpdates?: () => void;
+  onImportTexture?: () => void;
 }
 
-const ITEMS: { id: string; label: string; icon: string; kind?: 'feature' | 'action' }[] = [
-  { id: 'camOrbit', label: 'Orbit', icon: '🔄' },
-  { id: 'camLevitation', label: 'Float', icon: '🌊' },
-  { id: 'camBreathing', label: 'Pulse', icon: '💓' },
-  { id: 'postGlitch', label: 'Glitch', icon: '📺' },
-  { id: 'postCrt', label: 'CRT', icon: '🖥️' },
-  { id: 'sceneBlackhole', label: 'Black Hole', icon: '🕳️' },
-  { id: 'scenePlanet', label: 'Planet', icon: '🌍' },
-  { id: 'sceneOcean', label: 'Ocean', icon: '🌊' },
-  { id: 'sceneParticles', label: 'Particles', icon: '✨' },
-  { id: 'sceneLeaves', label: 'Leaves', icon: '🍂' },
-  { id: 'sceneDust', label: 'Dust', icon: '🌫️' },
-  { id: 'dimUnderIcons', label: 'Dim icons', icon: '🌑' },
-  { id: 'autoPauseGame', label: 'Auto-pause', icon: '🎮' },
-  { id: 'scenePbr', label: 'PBR Sphere', icon: '🔮' },
-  { id: 'audioReactive', label: 'Audio React', icon: '🎵' },
-  { id: 'widgetClock', label: 'Clock', icon: '🕐' },
-  { id: 'widgetDate', label: 'Date', icon: '📅' },
-  { id: 'widgetMusic', label: 'Music Bars', icon: '🎶' },
-  { id: 'widgetFps', label: 'FPS', icon: '⚡' },
-  { id: 'color', label: 'Color Studio', icon: '🎨', kind: 'action' },
-  { id: 'presets', label: 'Presets', icon: '💾', kind: 'action' },
-  { id: 'monitors', label: 'Monitors', icon: '🖥️', kind: 'action' },
-  { id: 'weather', label: 'Weather', icon: '☁️', kind: 'action' },
-  { id: 'shader', label: 'Shader Editor', icon: '⚛️', kind: 'action' },
-  { id: 'perf', label: 'Performance', icon: '⚙️', kind: 'action' },
-];
+const FEATURE_IDS = [
+  'camOrbit', 'camLevitation', 'camBreathing',
+  'postGlitch', 'postCrt',
+  'sceneBlackhole', 'scenePlanet', 'sceneOcean', 'sceneParticles', 'scenePbr',
+  'sceneLeaves', 'sceneDust', 'sceneTunnel',
+  'audioReactive',
+  'widgetClock', 'widgetDate', 'widgetMusic', 'widgetFps',
+  'dimUnderIcons', 'autoPauseGame',
+] as const;
+
+const ICONS: Record<string, string> = {
+  camOrbit: '🔄', camLevitation: '🌊', camBreathing: '💓',
+  postGlitch: '📺', postCrt: '🖥️',
+  sceneBlackhole: '🕳️', scenePlanet: '🌍', sceneOcean: '🌊', sceneParticles: '✨', scenePbr: '🔮',
+  sceneLeaves: '🍂', sceneDust: '🌫️', sceneTunnel: '🌀',
+  audioReactive: '🎵',
+  widgetClock: '🕐', widgetDate: '📅', widgetMusic: '🎶', widgetFps: '⚡',
+  dimUnderIcons: '🌑', autoPauseGame: '🎮',
+};
 
 export function GlassySidebar({
   features, performance, onToggleFeature, onPerformanceChange,
   onHelp, onOpenColorStudio, onSetWallpaper, settingWallpaper,
   onOpenPresets, onOpenMonitors, onOpenWeather, onOpenShader,
   onExportVideo, recording, recordProgress,
+  onOpenBuiltin, onOpenHub, onToggleLang, lang = 'en',
+  autostart, onToggleAutostart, onCheckUpdates, onImportTexture,
 }: Props) {
   const [open, setOpen] = useState(true);
+  const L = (k: Parameters<typeof t>[1]) => t(lang, k);
 
   return (
     <aside className={`sidebar ${open ? 'open' : 'closed'}`}>
-      <button className="sidebar-toggle" onClick={() => setOpen((v) => !v)}>
-        {open ? '›' : '‹'}
-      </button>
+      <button className="sidebar-toggle" onClick={() => setOpen((v) => !v)}>{open ? '›' : '‹'}</button>
       <div className="sidebar-inner glass">
         <div className="sidebar-header">
           <span className="logo">CodeWall</span>
           <span className="badge">3D</span>
         </div>
         <nav className="sidebar-nav">
-          {ITEMS.map((item) => {
-            const isFeature = item.id in features;
-            const active = isFeature ? features[item.id as keyof FeatureFlags] : false;
-            return (
-              <div key={item.id} className={`nav-item ${active ? 'active' : ''}`}>
-                <button
-                  className="nav-btn"
-                  onClick={() => {
-                    if (item.id === 'color') onOpenColorStudio();
-                    else if (item.id === 'presets') onOpenPresets();
-                    else if (item.id === 'monitors') onOpenMonitors();
-                    else if (item.id === 'weather') onOpenWeather();
-                    else if (item.id === 'shader') onOpenShader();
-                    else if (item.id === 'perf') {
-                      const next = performance === 'eco' ? 'balance' : performance === 'balance' ? 'ultra' : 'eco';
-                      onPerformanceChange(next);
-                    } else if (isFeature) onToggleFeature(item.id as keyof FeatureFlags);
-                  }}
-                >
-                  <span className="nav-icon">{item.icon}</span>
-                  {open && <span className="nav-label">{item.label}</span>}
-                  {item.id === 'perf' && open && <span className="perf-badge">{performance}</span>}
-                </button>
-                {open && isFeature && (
-                  <button className="help-btn" onClick={() => onHelp(item.id)}>?</button>
-                )}
-              </div>
-            );
-          })}
+          {FEATURE_IDS.map((id) => (
+            <div key={id} className={`nav-item ${features[id] ? 'active' : ''}`}>
+              <button className="nav-btn" onClick={() => onToggleFeature(id)}>
+                <span className="nav-icon">{ICONS[id] || '•'}</span>
+                {open && <span className="nav-label">{id}</span>}
+              </button>
+              {open && <button className="help-btn" onClick={() => onHelp(id)}>?</button>}
+            </div>
+          ))}
+
+          <div className="nav-item">
+            <button className="nav-btn" onClick={onOpenColorStudio}>
+              <span className="nav-icon">🎨</span>
+              {open && <span className="nav-label">{L('colorStudio')}</span>}
+            </button>
+          </div>
+          <div className="nav-item">
+            <button className="nav-btn" onClick={onOpenBuiltin}>
+              <span className="nav-icon">📚</span>
+              {open && <span className="nav-label">{L('builtIn')}</span>}
+            </button>
+          </div>
+          <div className="nav-item">
+            <button className="nav-btn" onClick={onOpenHub}>
+              <span className="nav-icon">⌘</span>
+              {open && <span className="nav-label">{L('quickHub')}</span>}
+            </button>
+          </div>
+          <div className="nav-item">
+            <button className="nav-btn" onClick={onOpenPresets}>
+              <span className="nav-icon">💾</span>
+              {open && <span className="nav-label">{L('presets')}</span>}
+            </button>
+          </div>
+          <div className="nav-item">
+            <button className="nav-btn" onClick={onOpenMonitors}>
+              <span className="nav-icon">🖥️</span>
+              {open && <span className="nav-label">{L('monitors')}</span>}
+            </button>
+          </div>
+          <div className="nav-item">
+            <button className="nav-btn" onClick={onOpenWeather}>
+              <span className="nav-icon">☁️</span>
+              {open && <span className="nav-label">{L('weather')}</span>}
+            </button>
+          </div>
+          <div className="nav-item">
+            <button className="nav-btn" onClick={onOpenShader}>
+              <span className="nav-icon">⚛️</span>
+              {open && <span className="nav-label">{L('shader')}</span>}
+            </button>
+          </div>
+          <div className="nav-item">
+            <button className="nav-btn" onClick={() => {
+              const next = performance === 'eco' ? 'balance' : performance === 'balance' ? 'ultra' : 'eco';
+              onPerformanceChange(next);
+            }}>
+              <span className="nav-icon">⚙️</span>
+              {open && <span className="nav-label">{L('performance')}</span>}
+              {open && <span className="perf-badge">{performance}</span>}
+            </button>
+          </div>
         </nav>
+
         {open && (
           <div className="sidebar-footer">
-            <button className="set-wallpaper-btn" onClick={onSetWallpaper} disabled={settingWallpaper}>
-              Wallpaper / Monitors
+            <button className="set-wallpaper-btn" onClick={onSetWallpaper}>{L('wallpaper')}</button>
+            {onExportVideo && (
+              <button className="set-wallpaper-btn" style={{ marginTop: 8, background: recording ? '#333' : 'linear-gradient(135deg,#2ecc71,#27ae60)' }} onClick={onExportVideo} disabled={recording}>
+                {recording ? `${Math.round((recordProgress || 0) * 100)}%` : L('exportWebm')}
+              </button>
+            )}
+            <button className="set-wallpaper-btn" style={{ marginTop: 8, background: 'linear-gradient(135deg,#f39c12,#e67e22)' }} onClick={() => (window as any).__codewallTimelapse?.()} disabled={recording}>
+              {L('timelapse')}
             </button>
-            {onExportVideo && (
-              <button
-                className="set-wallpaper-btn"
-                style={{ marginTop: 8, background: recording ? '#333' : 'linear-gradient(135deg,#2ecc71,#27ae60)' }}
-                onClick={onExportVideo}
-                disabled={recording}
-              >
-                {recording ? `Recording ${Math.round((recordProgress || 0) * 100)}%` : 'Export WebM (5s)'}
-              </button>
-            )}
-            {onExportVideo && (
-              <button
-                className="set-wallpaper-btn"
-                style={{ marginTop: 8, background: recording ? '#333' : 'linear-gradient(135deg,#f39c12,#e67e22)' }}
-                onClick={() => (window as any).__codewallTimelapse?.()}
-                disabled={recording}
-              >
-                Timelapse 20s
-              </button>
-            )}
-            <div className="hint">Ctrl+←/→ presets · Ctrl+Space pause · Ctrl+Shift+E video</div>
+            <button className="set-wallpaper-btn" style={{ marginTop: 8, background: '#2a3348' }} onClick={onImportTexture}>{L('importHdr')}</button>
+            <button className="set-wallpaper-btn" style={{ marginTop: 8, background: '#2a3348' }} onClick={onToggleAutostart}>
+              {L('autostart')}: {autostart ? 'ON' : 'OFF'}
+            </button>
+            <button className="set-wallpaper-btn" style={{ marginTop: 8, background: '#2a3348' }} onClick={onCheckUpdates}>{L('checkUpdates')}</button>
+            <button className="set-wallpaper-btn" style={{ marginTop: 8, background: '#2a3348' }} onClick={onToggleLang}>
+              {L('language')}: {lang.toUpperCase()}
+            </button>
+            <div className="hint">Ctrl+H hub · Ctrl+←/→ presets</div>
           </div>
         )}
       </div>

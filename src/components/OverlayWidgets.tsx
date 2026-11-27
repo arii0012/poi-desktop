@@ -9,6 +9,7 @@ interface Props {
   showFps: boolean;
   audio: AudioLevels;
   audioActive: boolean;
+  nowPlaying?: { title: string; artist: string } | null;
 }
 
 export function OverlayWidgets({
@@ -18,6 +19,7 @@ export function OverlayWidgets({
   showFps,
   audio,
   audioActive,
+  nowPlaying,
 }: Props) {
   const [now, setNow] = useState(new Date());
   const [fps, setFps] = useState(0);
@@ -71,6 +73,15 @@ export function OverlayWidgets({
             <span style={{ height: `${8 + audio.high * 28}px` }} />
             <span style={{ height: `${8 + audio.average * 28}px` }} />
             <span style={{ height: `${8 + audio.bass * 20}px` }} />
+          </div>
+        </div>
+      )}
+
+      {nowPlaying && (
+        <div className="widget glass music-widget">
+          <div className="music-label">Now Playing</div>
+          <div className="clock-date" style={{ fontSize: 13, color: 'var(--text)' }}>
+            {nowPlaying.artist ? `${nowPlaying.artist} — ` : ''}{nowPlaying.title}
           </div>
         </div>
       )}

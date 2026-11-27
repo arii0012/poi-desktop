@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, screen, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, dialog, Tray, Menu, nativeImage, powerMonitor } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { exec } = require('child_process');
@@ -9,20 +9,28 @@ const {
   setWallpaperPaused,
 } = require('./wallpaper');
 const { startGamePauseWatch, stopGamePauseWatch } = require('./gamePause');
+const { getNowPlaying } = require('./nowPlaying');
 
 const isDev = !app.isPackaged;
 let mainWindow = null;
+let tray = null;
+
+const logDir = path.join(app.getPath('userData'), 'logs');
+function log(msg) {
+  try {
+    fs.mkdirSync(logDir, { recursive: true });
+    fs.appendFileSync(path.join(logDir, 'codewall.log'), `[${new Date().toISOString()}] ${msg}\n`);
+  } catch (_) {}
+}
 
 function createWindow() {
   const { width, height } = screen.getPrimaryDisplay().workAreaSize;
-
   mainWindow = new BrowserWindow({
     width: Math.min(1440, width),
     height: Math.min(920, height),
     minWidth: 960,
     minHeight: 640,
     backgroundColor: '#0a0c14',
-    titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -32,39 +40,90 @@ function createWindow() {
     },
   });
 
-  if (isDev) {
-    mainWindow.loadURL('http://localhost:5173');
-  } else {
-    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
-  }
+  if (isDev) mainWindow.loadURL('http://localhost:5173');
+  else mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
 
-  mainWindow.once('ready-to-show', () => mainWindow.show());
-  mainWindow.on('closed', () => {
-    mainWindow = null;
+  mainWindow.once('ready-to-show', () => {
+    mainWindow.show();
+    log('main window ready');
   });
+
+  mainWindow.on('close', (e) => {
+    if (tray && process.platform === 'win32') {
+      e.preventDefault();
+      mainWindow.hide();
+    }
+  });
+
+  mainWindow.on('closed', () => { mainWindow = null; });
+}
+
+function createTray() {
+  try {
+    const img = nativeImage.createEmpty();
+    tray = new Tray(img);
+    tray.setToolTip('CodeWall 3D');
+    const menu = Menu.buildFromTemplate([
+      { label: 'Open CodeWall', click: () => { if (mainWindow) { mainWindow.show(); mainWindow.focus(); } else createWindow(); } },
+      { label: 'Pause wallpaper', click: () => setWallpaperPaused(null, true) },
+      { label: 'Resume wallpaper', click: () => setWallpaperPaused(null, false) },
+      { type: 'separator' },
+      { label: 'Quit', click: () => { tray = null; app.exit(0); } },
+    ]);
+    tray.setContextMenu(menu);
+    tray.on('double-click', () => mainWindow?.show());
+  } catch (e) {
+    log('tray failed: ' + e);
+  }
 }
 
 app.whenReady().then(() => {
   createWindow();
+  createTray();
+
   startGamePauseWatch((isFullscreen) => {
     setWallpaperPaused(null, isFullscreen);
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send('game-fullscreen', isFullscreen);
-    }
+    mainWindow?.webContents.send('game-fullscreen', isFullscreen);
   });
+
+  powerMonitor.on('on-battery', () => {
+    mainWindow?.webContents.send('power-battery', true);
+    log('on battery');
+  });
+  powerMonitor.on('on-ac', () => {
+    mainWindow?.webContents.send('power-battery', false);
+    log('on AC');
+  });
+  powerMonitor.on('suspend', () => setWallpaperPaused(null, true));
+  powerMonitor.on('resume', () => setWallpaperPaused(null, false));
+
+  // Idle pause after 10 min
+  setInterval(() => {
+    try {
+      const idle = powerMonitor.getSystemIdleTime();
+      if (idle > 600) {
+        setWallpaperPaused(null, true);
+        mainWindow?.webContents.send('system-idle', true);
+      }
+    } catch (_) {}
+  }, 60000);
 });
 
 app.on('window-all-closed', () => {
-  stopLiveWallpaper(null);
-  stopGamePauseWatch();
-  if (process.platform !== 'darwin') app.quit();
+  // keep tray
 });
 
 app.on('activate', () => {
   if (BrowserWindow.getAllWindows().length === 0) createWindow();
 });
 
-// --- Displays ---
+app.on('before-quit', () => {
+  stopLiveWallpaper(null);
+  stopGamePauseWatch();
+});
+
+process.on('uncaughtException', (e) => log('uncaught: ' + e));
+
 ipcMain.handle('get-displays', () => {
   const primary = screen.getPrimaryDisplay();
   return screen.getAllDisplays().map((d) => ({
@@ -77,60 +136,33 @@ ipcMain.handle('get-displays', () => {
   }));
 });
 
-// --- Live wallpaper ---
-ipcMain.handle('wallpaper-start', (_e, { displayId, preset }) => {
-  return startLiveWallpaper(displayId, isDev, preset);
-});
-
-ipcMain.handle('wallpaper-stop', (_e, displayId) => {
-  return stopLiveWallpaper(displayId ?? null);
-});
-
+ipcMain.handle('wallpaper-start', (_e, { displayId, preset }) => startLiveWallpaper(displayId, isDev, preset));
+ipcMain.handle('wallpaper-stop', (_e, displayId) => stopLiveWallpaper(displayId ?? null));
 ipcMain.handle('wallpaper-list', () => listWallpaperWindows());
-
 ipcMain.handle('wallpaper-pause', (_e, { displayId, paused }) => setWallpaperPaused(displayId, paused));
 
-// --- Static wallpaper image ---
 ipcMain.handle('set-wallpaper', async (_event, dataUrl) => {
   try {
     const tmpDir = app.getPath('temp');
     const filePath = path.join(tmpDir, 'codewall-wallpaper.png');
-
     if (dataUrl && typeof dataUrl === 'string' && dataUrl.startsWith('data:image')) {
       const base64 = dataUrl.replace(/^data:image\/\w+;base64,/, '');
       fs.writeFileSync(filePath, Buffer.from(base64, 'base64'));
-    } else {
-      return { ok: true, mode: 'live-window' };
-    }
-
+    } else return { ok: true, mode: 'live-window' };
     if (process.platform === 'win32') {
       await new Promise((resolve, reject) => {
         const escaped = filePath.replace(/\\/g, '\\\\');
         const ps = `Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class Wallpaper { [DllImport("user32.dll", SetLastError=true)] public static extern bool SystemParametersInfo(int uAction, int uParam, string lpvParam, int fuWinIni); }'; [Wallpaper]::SystemParametersInfo(20, 0, '${escaped}', 3)`;
         exec(`powershell -NoProfile -Command "${ps}"`, (err) => (err ? reject(err) : resolve(null)));
       });
-    } else if (process.platform === 'darwin') {
-      await new Promise((resolve, reject) => {
-        exec(
-          `osascript -e 'tell application "System Events" to set picture of every desktop to "${filePath}"'`,
-          (err) => (err ? reject(err) : resolve(null))
-        );
-      });
-    } else {
-      await new Promise((resolve, reject) => {
-        exec(
-          `gsettings set org.gnome.desktop.background picture-uri "file://${filePath}"`,
-          (err) => (err ? reject(err) : resolve(null))
-        );
-      });
     }
     return { ok: true, path: filePath };
   } catch (e) {
+    log('set-wallpaper error ' + e);
     return { ok: false, error: String(e) };
   }
 });
 
-// --- Preset file dialogs ---
 ipcMain.handle('preset-save-dialog', async (_e, json) => {
   const { filePath, canceled } = await dialog.showSaveDialog(mainWindow, {
     title: 'Save CodeWall Preset',
@@ -149,6 +181,29 @@ ipcMain.handle('preset-open-dialog', async () => {
     properties: ['openFile'],
   });
   if (canceled || !filePaths?.[0]) return { ok: false };
-  const data = fs.readFileSync(filePaths[0], 'utf8');
-  return { ok: true, data, path: filePaths[0] };
+  return { ok: true, data: fs.readFileSync(filePaths[0], 'utf8'), path: filePaths[0] };
+});
+
+ipcMain.handle('set-autostart', (_e, enabled) => {
+  app.setLoginItemSettings({ openAtLogin: !!enabled, path: process.execPath });
+  return { ok: true };
+});
+
+ipcMain.handle('get-autostart', () => {
+  return app.getLoginItemSettings().openAtLogin;
+});
+
+ipcMain.handle('get-now-playing', () => getNowPlaying());
+
+ipcMain.handle('open-texture-dialog', async () => {
+  const { filePaths, canceled } = await dialog.showOpenDialog(mainWindow, {
+    title: 'Import texture / HDRI',
+    filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'hdr', 'exr', 'webp'] }],
+    properties: ['openFile'],
+  });
+  if (canceled || !filePaths?.[0]) return { ok: false };
+  const buf = fs.readFileSync(filePaths[0]);
+  const ext = path.extname(filePaths[0]).toLowerCase();
+  const mime = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
+  return { ok: true, dataUrl: `data:${mime};base64,${buf.toString('base64')}`, path: filePaths[0] };
 });
