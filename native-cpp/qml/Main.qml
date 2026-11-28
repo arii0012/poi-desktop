@@ -55,7 +55,7 @@ ApplicationWindow {
         return items
     }
     onActiveSceneChanged: appSettings.currentScene = activeScene
-    property var themes: ["Liquid Glass", "Midnight", "Aurora", "Neon Pulse", "Minimal", "Sunset Ember", "Arctic", "Graphite Lime", "Rose Quartz", "Oceanic"]
+    property var themes: ["Liquid Glass", "Black Aura", "Midnight", "Aurora", "Neon Pulse", "Minimal", "Sunset Ember", "Arctic", "Graphite Lime", "Rose Quartz", "Oceanic"]
     function tr(ru, en) { return appSettings.language === "ru" ? ru : en }
     function applyBuiltinPreset(index) {
         const i = (index + root.presets.length) % root.presets.length
@@ -319,7 +319,7 @@ ApplicationWindow {
             environment: ExtendedSceneEnvironment {
                 id: sceneEnvironment
                 backgroundMode: SceneEnvironment.Color
-                clearColor: "#0a1020"
+                clearColor: root.themeWindow
                 lightProbe: appSettings.environmentMapUrl.length > 0 ? environmentTexture : null
                 antialiasingMode: appSettings.performance === "eco" ? SceneEnvironment.NoAA : appSettings.performance === "ultra" ? SceneEnvironment.MSAA : SceneEnvironment.SSAA
                 glowEnabled: appSettings.postGlowEnabled
