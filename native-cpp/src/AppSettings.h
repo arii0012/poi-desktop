@@ -25,6 +25,7 @@ class AppSettings final : public QObject {
     Q_PROPERTY(QColor sceneColor READ sceneColor WRITE setSceneColor NOTIFY sceneColorChanged)
     Q_PROPERTY(QVariantList userPresets READ userPresets NOTIFY userPresetsChanged)
     Q_PROPERTY(QStringList favoriteScenes READ favoriteScenes NOTIFY favoritesChanged)
+    Q_PROPERTY(QStringList widgetOrder READ widgetOrder NOTIFY widgetLayoutChanged)
     Q_PROPERTY(double sceneMetalness READ sceneMetalness WRITE setSceneMetalness NOTIFY sceneMetalnessChanged)
     Q_PROPERTY(double sceneRoughness READ sceneRoughness WRITE setSceneRoughness NOTIFY sceneRoughnessChanged)
     Q_PROPERTY(bool postGlowEnabled READ postGlowEnabled WRITE setPostGlowEnabled NOTIFY postProcessingChanged)
@@ -72,6 +73,8 @@ public:
     QVariantList userPresets() const;
     QStringList favoriteScenes() const;
     Q_INVOKABLE void toggleFavoriteScene(const QString &scene);
+    QStringList widgetOrder() const;
+    Q_INVOKABLE void moveWidgetItem(const QString &widgetId, int direction);
     Q_INVOKABLE bool chooseAccentColor();
     QVariantMap backgroundEffects() const;
     double backgroundEffectsIntensity() const;
@@ -124,6 +127,7 @@ signals:
     void sceneColorChanged();
     void userPresetsChanged();
     void favoritesChanged();
+    void widgetLayoutChanged();
     void sceneMetalnessChanged();
     void sceneRoughnessChanged();
     void postProcessingChanged();
