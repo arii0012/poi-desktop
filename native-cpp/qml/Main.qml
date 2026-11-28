@@ -50,9 +50,18 @@ ApplicationWindow {
     property string presetIoMessage: ""
     property string wallpaperError: ""
     property var taskSnapshot: []
+    property var builtinModelUrls: ({
+        "Sofa": "qrc:/assets/models/poidester-sofa.gltf",
+        "Armchair": "qrc:/assets/models/poidester-armchair.gltf",
+        "Coffee Table": "qrc:/assets/models/poidester-coffee-table.gltf",
+        "Desk Lamp": "qrc:/assets/models/poidester-desk-lamp.gltf",
+        "Indoor Plant": "qrc:/assets/models/poidester-plant.gltf"
+    })
+    function isBuiltinModelScene(sceneName) { return builtinModelUrls[sceneName] !== undefined }
+    function isModelAssetScene(sceneName) { return sceneName === "Imported Model" || isBuiltinModelScene(sceneName) }
     property var scenes: {
         featureFlags.mask
-        let items = ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa"]
+        let items = ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa", "Armchair", "Coffee Table", "Desk Lamp", "Indoor Plant"]
         if (appSettings.customModelUrl.length > 0) items.push("Imported Model")
         if (featureFlags.isEnabled("scene-planet")) items.push("Planet")
         if (featureFlags.isEnabled("scene-ocean")) items.push("Ocean")
@@ -67,14 +76,14 @@ ApplicationWindow {
         viewerYawDelta = 0
         viewerTiltDelta = 0
         autoRotationReady = false
-        if ((activeScene === "Imported Model" || activeScene === "Sofa") && appSettings.modelViewerSettings.autoRotate)
+        if (isModelAssetScene(activeScene) && appSettings.modelViewerSettings.autoRotate)
             autoRotateDelayTimer.restart()
     }
     Timer {
         id: autoRotateDelayTimer
         interval: Math.max(0, appSettings.modelViewerSettings.autoRotateDelay * 1000)
         repeat: false
-        running: (root.activeScene === "Imported Model" || root.activeScene === "Sofa") && appSettings.modelViewerSettings.autoRotate
+        running: root.isModelAssetScene(root.activeScene) && appSettings.modelViewerSettings.autoRotate
         onTriggered: root.autoRotationReady = true
     }
     property var themes: ["Liquid Glass", "Black Aura", "Midnight", "Aurora", "Neon Pulse", "Minimal", "Sunset Ember", "Arctic", "Graphite Lime", "Rose Quartz", "Oceanic"]
@@ -371,7 +380,7 @@ ApplicationWindow {
             DirectionalLight {
                 eulerRotation.x: -35; eulerRotation.y: -25
                 brightness: 2.15 * appSettings.modelLightIntensity * appSettings.modelViewerSettings.environmentIntensity
-                castsShadow: root.activeScene === "Imported Model" || root.activeScene === "Sofa"
+                castsShadow: root.isModelAssetScene(root.activeScene)
                 shadowFactor: appSettings.modelViewerSettings.shadowOpacity * 100
                 shadowMapQuality: Light.ShadowMapQualityMedium
                 softShadowQuality: Light.PCF16
@@ -454,8 +463,8 @@ ApplicationWindow {
 
             RuntimeLoader {
                 id: importedModel
-                visible: (root.activeScene === "Imported Model" && appSettings.customModelUrl.length > 0) || root.activeScene === "Sofa"
-                source: root.activeScene === "Sofa" ? "qrc:/assets/models/poidester-sofa.gltf" : appSettings.customModelUrl
+                visible: root.isBuiltinModelScene(root.activeScene) || (root.activeScene === "Imported Model" && appSettings.customModelUrl.length > 0)
+                source: root.isBuiltinModelScene(root.activeScene) ? root.builtinModelUrls[root.activeScene] : appSettings.customModelUrl
                 onStatusChanged: {
                     if (status === RuntimeLoader.Success) {
                         root.importedModelStatus = "success"
@@ -464,7 +473,7 @@ ApplicationWindow {
                         root.importedModelStatus = "error"
                         root.importedModelError = errorString
                     } else {
-                        root.importedModelStatus = (root.activeScene === "Sofa" || appSettings.customModelUrl.length > 0) ? "loading" : "empty"
+                        root.importedModelStatus = (root.isBuiltinModelScene(root.activeScene) || appSettings.customModelUrl.length > 0) ? "loading" : "empty"
                         root.importedModelError = ""
                     }
                 }
