@@ -236,7 +236,7 @@ void AppSettings::setSceneMetalness(double v) { v = qBound(0.0, v, 1.0); if (qFu
 double AppSettings::sceneRoughness() const { return m_settings.value("scene/roughness", 0.19).toDouble(); }
 void AppSettings::setSceneRoughness(double v) { v = qBound(0.02, v, 1.0); if (qFuzzyCompare(v + 1.0, sceneRoughness() + 1.0)) return; m_settings.setValue("scene/roughness", v); emit sceneRoughnessChanged(); }
 
-bool AppSettings::postGlowEnabled() const { return m_settings.value("postfx/glowEnabled", false).toBool(); }
+bool AppSettings::postGlowEnabled() const { return m_settings.value("postfx/glowEnabled", true).toBool(); }
 void AppSettings::setPostGlowEnabled(bool value) {
     if (value == postGlowEnabled()) return;
     m_settings.setValue("postfx/glowEnabled", value);
@@ -275,7 +275,7 @@ void AppSettings::setPostGlitchIntensity(double value) {
     emit postProcessingChanged();
 }
 
-double AppSettings::postGlowIntensity() const { return m_settings.value("postfx/glowIntensity", 1.1).toDouble(); }
+double AppSettings::postGlowIntensity() const { return m_settings.value("postfx/glowIntensity", 1.35).toDouble(); }
 void AppSettings::setPostGlowIntensity(double value) {
     value = qBound(0.0, value, 4.0);
     if (qFuzzyCompare(value + 1.0, postGlowIntensity() + 1.0)) return;
