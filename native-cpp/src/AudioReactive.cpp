@@ -8,6 +8,7 @@
 #include <cstring>
 #include <cmath>
 #include <array>
+#include <algorithm>
 #include <complex>
 
 namespace {
