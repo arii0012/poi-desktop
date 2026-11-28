@@ -134,7 +134,16 @@ Item {
                     }
                     MouseArea { id: monitorMouse; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
                 }
-                Rectangle { width: monitor.width*0.22; height: 25; anchors.horizontalCenter: monitor.horizontalCenter; anchors.top: monitor.bottom; gradient: Gradient { GradientStop { position: 0; color: "#8b9bb3" } GradientStop { position: 1; color: "#35445a" } }; radius: 5 }
+                Rectangle {
+                    width: monitor.width*0.22; height: 25
+                    anchors.horizontalCenter: monitor.horizontalCenter
+                    anchors.top: monitor.bottom
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: "#8b9bb3" }
+                        GradientStop { position: 1; color: "#35445a" }
+                    }
+                    radius: 5
+                }
                 Rectangle { width: monitor.width*0.34; height: 12; anchors.horizontalCenter: monitor.horizontalCenter; anchors.top: monitor.bottom; anchors.topMargin: 21; radius: 6; color: "#64758d" }
             }
             RowLayout {
