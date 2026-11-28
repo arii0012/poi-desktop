@@ -27,3 +27,27 @@ npm run dev
 ```bash
 npm run electron:build
 ```
+
+
+## Native C++ edition (in active development)
+
+A separate native implementation is being developed in [`native-cpp/`](native-cpp/). The Electron application remains at the repository root as the reference implementation; the native port does not replace it yet.
+
+### Native Windows build
+
+Requirements:
+- Windows 10/11 x64
+- Visual Studio 2022 C++ desktop workload (MSVC)
+- CMake 3.24+
+- Qt 6.8.3 MSVC 2022 64-bit with Quick, Quick Controls 2, Quick 3D, Widgets, Multimedia and ShaderTools
+
+Configure and build from the repository root:
+
+```powershell
+cmake -S native-cpp -B native-cpp/build -DCMAKE_BUILD_TYPE=Release
+cmake --build native-cpp/build --config Release --parallel
+```
+
+The Windows GitHub Actions workflow deploys Qt runtime files and publishes a portable ZIP and NSIS installer as the `CodeWall3D-Native-Windows-x64` artifact.
+
+**Status:** the native Windows x64 CI build and packaging currently pass. The native port is not yet feature-complete: see [`native-cpp/PORTING.md`](native-cpp/PORTING.md) for implemented, partial and pending capabilities and the remaining Windows runtime acceptance tests. A successful CI build does not by itself confirm desktop wallpaper hosting, rendering quality, audio capture or installer behavior on a user's machine.
