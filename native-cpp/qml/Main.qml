@@ -615,7 +615,7 @@ ApplicationWindow {
                 onPressed: function(mouse) {
                     previousX = mouse.x
                     previousY = mouse.y
-                    if ((root.activeScene === "Imported Model" || root.activeScene === "Sofa") && appSettings.modelViewerSettings.autoRotate) {
+                    if (root.isModelAssetScene(root.activeScene) && appSettings.modelViewerSettings.autoRotate) {
                         root.autoRotationReady = false
                         autoRotateDelayTimer.restart()
                     }
@@ -630,7 +630,7 @@ ApplicationWindow {
                     root.viewerTiltDelta = Math.max(-35, Math.min(65, root.viewerTiltDelta + dy * 0.35))
                 }
                 onReleased: {
-                    if ((root.activeScene === "Imported Model" || root.activeScene === "Sofa") && appSettings.modelViewerSettings.autoRotate)
+                    if ((root.isModelAssetScene(root.activeScene)) && appSettings.modelViewerSettings.autoRotate)
                         autoRotateDelayTimer.restart()
                 }
                 onWheel: function(wheel) {
