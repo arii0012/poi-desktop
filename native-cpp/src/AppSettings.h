@@ -15,6 +15,8 @@ class AppSettings final : public QObject {
     Q_PROPERTY(bool weatherAurora READ weatherAurora WRITE setWeatherAurora NOTIFY weatherAuroraChanged)
     Q_PROPERTY(QColor sceneColor READ sceneColor WRITE setSceneColor NOTIFY sceneColorChanged)
     Q_PROPERTY(QVariantList userPresets READ userPresets NOTIFY userPresetsChanged)
+    Q_PROPERTY(double sceneMetalness READ sceneMetalness WRITE setSceneMetalness NOTIFY sceneMetalnessChanged)
+    Q_PROPERTY(double sceneRoughness READ sceneRoughness WRITE setSceneRoughness NOTIFY sceneRoughnessChanged)
 public:
     explicit AppSettings(QObject *parent = nullptr);
     QString theme() const;
@@ -36,6 +38,10 @@ public:
     QVariantList userPresets() const;
     Q_INVOKABLE bool savePreset(const QString &name, const QString &scene, const QString &theme, const QColor &color);
     Q_INVOKABLE void removePreset(int index);
+    double sceneMetalness() const;
+    void setSceneMetalness(double value);
+    double sceneRoughness() const;
+    void setSceneRoughness(double value);
 signals:
     void themeChanged();
     void languageChanged();
@@ -46,6 +52,8 @@ signals:
     void weatherAuroraChanged();
     void sceneColorChanged();
     void userPresetsChanged();
+    void sceneMetalnessChanged();
+    void sceneRoughnessChanged();
 private:
     QSettings m_settings;
 };
