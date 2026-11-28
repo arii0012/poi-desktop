@@ -9,6 +9,8 @@ Item {
     property color surface: "#17243a"
     property color borderColor: "#344a69"
     property string modelType: "PBR Sphere"
+    property string importedStatus: "empty"
+    property string importedError: ""
     property var models: ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Imported Model", "Planet", "Ocean", "Black Hole", "Neuro Tunnel", "Asteroids", "Particles"]
     signal modelSelected(string modelName)
     function tr(ru, en) { return language === "ru" ? ru : en }
@@ -107,7 +109,19 @@ Item {
                     ColumnLayout {
                         Layout.fillWidth: true; spacing: 3
                         Text { text: root.tr("СВОЯ 3D-МОДЕЛЬ", "CUSTOM 3D MODEL"); color: "#eaf1ff"; font.pixelSize: 11; font.bold: true }
-                        Text { text: appSettings.customModelUrl.length > 0 ? root.tr("GLB-модель загружена", "GLB model loaded") : root.tr("Импортируй свою модель в формате GLB.", "Import your own GLB model."); color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap }
+                        Text {
+                            Layout.fillWidth: true
+                            text: root.importedStatus === "success" ? root.tr("Модель успешно загружена", "Model loaded successfully")
+                                : root.importedStatus === "error" ? root.tr("Ошибка загрузки: ", "Load error: ") + root.importedError
+                                : root.importedStatus === "loading" ? root.tr("Загрузка 3D-модели…", "Loading 3D model…")
+                                : appSettings.customModelUrl.length > 0 ? root.tr("Файл выбран, ожидается загрузка", "File selected, waiting to load")
+                                : root.tr("Импортируй модель GLB или glTF.", "Import a GLB or glTF model.")
+                            color: root.importedStatus === "error" ? "#ff8a9b" : "#91a4c0"
+                            font.pixelSize: 10
+                            wrapMode: Text.WordWrap
+                            maximumLineCount: 2
+                            elide: Text.ElideRight
+                        }
                     }
                     Button { text: root.tr("Импорт GLB…", "Import GLB…"); onClicked: { if (appSettings.importModel()) { appSettings.pixelModelMode = false; root.modelSelected("Imported Model") } } }
                 }
