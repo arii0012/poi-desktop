@@ -8,6 +8,7 @@
 
 class QAudioSource;
 class QIODevice;
+class AudioLoopbackWorker;
 
 class AudioReactive final : public QObject {
     Q_OBJECT
@@ -30,6 +31,7 @@ public:
     QString error() const;
 
     Q_INVOKABLE bool start();
+    Q_INVOKABLE bool startLoopback();
     Q_INVOKABLE void stop();
 
 signals:
@@ -39,13 +41,16 @@ signals:
 
 private:
     void readInput();
+    void appendLoopbackSamples(const QByteArray &bytes);
     float decodeSample(const char *data) const;
     void analyzeWindow();
 
     QAudioSource *m_source = nullptr;
     QIODevice *m_input = nullptr;
+    AudioLoopbackWorker *m_loopback = nullptr;
     QAudioFormat m_format;
     QVector<float> m_samples;
+    QByteArray m_pendingAudioBytes;
     bool m_active = false;
     double m_bass = 0.0;
     double m_mid = 0.0;

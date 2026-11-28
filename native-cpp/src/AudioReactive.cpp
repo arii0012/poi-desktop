@@ -1,4 +1,5 @@
 #include "AudioReactive.h"
+#include "AudioLoopbackWorker.h"
 
 #include <QAudioDevice>
 #include <QAudioSource>
@@ -55,7 +56,28 @@ bool AudioReactive::start() {
     }
 
     m_samples.clear();
+    m_pendingAudioBytes.clear();
     connect(m_input, &QIODevice::readyRead, this, &AudioReactive::readInput);
+    connect(m_source, &QAudioSource::stateChanged, this, [this](QAudio::State state) {
+        if (state != QAudio::StoppedState || !m_source ||
+            m_source->error() == QAudio::NoError || !m_active)
+            return;
+
+        // A device can disappear or fail after start() has succeeded. Do not
+        // leave the UI showing an active analyser with permanently stale levels.
+        m_input = nullptr;
+        m_samples.clear();
+        m_pendingAudioBytes.clear();
+        m_active = false;
+        const bool hadLevels = m_bass != 0.0 || m_mid != 0.0 || m_high != 0.0;
+        m_bass = m_mid = m_high = 0.0;
+        m_error = tr("Audio input stopped unexpectedly (device error %1).")
+                      .arg(static_cast<int>(m_source->error()));
+        emit activeChanged();
+        if (hadLevels)
+            emit levelsChanged();
+        emit errorChanged();
+    });
     m_error.clear();
     m_active = true;
     emit errorChanged();
@@ -63,7 +85,51 @@ bool AudioReactive::start() {
     return true;
 }
 
+bool AudioReactive::startLoopback() {
+    stop();
+    m_error.clear();
+    emit errorChanged();
+#ifdef Q_OS_WIN
+    m_loopback = new AudioLoopbackWorker(this);
+    connect(m_loopback, &AudioLoopbackWorker::captureStarted, this, [this](int sampleRate) {
+        m_format = QAudioFormat();
+        m_format.setSampleRate(sampleRate);
+        m_format.setChannelCount(1);
+        m_format.setSampleFormat(QAudioFormat::Float);
+        m_samples.clear();
+        m_pendingAudioBytes.clear();
+        if (!m_active) { m_active = true; emit activeChanged(); }
+        m_error.clear();
+        emit errorChanged();
+    });
+    connect(m_loopback, &AudioLoopbackWorker::audioDataReady, this,
+            [this](const QByteArray &bytes) { appendLoopbackSamples(bytes); });
+    connect(m_loopback, &AudioLoopbackWorker::captureFailed, this, [this](const QString &reason) {
+        m_error = reason;
+        const bool wasActive = m_active;
+        const bool hadLevels = m_bass != 0.0 || m_mid != 0.0 || m_high != 0.0;
+        m_active = false;
+        m_bass = m_mid = m_high = 0.0;
+        if (wasActive) emit activeChanged();
+        if (hadLevels) emit levelsChanged();
+        emit errorChanged();
+    });
+    m_loopback->start();
+    return true;
+#else
+    m_error = tr("WASAPI loopback capture is available only on Windows.");
+    emit errorChanged();
+    return false;
+#endif
+}
+
 void AudioReactive::stop() {
+    if (m_loopback) {
+        m_loopback->requestStop();
+        m_loopback->wait();
+        delete m_loopback;
+        m_loopback = nullptr;
+    }
     if (m_source) {
         m_source->stop();
         delete m_source;
@@ -71,12 +137,29 @@ void AudioReactive::stop() {
         m_input = nullptr;
     }
     const bool wasActive = m_active;
+    const bool hadLevels = m_bass != 0.0 || m_mid != 0.0 || m_high != 0.0;
     m_active = false;
     m_samples.clear();
+    m_pendingAudioBytes.clear();
     m_bass = m_mid = m_high = 0.0;
-    if (wasActive) {
-        emit activeChanged();
-        emit levelsChanged();
+    if (wasActive) emit activeChanged();
+    if (wasActive || hadLevels) emit levelsChanged();
+}
+
+void AudioReactive::appendLoopbackSamples(const QByteArray &bytes) {
+    if (!m_active || bytes.size() < static_cast<qsizetype>(sizeof(float)))
+        return;
+    const qsizetype count = bytes.size() / static_cast<qsizetype>(sizeof(float));
+    for (qsizetype i = 0; i < count; ++i) {
+        float sample = 0.0f;
+        std::memcpy(&sample, bytes.constData() + i * static_cast<qsizetype>(sizeof(float)), sizeof(float));
+        if (!std::isfinite(sample))
+            sample = 0.0f;
+        m_samples.append(qBound(-1.0f, sample, 1.0f));
+    }
+    while (m_samples.size() >= WindowSize) {
+        analyzeWindow();
+        m_samples.remove(0, HopSize);
     }
 }
 
@@ -99,6 +182,8 @@ float AudioReactive::decodeSample(const char *data) const {
     case QAudioFormat::Float: {
         float value = 0.0f;
         std::memcpy(&value, data, sizeof(value));
+        if (!std::isfinite(value))
+            return 0.0f;
         return qBound(-1.0f, value, 1.0f);
     }
     default:
@@ -110,18 +195,22 @@ void AudioReactive::readInput() {
     if (!m_input)
         return;
 
-    const QByteArray bytes = m_input->readAll();
+    m_pendingAudioBytes.append(m_input->readAll());
     const int sampleBytes = m_format.bytesPerSample();
     const int frameBytes = m_format.bytesPerFrame();
     if (sampleBytes <= 0 || frameBytes <= 0)
         return;
 
-    for (qsizetype offset = 0; offset + frameBytes <= bytes.size(); offset += frameBytes) {
+    const qsizetype completeBytes =
+        m_pendingAudioBytes.size() - (m_pendingAudioBytes.size() % frameBytes);
+    for (qsizetype offset = 0; offset < completeBytes; offset += frameBytes) {
         float sample = 0.0f;
         for (int channel = 0; channel < m_format.channelCount(); ++channel)
-            sample += decodeSample(bytes.constData() + offset + channel * sampleBytes);
+            sample += decodeSample(m_pendingAudioBytes.constData() + offset + channel * sampleBytes);
         m_samples.append(sample / m_format.channelCount());
     }
+    if (completeBytes > 0)
+        m_pendingAudioBytes.remove(0, completeBytes);
 
     while (m_samples.size() >= WindowSize) {
         analyzeWindow();

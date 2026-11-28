@@ -49,6 +49,8 @@ bool WallpaperManager::running() const {
     return activeWallpaperCount() > 0;
 }
 
+bool WallpaperManager::paused() const { return m_paused; }
+
 int WallpaperManager::activeWallpaperCount() const {
     int count = 0;
     for (const auto &window : m_windows)
@@ -110,10 +112,11 @@ bool WallpaperManager::startOnScreen(QScreen *screen) {
     }
 
     window->setScreen(screen);
+    window->setProperty("paused", m_paused);
     window->setFlags(Qt::FramelessWindowHint | Qt::Tool);
     window->setGeometry(screen->geometry());
-    window->show();
-    window->requestActivate();
+    // Keep the native window hidden until it has been parented and positioned.
+    // This avoids briefly flashing an ordinary top-level window over the desktop.
 
     HWND worker = findDesktopWorkerWindow();
     HWND hwnd = reinterpret_cast<HWND>(window->winId());
@@ -124,13 +127,65 @@ bool WallpaperManager::startOnScreen(QScreen *screen) {
         return false;
     }
 
-    SetParent(hwnd, worker);
+    // SetParent returns the previous parent, which may legitimately be NULL.
+    // Clear last-error first so that a NULL return can be distinguished from failure.
+    SetLastError(ERROR_SUCCESS);
+    const HWND previousParent = SetParent(hwnd, worker);
+    const DWORD parentError = GetLastError();
+    if (!previousParent && parentError != ERROR_SUCCESS) {
+        window->close();
+        window->deleteLater();
+        emit operationFailed(
+            tr("Windows could not attach the wallpaper to the desktop (error %1).")
+                .arg(static_cast<qulonglong>(parentError)));
+        return false;
+    }
+
+    SetLastError(ERROR_SUCCESS);
     const LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_STYLE);
-    SetWindowLongPtrW(hwnd, GWL_STYLE, (style & ~WS_POPUP) | WS_CHILD);
+    const DWORD getStyleError = GetLastError();
+    if (style == 0 && getStyleError != ERROR_SUCCESS) {
+        SetParent(hwnd, previousParent);
+        window->close();
+        window->deleteLater();
+        emit operationFailed(
+            tr("Windows could not read the wallpaper window style (error %1).")
+                .arg(static_cast<qulonglong>(getStyleError)));
+        return false;
+    }
+
+    SetLastError(ERROR_SUCCESS);
+    const LONG_PTR previousStyle =
+        SetWindowLongPtrW(hwnd, GWL_STYLE, (style & ~WS_POPUP) | WS_CHILD);
+    const DWORD styleError = GetLastError();
+    if (previousStyle == 0 && styleError != ERROR_SUCCESS) {
+        SetParent(hwnd, previousParent);
+        window->close();
+        window->deleteLater();
+        emit operationFailed(
+            tr("Windows could not configure the wallpaper window (error %1).")
+                .arg(static_cast<qulonglong>(styleError)));
+        return false;
+    }
+
     const QRect geometry = screen->geometry();
-    SetWindowPos(hwnd, HWND_BOTTOM, geometry.x(), geometry.y(),
-                 geometry.width(), geometry.height(),
-                 SWP_NOACTIVATE | SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+    if (!SetWindowPos(hwnd, HWND_BOTTOM, geometry.x(), geometry.y(),
+                      geometry.width(), geometry.height(),
+                      SWP_NOACTIVATE | SWP_FRAMECHANGED)) {
+        const DWORD positionError = GetLastError();
+        SetWindowLongPtrW(hwnd, GWL_STYLE, previousStyle);
+        SetParent(hwnd, previousParent);
+        window->close();
+        window->deleteLater();
+        emit operationFailed(
+            tr("Windows could not position the wallpaper window (error %1).")
+                .arg(static_cast<qulonglong>(positionError)));
+        return false;
+    }
+
+    // Show only after the HWND is a correctly positioned desktop child.
+    // QWindow::show() does not request activation for this tool window.
+    window->show();
 
     m_windows.append(QPointer<QQuickWindow>(window));
     connect(window, &QObject::destroyed, this, [this]() { emit runningChanged(); });
@@ -155,6 +210,14 @@ void WallpaperManager::stopWindow(QQuickWindow *window) {
 #endif
     window->close();
     window->deleteLater();
+}
+
+void WallpaperManager::setPaused(bool paused) {
+    if (m_paused == paused) return;
+    m_paused = paused;
+    for (const auto &window : m_windows)
+        if (window) window->setProperty("paused", m_paused);
+    emit pausedChanged();
 }
 
 void WallpaperManager::stopAll() {

@@ -2,16 +2,20 @@ name: Native C++ Windows build
 on:
   push:
     branches: [native-cpp-port]
+    tags: ["v*"]
     paths: ["native-cpp/**", ".github/workflows/native-cpp.yml"]
   pull_request:
     paths: ["native-cpp/**", ".github/workflows/native-cpp.yml"]
   workflow_dispatch:
+permissions:
+  contents: write
 concurrency:
   group: native-cpp-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   windows:
     runs-on: windows-2022
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: jurplel/install-qt-action@v4
@@ -28,10 +32,52 @@ jobs:
       - name: Build
         run: cmake --build native-cpp/build --config Release --parallel
       - name: Deploy Qt runtime
-        run: windeployqt --qmldir native-cpp/qml --release native-cpp/build/Release/CodeWall3D.exe
+        run: windeployqt --qmldir native-cpp/qml --release native-cpp/build/Release/poidester.exe
+      - name: Launch-test native application
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path "native-cpp/build/Release/poidester.exe"
+          $process = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 10
+          $process.Refresh()
+          if ($process.HasExited) {
+            $logFile = Get-ChildItem -Path $env:LOCALAPPDATA -Filter "Poidester.log" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($logFile) { Get-Content $logFile.FullName -Tail 160 | Write-Host }
+            throw "poidester exited during startup (exit code $($process.ExitCode)). QML startup diagnostics were printed above."
+          }
+          $logFile = Get-ChildItem -Path $env:LOCALAPPDATA -Filter "Poidester.log" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (!$logFile) {
+            Stop-Process -Id $process.Id -Force
+            throw "Poidester.log was not created under LOCALAPPDATA."
+          }
+          $contents = Get-Content $logFile.FullName -Raw
+          if ($contents -notmatch "poidester startup complete; main window visible: True") {
+            Stop-Process -Id $process.Id -Force
+            throw "The main window did not report a successful visible startup. Log: $contents"
+          }
+          if ($contents -match "QML root creation failed") {
+            Stop-Process -Id $process.Id -Force
+            throw "QML startup errors were found: $contents"
+          }
+          Stop-Process -Id $process.Id -Force
+      - name: Smoke-test bundled Qt shader baker
+        shell: pwsh
+        run: |
+          $qsb = "native-cpp/build/Release/qsb.exe"
+          if (!(Test-Path $qsb)) { throw "Bundled qsb.exe is missing from the deployed application." }
+          $source = Join-Path $env:RUNNER_TEMP "poidester-smoke.frag"
+          $output = Join-Path $env:RUNNER_TEMP "poidester-smoke.qsb"
+          @'
+          #version 440
+          layout(location = 0) out vec4 fragColor;
+          void main() { fragColor = vec4(0.2, 0.4, 0.8, 1.0); }
+          '@ | Set-Content -Path $source -Encoding ascii
+          & $qsb -o $output $source
+          if ($LASTEXITCODE -ne 0) { throw "Bundled qsb.exe failed to compile the smoke-test shader." }
+          if (!(Test-Path $output) -or (Get-Item $output).Length -le 0) { throw "qsb did not produce a valid non-empty .qsb file." }
       - name: Package portable application
         shell: pwsh
-        run: Compress-Archive -Path native-cpp/build/Release/* -DestinationPath native-cpp/CodeWall3D-Native-Windows-x64.zip -Force
+        run: Compress-Archive -Path native-cpp/build/Release/* -DestinationPath native-cpp/poidester-Native-Windows-x64.zip -Force
       - name: Build Windows installer
         shell: pwsh
         run: |
@@ -42,8 +88,19 @@ jobs:
       - name: Upload Windows packages
         uses: actions/upload-artifact@v4
         with:
-          name: CodeWall3D-Native-Windows-x64
+          name: poidester-Native-Windows-x64
           path: |
-            native-cpp/CodeWall3D-Native-Windows-x64.zip
-            native-cpp/CodeWall3D-Setup-x64.exe
+            native-cpp/poidester-Native-Windows-x64.zip
+            native-cpp/poidester-Setup-x64.exe
           if-no-files-found: error
+      - name: Publish GitHub pre-release
+        if: startsWith(github.ref, 'refs/tags/') || contains(github.event.head_commit.message, '[release]')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v0.1.0-alpha.{0}', github.run_number) }}
+          name: poidester Native ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('Preview {0}', github.run_number) }}
+          prerelease: true
+          generate_release_notes: true
+          files: |
+            native-cpp/poidester-Native-Windows-x64.zip
+            native-cpp/poidester-Setup-x64.exe

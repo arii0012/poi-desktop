@@ -19,7 +19,7 @@ const logDir = path.join(app.getPath('userData'), 'logs');
 function log(msg) {
   try {
     fs.mkdirSync(logDir, { recursive: true });
-    fs.appendFileSync(path.join(logDir, 'codewall.log'), `[${new Date().toISOString()}] ${msg}\n`);
+    fs.appendFileSync(path.join(logDir, 'poidester.log'), `[${new Date().toISOString()}] ${msg}\n`);
   } catch (_) {}
 }
 
@@ -78,9 +78,9 @@ function createTray() {
   try {
     const img = nativeImage.createEmpty();
     tray = new Tray(img);
-    tray.setToolTip('CodeWall 3D');
+    tray.setToolTip('poidester');
     const menu = Menu.buildFromTemplate([
-      { label: 'Open CodeWall', click: () => { if (mainWindow) { mainWindow.show(); mainWindow.focus(); } else createWindow(); } },
+      { label: 'Open poidester', click: () => { if (mainWindow) { mainWindow.show(); mainWindow.focus(); } else createWindow(); } },
       { label: 'Pause wallpaper', click: () => setWallpaperPaused(null, true) },
       { label: 'Resume wallpaper', click: () => setWallpaperPaused(null, false) },
       { type: 'separator' },
@@ -161,7 +161,7 @@ ipcMain.handle('wallpaper-pause', (_e, { displayId, paused }) => setWallpaperPau
 ipcMain.handle('set-wallpaper', async (_event, dataUrl) => {
   try {
     const tmpDir = app.getPath('temp');
-    const filePath = path.join(tmpDir, 'codewall-wallpaper.png');
+    const filePath = path.join(tmpDir, 'poidester-wallpaper.png');
     if (dataUrl && typeof dataUrl === 'string' && dataUrl.startsWith('data:image')) {
       const base64 = dataUrl.replace(/^data:image\/\w+;base64,/, '');
       fs.writeFileSync(filePath, Buffer.from(base64, 'base64'));
@@ -182,8 +182,8 @@ ipcMain.handle('set-wallpaper', async (_event, dataUrl) => {
 
 ipcMain.handle('preset-save-dialog', async (_e, json) => {
   const { filePath, canceled } = await dialog.showSaveDialog(mainWindow, {
-    title: 'Save CodeWall Preset',
-    defaultPath: 'codewall-preset.json',
+    title: 'Save poidester preset',
+    defaultPath: 'poidester-preset.json',
     filters: [{ name: 'JSON', extensions: ['json'] }],
   });
   if (canceled || !filePath) return { ok: false };
@@ -193,7 +193,7 @@ ipcMain.handle('preset-save-dialog', async (_e, json) => {
 
 ipcMain.handle('preset-open-dialog', async () => {
   const { filePaths, canceled } = await dialog.showOpenDialog(mainWindow, {
-    title: 'Load CodeWall Preset',
+    title: 'Load poidester preset',
     filters: [{ name: 'JSON', extensions: ['json'] }],
     properties: ['openFile'],
   });
