@@ -20,6 +20,9 @@ class AppSettings final : public QObject {
     Q_PROPERTY(QString navigationStyle READ navigationStyle WRITE setNavigationStyle NOTIFY appearanceChanged)
     Q_PROPERTY(bool pixelModelMode READ pixelModelMode WRITE setPixelModelMode NOTIFY appearanceChanged)
     Q_PROPERTY(double modelScale READ modelScale WRITE setModelScale NOTIFY appearanceChanged)
+    Q_PROPERTY(double modelRotationSpeed READ modelRotationSpeed WRITE setModelRotationSpeed NOTIFY appearanceChanged)
+    Q_PROPERTY(double modelLightIntensity READ modelLightIntensity WRITE setModelLightIntensity NOTIFY appearanceChanged)
+    Q_PROPERTY(QString customModelUrl READ customModelUrl NOTIFY appearanceChanged)
     Q_PROPERTY(QString currentScene READ currentScene WRITE setCurrentScene NOTIFY currentSceneChanged)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
     Q_PROPERTY(QString performance READ performance WRITE setPerformance NOTIFY performanceChanged)
@@ -69,6 +72,12 @@ public:
     void setPixelModelMode(bool value);
     double modelScale() const;
     void setModelScale(double value);
+    double modelRotationSpeed() const;
+    void setModelRotationSpeed(double value);
+    double modelLightIntensity() const;
+    void setModelLightIntensity(double value);
+    QString customModelUrl() const;
+    Q_INVOKABLE bool importModel();
     QString currentScene() const;
     void setCurrentScene(const QString &value);
     QString language() const;
