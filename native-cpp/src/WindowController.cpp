@@ -8,11 +8,11 @@ void WindowController::setWindow(QQuickWindow *window) {
         connect(window, &QWindow::windowStateChanged, this, &WindowController::maximizedChanged);
     }
 }
-bool WindowController::maximized() const { return m_window && m_window->isMaximized(); }
+bool WindowController::maximized() const { return m_window && (m_window->windowState() & Qt::WindowMaximized); }
 void WindowController::minimize() { if (m_window) m_window->showMinimized(); }
 void WindowController::toggleMaximize() {
     if (!m_window) return;
-    m_window->isMaximized() ? m_window->showNormal() : m_window->showMaximized();
+    (m_window->windowState() & Qt::WindowMaximized) ? m_window->showNormal() : m_window->showMaximized();
     emit maximizedChanged();
 }
 void WindowController::close() { if (m_window) m_window->close(); }
