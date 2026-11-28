@@ -148,6 +148,35 @@ void AppSettings::setModelScale(double value) {
     m_settings.setValue("models/scale", value);
     emit appearanceChanged();
 }
+double AppSettings::modelRotationSpeed() const { return qBound(0.25, m_settings.value("models/rotationSpeed", 1.0).toDouble(), 2.5); }
+void AppSettings::setModelRotationSpeed(double value) {
+    value = qBound(0.25, value, 2.5);
+    if (qFuzzyCompare(value + 1.0, modelRotationSpeed() + 1.0)) return;
+    m_settings.setValue("models/rotationSpeed", value);
+    emit appearanceChanged();
+}
+double AppSettings::modelLightIntensity() const { return qBound(0.25, m_settings.value("models/lightIntensity", 1.0).toDouble(), 2.5); }
+void AppSettings::setModelLightIntensity(double value) {
+    value = qBound(0.25, value, 2.5);
+    if (qFuzzyCompare(value + 1.0, modelLightIntensity() + 1.0)) return;
+    m_settings.setValue("models/lightIntensity", value);
+    emit appearanceChanged();
+}
+QString AppSettings::customModelUrl() const { return m_settings.value("models/customModelUrl").toString(); }
+bool AppSettings::importModel() {
+    const QString fileName = QFileDialog::getOpenFileName(nullptr, tr("Import 3D model"), QString(),
+        tr("glTF binary models (*.glb)"));
+    if (fileName.isEmpty()) return false;
+    const QFileInfo info(fileName);
+    if (info.suffix().compare(QStringLiteral("glb"), Qt::CaseInsensitive) != 0 || !info.isFile())
+        return false;
+    const QString url = QUrl::fromLocalFile(info.absoluteFilePath()).toString();
+    if (url == customModelUrl()) return true;
+    m_settings.setValue("models/customModelUrl", url);
+    emit appearanceChanged();
+    return true;
+}
+
 
 
 QString AppSettings::currentScene() const {
