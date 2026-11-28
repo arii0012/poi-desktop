@@ -23,6 +23,7 @@ class AppSettings final : public QObject {
     Q_PROPERTY(double modelRotationSpeed READ modelRotationSpeed WRITE setModelRotationSpeed NOTIFY appearanceChanged)
     Q_PROPERTY(double modelLightIntensity READ modelLightIntensity WRITE setModelLightIntensity NOTIFY appearanceChanged)
     Q_PROPERTY(QString customModelUrl READ customModelUrl NOTIFY appearanceChanged)
+    Q_PROPERTY(QVariantMap modelViewerSettings READ modelViewerSettings WRITE setModelViewerSettings NOTIFY appearanceChanged)
     Q_PROPERTY(QString currentScene READ currentScene WRITE setCurrentScene NOTIFY currentSceneChanged)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
     Q_PROPERTY(QString performance READ performance WRITE setPerformance NOTIFY performanceChanged)
@@ -77,6 +78,8 @@ public:
     double modelLightIntensity() const;
     void setModelLightIntensity(double value);
     QString customModelUrl() const;
+    QVariantMap modelViewerSettings() const;
+    void setModelViewerSettings(const QVariantMap &settings);
     Q_INVOKABLE bool importModel();
     QString currentScene() const;
     void setCurrentScene(const QString &value);
