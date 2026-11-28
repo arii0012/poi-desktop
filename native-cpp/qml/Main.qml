@@ -173,13 +173,29 @@ ApplicationWindow {
                                 Text { text:"SCENE SETTINGS"; color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.2 }
                                 Text { text:"Choose a scene"; color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
                                 Repeater {
-                                    model: root.scenes
+                                    model: root.activePage === "presets" ? root.presets : root.scenes
                                     delegate: Rectangle {
                                         required property string modelData
+                                        required property int index
                                         Layout.fillWidth:true; height:37; radius:10
-                                        color:root.activeScene===modelData?"#294a76":"#19263a"
+                                        color:root.activeScene===modelData?root.themeSelection:"#19263a"
                                         Text { anchors.left:parent.left; anchors.leftMargin:11; anchors.verticalCenter:parent.verticalCenter; text:modelData; color:"#dce8f8"; font.pixelSize:11 }
-                                        MouseArea { anchors.fill:parent; onClicked:{root.activeScene=modelData;root.activePage="scenes"} }
+                                        MouseArea {
+                                            anchors.fill:parent
+                                            onClicked: {
+                                                if (root.activePage === "presets") {
+                                                    root.activeScene = index === 1 ? "Ocean" : index === 3 ? "Black Hole" : index === 4 || index === 9 || index === 11 ? "Particles" : index === 5 ? "Planet" : "PBR Sphere";
+                                                    if (index === 2 || index === 5) appSettings.theme = "aurora";
+                                                    else if (index === 4 || index === 9 || index === 11) appSettings.theme = "neon";
+                                                    else if (index === 8) appSettings.theme = "minimal";
+                                                    else appSettings.theme = "liquid";
+                                                    root.activePage = "studio";
+                                                } else {
+                                                    root.activeScene=modelData;
+                                                    root.activePage="scenes";
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                                 Item { Layout.fillHeight:true }
