@@ -19,9 +19,11 @@ ApplicationWindow {
     property bool previewPaused: false
     property var presets: ["Cosmic Sphere", "Ocean Dusk", "Aurora Night", "Event Horizon", "Cyber Glitch", "Forest Planet", "Autumn Drift", "Golden Hour", "Minimal", "Neuro Tunnel", "Snow Calm", "Party Reactive"]
     property bool settingsOpen: false
+    property string wallpaperError: ""
     property var scenes: ["PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel"]
     property var themes: ["Liquid Glass", "Midnight", "Aurora", "Neon Pulse", "Minimal"]
     function tr(ru, en) { return appSettings.language === "ru" ? ru : en }
+    Connections { target: wallpaperManager; function onOperationFailed(reason) { root.wallpaperError = reason } }
     // The selected visual theme is applied to the native Qt interface, not just stored.
     property color themeAccent: appSettings.theme === "aurora" ? "#42cfa8"
         : appSettings.theme === "neon" ? "#d66cff"
@@ -283,14 +285,16 @@ ApplicationWindow {
                                 Button {
                                     visible:root.activePage === "displays"
                                     Layout.fillWidth:true
+                                    enabled:Qt.platform.os === "windows"
                                     text:root.tr("Запустить обои на выбранном экране","Start wallpaper on selected display")
-                                    onClicked:wallpaperManager.startSelected()
+                                    onClicked:{ root.wallpaperError=""; wallpaperManager.startSelected() }
                                 }
                                 Button {
                                     visible:root.activePage === "displays"
                                     Layout.fillWidth:true
+                                    enabled:Qt.platform.os === "windows"
                                     text:root.tr("Запустить на всех экранах","Start on all displays")
-                                    onClicked:wallpaperManager.startAll()
+                                    onClicked:{ root.wallpaperError=""; wallpaperManager.startAll() }
                                 }
                                 Button {
                                     visible:root.activePage === "displays"
@@ -298,6 +302,14 @@ ApplicationWindow {
                                     enabled:wallpaperManager.running
                                     text:root.tr("Остановить живые обои","Stop live wallpapers")
                                     onClicked:wallpaperManager.stopAll()
+                                }
+                                Text {
+                                    visible:root.activePage === "displays" && wallpaperError.length > 0
+                                    Layout.fillWidth:true
+                                    wrapMode:Text.WordWrap
+                                    text:wallpaperError
+                                    color:"#ff9b9b"
+                                    font.pixelSize:10
                                 }
                                 Text {
                                     visible:root.activePage === "displays"
