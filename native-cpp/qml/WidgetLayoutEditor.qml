@@ -92,7 +92,7 @@ Item {
                     Rectangle {
                         width: 34; height: 34; radius: 10
                         color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.14)
-                        Text { anchors.centerIn: parent; text: (index + 1).toString().padStart(2, "0"); color: root.accent; font.pixelSize: 11; font.bold: true }
+                        Text { anchors.centerIn: parent; text: (index + 1 < 10 ? "0" : "") + (index + 1); color: root.accent; font.pixelSize: 11; font.bold: true }
                     }
                     ColumnLayout {
                         Layout.fillWidth: true
