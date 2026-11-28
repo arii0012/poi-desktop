@@ -9,7 +9,24 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QUrl>
-AppSettings::AppSettings(QObject *parent) : QObject(parent), m_settings("CodeWall", "CodeWall3D") {}
+AppSettings::AppSettings(QObject *parent) : QObject(parent), m_settings("CodeWall", "CodeWall3D") {
+    m_historyTimer.setSingleShot(true);
+    m_historyTimer.setInterval(250);
+    connect(&m_historyTimer, &QTimer::timeout, this, &AppSettings::captureHistory);
+    const auto watch = [this](auto signal) {
+        connect(this, signal, this, [this]() { scheduleHistoryCapture(); });
+    };
+    watch(&AppSettings::themeChanged);
+    watch(&AppSettings::performanceChanged);
+    watch(&AppSettings::weatherRainChanged);
+    watch(&AppSettings::weatherSnowChanged);
+    watch(&AppSettings::weatherFogChanged);
+    watch(&AppSettings::weatherAuroraChanged);
+    watch(&AppSettings::sceneColorChanged);
+    watch(&AppSettings::sceneMetalnessChanged);
+    watch(&AppSettings::sceneRoughnessChanged);
+    captureHistory();
+}
 QString AppSettings::theme() const { return m_settings.value("interface/theme", "liquid").toString(); }
 void AppSettings::setTheme(const QString &v) { if (v == theme()) return; m_settings.setValue("interface/theme", v); emit themeChanged(); }
 QString AppSettings::language() const { return m_settings.value("interface/language", "ru").toString(); }
@@ -163,4 +180,71 @@ void AppSettings::clearEnvironmentMap() {
         return;
     m_settings.remove("scene/environmentMapUrl");
     emit environmentMapChanged();
+}
+
+QVariantMap AppSettings::makeSnapshot() const {
+    return {
+        {"theme", theme()},
+        {"performance", performance()},
+        {"color", sceneColor()},
+        {"metalness", sceneMetalness()},
+        {"roughness", sceneRoughness()},
+        {"rain", weatherRain()},
+        {"snow", weatherSnow()},
+        {"fog", weatherFog()},
+        {"aurora", weatherAurora()}
+    };
+}
+
+void AppSettings::scheduleHistoryCapture() {
+    if (!m_restoringHistory)
+        m_historyTimer.start();
+}
+
+void AppSettings::captureHistory() {
+    if (m_restoringHistory)
+        return;
+    const QVariantMap snapshot = makeSnapshot();
+    if (m_historyIndex >= 0 && m_history.at(m_historyIndex) == snapshot)
+        return;
+    while (m_history.size() > m_historyIndex + 1)
+        m_history.removeLast();
+    m_history.append(snapshot);
+    if (m_history.size() > 100)
+        m_history.removeFirst();
+    m_historyIndex = m_history.size() - 1;
+    emit historyChanged();
+}
+
+bool AppSettings::canUndo() const { return m_historyIndex > 0; }
+bool AppSettings::canRedo() const { return m_historyIndex >= 0 && m_historyIndex + 1 < m_history.size(); }
+
+void AppSettings::applySnapshot(const QVariantMap &s) {
+    m_historyTimer.stop();
+    m_restoringHistory = true;
+    setTheme(s.value("theme").toString());
+    setPerformance(s.value("performance").toString());
+    setSceneColor(s.value("color").value<QColor>());
+    setSceneMetalness(s.value("metalness").toDouble());
+    setSceneRoughness(s.value("roughness").toDouble());
+    setWeatherRain(s.value("rain").toBool());
+    setWeatherSnow(s.value("snow").toBool());
+    setWeatherFog(s.value("fog").toBool());
+    setWeatherAurora(s.value("aurora").toBool());
+    m_restoringHistory = false;
+    emit historyChanged();
+}
+
+void AppSettings::undo() {
+    if (!canUndo())
+        return;
+    --m_historyIndex;
+    applySnapshot(m_history.at(m_historyIndex));
+}
+
+void AppSettings::redo() {
+    if (!canRedo())
+        return;
+    ++m_historyIndex;
+    applySnapshot(m_history.at(m_historyIndex));
 }

@@ -5,6 +5,9 @@
 #include <QVariantList>
 #include <QVariantMap>
 #include <QString>
+#include <QVariantMap>
+#include <QTimer>
+#include <QList>
 class AppSettings final : public QObject {
     Q_OBJECT
     Q_PROPERTY(QString theme READ theme WRITE setTheme NOTIFY themeChanged)
@@ -20,6 +23,8 @@ class AppSettings final : public QObject {
     Q_PROPERTY(double sceneRoughness READ sceneRoughness WRITE setSceneRoughness NOTIFY sceneRoughnessChanged)
     Q_PROPERTY(QString sceneTextureUrl READ sceneTextureUrl NOTIFY sceneTextureChanged)
     Q_PROPERTY(QString environmentMapUrl READ environmentMapUrl NOTIFY environmentMapChanged)
+    Q_PROPERTY(bool canUndo READ canUndo NOTIFY historyChanged)
+    Q_PROPERTY(bool canRedo READ canRedo NOTIFY historyChanged)
 public:
     explicit AppSettings(QObject *parent = nullptr);
     QString theme() const;
@@ -49,6 +54,10 @@ public:
     QString environmentMapUrl() const;
     Q_INVOKABLE bool importEnvironmentMap();
     Q_INVOKABLE void clearEnvironmentMap();
+    bool canUndo() const;
+    bool canRedo() const;
+    Q_INVOKABLE void undo();
+    Q_INVOKABLE void redo();
     Q_INVOKABLE bool importSceneTexture();
     Q_INVOKABLE void clearSceneTexture();
 signals:
@@ -65,6 +74,15 @@ signals:
     void sceneRoughnessChanged();
     void sceneTextureChanged();
     void environmentMapChanged();
+    void historyChanged();
 private:
+    QVariantMap makeSnapshot() const;
+    void scheduleHistoryCapture();
+    void captureHistory();
+    void applySnapshot(const QVariantMap &snapshot);
     QSettings m_settings;
+    QTimer m_historyTimer;
+    QList<QVariantMap> m_history;
+    int m_historyIndex = -1;
+    bool m_restoringHistory = false;
 };

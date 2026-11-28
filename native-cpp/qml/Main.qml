@@ -121,6 +121,16 @@ ApplicationWindow {
         onActivated: root.applyBuiltinPreset(root.builtinPresetIndex - 1)
     }
     Shortcut {
+        sequence: "Ctrl+Z"
+        context: Qt.WindowShortcut
+        onActivated: if (featureFlags.isEnabled("undo-redo")) appSettings.undo()
+    }
+    Shortcut {
+        sequence: "Ctrl+Y"
+        context: Qt.WindowShortcut
+        onActivated: if (featureFlags.isEnabled("undo-redo")) appSettings.redo()
+    }
+    Shortcut {
         sequence: "Ctrl+Shift+A"
         context: Qt.WindowShortcut
         onActivated: {
@@ -578,6 +588,12 @@ ApplicationWindow {
                                 Slider { visible:root.activePage === "shader"; Layout.fillWidth:true; from:0; to:1; value:appSettings.sceneMetalness; onMoved:appSettings.sceneMetalness=value }
                                 Text { visible:root.activePage === "shader"; text:root.tr("Шероховатость","Roughness")+"  "+Math.round(appSettings.sceneRoughness*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
                                 Slider { visible:root.activePage === "shader"; Layout.fillWidth:true; from:0.02; to:1; value:appSettings.sceneRoughness; onMoved:appSettings.sceneRoughness=value }
+                                RowLayout {
+                                    visible:root.activePage === "shader" && featureFlags.isEnabled("undo-redo")
+                                    Layout.fillWidth:true
+                                    Button { Layout.fillWidth:true; text:root.tr("↶ Отменить","↶ Undo"); enabled:appSettings.canUndo; onClicked:appSettings.undo() }
+                                    Button { Layout.fillWidth:true; text:root.tr("Повторить ↷","Redo ↷"); enabled:appSettings.canRedo; onClicked:appSettings.redo() }
+                                }
                                 Text {
                                     visible:root.activePage === "shader"
                                     text:root.tr("Профили используют штатный PBR-материал Qt Quick 3D. Компиляция произвольного GLSL-кода и постобработка FBO остаются отдельным этапом.","Profiles use the built-in Qt Quick 3D PBR material. Arbitrary GLSL compilation and FBO post-processing remain a separate implementation stage.")

@@ -8,7 +8,7 @@ The original Electron implementation remains available as a behavioral reference
 | Main navigation, rounded panels and five themes | Qt Quick Controls + QML | Partial: native shell and theme switching exist |
 | PBR preview and basic scene modes | Qt Quick 3D | Partial: sphere, ocean-style surface, planet, black-hole and particle previews |
 | Detailed planet/ocean/black-hole/neuro-tunnel scenes | Qt Quick 3D + custom materials | Partial: basic scene variants exist; detailed geometry and materials remain |
-| Built-in and user presets | QML + JSON storage | Partial: user presets save/load/delete scene, theme, color and material settings |
+| Built-in and user presets | QML + JSON storage | Partial: user presets save/load/delete scene, theme, color and material settings; material/weather undo-redo history is implemented |
 | Color Studio | C++ settings + QML | Partial: palette, metalness and roughness controls; full lighting editor remains |
 | Weather effects | Qt Quick overlays and scene environment | Partial: rain/snow overlays and fog/aurora toggles; volumetric effects and sun rays remain |
 | Audio-reactive rendering | Qt Multimedia audio input + radix-2 FFT | Partial: bass/mid/high bands from the default input or Windows WASAPI render-loopback endpoint drive the 3D preview; loopback still requires Windows runtime/device testing |
@@ -16,7 +16,7 @@ The original Electron implementation remains available as a behavioral reference
 | Display detection and selection | QGuiApplication + QScreen | Partial: connected screens, primary status, resolution and geometry |
 | Multi-monitor live wallpaper / WorkerW | Win32 WorkerW + per-display Qt Quick 3D windows | Partial: start selected/all displays and stop all are wired; WorkerW parenting requires real Windows desktop testing |
 | Auto-pause fullscreen apps and idle desktop | Win32 foreground-window and input-idle polling | Partial: fullscreen detection and 10-minute idle pause are wired; game-specific filtering remains |
-| Shader editor | Qt Quick 3D custom materials / shader tools | Pending |
+| Shader editor | Qt Quick 3D custom materials / shader tools | Pending: current Shader Lab provides live PBR material profiles; arbitrary GLSL editing/compilation is not implemented |
 | Scene texture import | QFileDialog + Qt Quick 3D Texture | Partial: PNG/JPEG/BMP/WebP texture import, persistence and primary-material binding |\n| HDRI environment lighting | Qt Quick 3D SceneEnvironment lightProbe | Partial: persistent environment-map import and PBR light-probe binding; HDR/EXR decoding depends on installed Qt image plugins |
 | Video export | Frame capture + encoder integration | Pending |
 | System tray and Windows autostart | QSystemTrayIcon + current-user Run registry key | Partial: tray show/exit, close-to-tray and current-user autostart setting exist |
