@@ -167,7 +167,7 @@ Item {
         }
         Text {
             Layout.fillWidth: true
-            text: root.tr("Быстрые переключатели открывают соответствующие системные страницы Windows. Тихий режим управляет уведомлениями CodeWall, не изменяя глобальные настройки Windows.", "Quick toggles open the matching Windows settings pages. Quiet mode controls CodeWall notifications only; it does not change global Windows settings.")
+            text: root.tr("Быстрые переключатели открывают соответствующие системные страницы Windows. Тихий режим управляет уведомлениями poidester, не изменяя глобальные настройки Windows.", "Quick toggles open the matching Windows settings pages. Quiet mode controls poidester notifications only; it does not change global Windows settings.")
             color: root.mutedColor; font.pixelSize: 9; wrapMode: Text.WordWrap
         }
     }
