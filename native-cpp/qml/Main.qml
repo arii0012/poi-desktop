@@ -102,7 +102,23 @@ ApplicationWindow {
             (featureFlags.isEnabled("fullscreen-pause") && systemMonitor.fullscreenAppActive) ||
             (featureFlags.isEnabled("auto-pause") && systemMonitor.idleSeconds >= 600)
     }
-    Component.onCompleted: { root.updateAutoPause(); root.updateBatteryProfile() }
+    function applySavedWorkspace() {
+        const name = productivityManager.workspace
+        if (name === "Игры") {
+            appSettings.theme = "neon"; appSettings.performance = "ultra"; root.activeScene = "Particles"
+            featureFlags.setEnabled("audio-reactive", true); featureFlags.setEnabled("widget-system-monitor", true)
+        } else if (name === "Учёба") {
+            appSettings.theme = "arctic"; appSettings.performance = "balanced"; root.activeScene = "PBR Sphere"
+            featureFlags.setEnabled("widget-pomodoro", true); featureFlags.setEnabled("widget-calendar", true)
+        } else if (name === "Работа") {
+            appSettings.theme = "midnight"; appSettings.performance = "balanced"; root.activeScene = "PBR Sphere"
+            featureFlags.setEnabled("widget-clock", true); featureFlags.setEnabled("widget-quote", true)
+        } else if (name === "Отдых") {
+            appSettings.theme = "aurora"; appSettings.performance = "balanced"; root.activeScene = "Ocean"
+            appSettings.weatherAurora = true; featureFlags.setEnabled("widget-music", true)
+        }
+    }
+    Component.onCompleted: { root.applySavedWorkspace(); root.updateAutoPause(); root.updateBatteryProfile() }
     Connections {
         target: systemMonitor
         function onFullscreenAppActiveChanged() { root.updateAutoPause() }
@@ -1470,6 +1486,53 @@ ApplicationWindow {
                     }
                     }
                 }
+            }
+        }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        z: 1000
+        visible: productivityManager.minimalMode
+        color: "#cc080d18"
+        ColumnLayout {
+            anchors.centerIn: parent
+            width: Math.min(parent.width - 40, 360)
+            spacing: 12
+            ElectricLogo {
+                Layout.preferredWidth: 58
+                Layout.preferredHeight: 58
+                Layout.alignment: Qt.AlignHCenter
+                accent: root.themeAccent
+            }
+            Text {
+                Layout.alignment: Qt.AlignHCenter
+                text: root.tr("Минималистичный режим", "Minimal mode")
+                color: "#f2f6ff"
+                font.pixelSize: 21
+                font.bold: true
+            }
+            Text {
+                Layout.fillWidth: true
+                text: root.tr("Интерфейс студии скрыт. Живые обои и выбранная сцена продолжают работать.", "The studio UI is hidden. Live wallpapers and the selected scene continue running.")
+                color: "#a9bad2"
+                font.pixelSize: 11
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+            }
+            AnimatedActionButton {
+                Layout.alignment: Qt.AlignHCenter
+                implicitWidth: 210
+                text: root.tr("Вернуть интерфейс", "Restore interface")
+                accent: "#35105f"
+                onClicked: productivityManager.toggleMinimalMode()
+            }
+            Text {
+                Layout.alignment: Qt.AlignHCenter
+                text: "Ctrl + Shift + M"
+                color: root.themeAccent
+                font.pixelSize: 10
+                font.bold: true
             }
         }
     }
