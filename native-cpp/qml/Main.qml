@@ -45,7 +45,7 @@ ApplicationWindow {
         return items
     }
     onActiveSceneChanged: appSettings.currentScene = activeScene
-    property var themes: ["Liquid Glass", "Midnight", "Aurora", "Neon Pulse", "Minimal", "Sunset Ember", "Arctic"]
+    property var themes: ["Liquid Glass", "Midnight", "Aurora", "Neon Pulse", "Minimal", "Sunset Ember", "Arctic", "Graphite Lime", "Rose Quartz", "Oceanic"]
     function tr(ru, en) { return appSettings.language === "ru" ? ru : en }
     function applyBuiltinPreset(index) {
         const i = (index + root.presets.length) % root.presets.length
@@ -195,17 +195,26 @@ ApplicationWindow {
         : appSettings.theme === "minimal" ? "#aebbd0"
         : appSettings.theme === "midnight" ? "#58b8e8"
         : appSettings.theme === "sunset" ? "#ff9a68"
-        : appSettings.theme === "arctic" ? "#8bdcff" : "#6e9fff"
+        : appSettings.theme === "arctic" ? "#8bdcff"
+        : appSettings.theme === "graphite" ? "#b7e36a"
+        : appSettings.theme === "rose" ? "#f08bb4"
+        : appSettings.theme === "oceanic" ? "#5fd7d0" : "#6e9fff"
     property color themeSelection: Qt.darker(themeAccent, 2.0)
     property color themeSurface: appSettings.theme === "minimal" ? "#151b25"
         : appSettings.theme === "sunset" ? "#2a171c"
-        : appSettings.theme === "arctic" ? "#142536" : "#111b2c"
+        : appSettings.theme === "arctic" ? "#142536"
+        : appSettings.theme === "graphite" ? "#1b241b"
+        : appSettings.theme === "rose" ? "#291b2a"
+        : appSettings.theme === "oceanic" ? "#102a32" : "#111b2c"
     property color themeWindow: appSettings.theme === "aurora" ? "#081711"
         : appSettings.theme === "neon" ? "#160b20"
         : appSettings.theme === "minimal" ? "#10141b"
         : appSettings.theme === "midnight" ? "#07121d"
         : appSettings.theme === "sunset" ? "#1b1017"
-        : appSettings.theme === "arctic" ? "#091722" : "#0a0e18"
+        : appSettings.theme === "arctic" ? "#091722"
+        : appSettings.theme === "graphite" ? "#10150f"
+        : appSettings.theme === "rose" ? "#180f1a"
+        : appSettings.theme === "oceanic" ? "#07171e" : "#0a0e18"
 
     Behavior on themeAccent { ColorAnimation { duration: 360; easing.type: Easing.InOutCubic } }
     Behavior on themeWindow { ColorAnimation { duration: 420; easing.type: Easing.InOutCubic } }
@@ -1187,7 +1196,7 @@ ApplicationWindow {
                         delegate: Rectangle {
                             required property string modelData
                             Layout.fillWidth:true; height:48; radius:12
-                            property string themeId: modelData.toLowerCase().split(" ")[0]
+                            property string themeId: modelData === "Rose Quartz" ? "rose" : modelData === "Graphite Lime" ? "graphite" : modelData === "Oceanic" ? "oceanic" : modelData.toLowerCase().split(" ")[0]
                             property bool selected: appSettings.theme === themeId
                             color: selected ? Qt.darker(root.themeAccent, 3.0) : root.themeSurface
                             border.width: selected ? 1 : 0
@@ -1198,6 +1207,9 @@ ApplicationWindow {
                                     width:22; height:22; radius:11; anchors.verticalCenter:parent.verticalCenter
                                     color: themeId === "sunset" ? "#ff9a68"
                                         : themeId === "arctic" ? "#8bdcff"
+                                        : themeId === "graphite" ? "#b7e36a"
+                                        : themeId === "rose" ? "#f08bb4"
+                                        : themeId === "oceanic" ? "#5fd7d0"
                                         : themeId === "aurora" ? "#42cfa8"
                                         : themeId === "neon" ? "#d66cff"
                                         : themeId === "minimal" ? "#aebbd0"
