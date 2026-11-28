@@ -115,9 +115,8 @@ bool WallpaperManager::startOnScreen(QScreen *screen) {
     window->setProperty("paused", m_paused);
     window->setFlags(Qt::FramelessWindowHint | Qt::Tool);
     window->setGeometry(screen->geometry());
-    // A desktop wallpaper must never take keyboard focus away from the user's
-    // foreground application. SetWindowPos below also uses SWP_NOACTIVATE.
-    window->show();
+    // Keep the native window hidden until it has been parented and positioned.
+    // This avoids briefly flashing an ordinary top-level window over the desktop.
 
     HWND worker = findDesktopWorkerWindow();
     HWND hwnd = reinterpret_cast<HWND>(window->winId());
@@ -172,8 +171,9 @@ bool WallpaperManager::startOnScreen(QScreen *screen) {
     const QRect geometry = screen->geometry();
     if (!SetWindowPos(hwnd, HWND_BOTTOM, geometry.x(), geometry.y(),
                       geometry.width(), geometry.height(),
-                      SWP_NOACTIVATE | SWP_FRAMECHANGED | SWP_SHOWWINDOW)) {
+                      SWP_NOACTIVATE | SWP_FRAMECHANGED)) {
         const DWORD positionError = GetLastError();
+        SetWindowLongPtrW(hwnd, GWL_STYLE, previousStyle);
         SetParent(hwnd, previousParent);
         window->close();
         window->deleteLater();
@@ -182,6 +182,10 @@ bool WallpaperManager::startOnScreen(QScreen *screen) {
                 .arg(static_cast<qulonglong>(positionError)));
         return false;
     }
+
+    // Show only after the HWND is a correctly positioned desktop child.
+    // QWindow::show() does not request activation for this tool window.
+    window->show();
 
     m_windows.append(QPointer<QQuickWindow>(window));
     connect(window, &QObject::destroyed, this, [this]() { emit runningChanged(); });
