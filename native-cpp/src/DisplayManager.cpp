@@ -6,8 +6,26 @@
 
 DisplayManager::DisplayManager(QObject *parent) : QObject(parent) {
     QGuiApplication *application = qGuiApp;
-    connect(application, &QGuiApplication::screenAdded, this, [this](QScreen *) { refresh(); });
-    connect(application, &QGuiApplication::screenRemoved, this, [this](QScreen *) { refresh(); });
+
+    const auto watchScreen = [this](QScreen *screen) {
+        if (!screen)
+            return;
+        connect(screen, &QScreen::geometryChanged, this,
+                [this](const QRect &) { refresh(); });
+        connect(screen, &QScreen::logicalDotsPerInchChanged, this,
+                [this](qreal) { refresh(); });
+    };
+
+    for (QScreen *screen : application->screens())
+        watchScreen(screen);
+
+    connect(application, &QGuiApplication::screenAdded, this,
+            [this, watchScreen](QScreen *screen) {
+                watchScreen(screen);
+                refresh();
+            });
+    connect(application, &QGuiApplication::screenRemoved, this,
+            [this](QScreen *) { refresh(); });
     refresh();
 }
 
