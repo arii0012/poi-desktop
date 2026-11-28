@@ -6,13 +6,21 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QStandardPaths>
+#include <QSettings>
 #include <QFileDialog>
 #include <QColorDialog>
 #include <QFileInfo>
 #include <QJsonValue>
 #include <QUrl>
 #include <QStringList>
-AppSettings::AppSettings(QObject *parent) : QObject(parent), m_settings("CodeWall", "CodeWall3D") {
+AppSettings::AppSettings(QObject *parent) : QObject(parent), m_settings("Poidester", "poidester") {
+    // Preserve user preferences from the previous product identity on first launch.
+    QSettings legacySettings("CodeWall", "CodeWall3D");
+    if (m_settings.allKeys().isEmpty() && !legacySettings.allKeys().isEmpty()) {
+        for (const QString &key : legacySettings.allKeys())
+            m_settings.setValue(key, legacySettings.value(key));
+        m_settings.sync();
+    }
     m_historyTimer.setSingleShot(true);
     m_historyTimer.setInterval(250);
     connect(&m_historyTimer, &QTimer::timeout, this, &AppSettings::captureHistory);
