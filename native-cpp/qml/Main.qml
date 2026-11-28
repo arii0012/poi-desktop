@@ -257,7 +257,7 @@ ApplicationWindow {
                 fxaaEnabled: appSettings.performance !== "eco"
             }
             Texture { id: environmentTexture; source: appSettings.environmentMapUrl }
-            PerspectiveCamera { id: camera; position: Qt.vector3d(0, 0, 520); clipFar: 3000 }
+            PerspectiveCamera { id: camera; position: Qt.vector3d(0, 0, 430); clipFar: 3000 }
             Texture { id: sceneTexture; source: featureFlags.isEnabled("scene-texture") ? appSettings.sceneTextureUrl : "" }
             DirectionalLight { eulerRotation.x: -35; eulerRotation.y: -25; brightness: 2.15 }
             PointLight { position: Qt.vector3d(-180, 160, 180); color: root.themeAccent; brightness: 72 }
@@ -277,7 +277,7 @@ ApplicationWindow {
             Model {
                 id: sphere
                 source: "#Sphere"; visible: root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean"
-                scale: (root.activeScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : root.activeScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(1.58, 1.58, 1.58)) * (1.0 + audioReactive.average * 0.22)
+                scale: (root.activeScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : root.activeScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(1.82, 1.82, 1.82)) * (1.0 + audioReactive.average * 0.25)
                 materials: [shaderCompiler.hasAppliedShader ? customSphereMaterial : standardSphereMaterial]
                 NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000; loops: Animation.Infinite; running: !root.scenePaused }
                 NumberAnimation on position.y { from:-9; to:9; duration:6800; loops:Animation.Infinite; running:!root.scenePaused; easing.type:Easing.InOutSine }
@@ -367,7 +367,7 @@ ApplicationWindow {
                 }
             }
         }
-        Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0; color: "#171e35"; } GradientStop { position: 1; color: "#070a12"; } } opacity: 0.30 }
+        Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0; color: "#171e35"; } GradientStop { position: 1; color: "#070a12"; } } opacity: 0.14 }
         Rectangle {
             anchors.fill: parent
             visible: appSettings.weatherFog && featureFlags.isEnabled("weather-fog")
@@ -566,7 +566,11 @@ ApplicationWindow {
                     RowLayout {
                         Layout.fillWidth:true; Layout.fillHeight:true; spacing:16
                         Rectangle {
-                            Layout.fillWidth:true; Layout.fillHeight:true; radius:appSettings.cornerRadius; color:root.themePanel; opacity:1.0; border.color:root.themeBorder
+                            Layout.fillWidth:true; Layout.fillHeight:true; radius:appSettings.cornerRadius
+                            color:root.activePage === "studio" || root.activePage === "scenes"
+                                ? Qt.rgba(root.themeSurface.r,root.themeSurface.g,root.themeSurface.b,0.20)
+                                : root.themePanel
+                            opacity:1.0; border.color:root.themeBorder
                             ColumnLayout { anchors.fill:parent; anchors.margins:18; spacing:14; visible:root.activePage !== "widgets"
                                 RowLayout { Layout.fillWidth:true
                                     Text { text:root.tr("ПРЕДПРОСМОТР","LIVE PREVIEW"); color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.5 }
@@ -1282,6 +1286,9 @@ ApplicationWindow {
                     Text { text:root.tr("ПРОЗРАЧНОСТЬ ПАНЕЛЕЙ","PANEL OPACITY"); color:"#cbd8eb"; font.pixelSize:11; font.bold:true }
                     Slider { Layout.fillWidth:true; from:0.55; to:1.0; value:appSettings.surfaceOpacity; onMoved:appSettings.surfaceOpacity=value }
                     Text { text:Math.round(appSettings.surfaceOpacity*100)+"%"; color:root.themeAccent; font.pixelSize:10 }
+                    CheckBox { text:root.tr("Сильное свечение 3D-сцены","Enhanced 3D glow"); checked:appSettings.postGlowEnabled; onToggled:appSettings.postGlowEnabled=checked; palette.windowText:"#e1eaf8" }
+                    Text { text:root.tr("ИНТЕНСИВНОСТЬ СВЕЧЕНИЯ","GLOW INTENSITY"); color:"#cbd8eb"; font.pixelSize:11; font.bold:true }
+                    Slider { Layout.fillWidth:true; from:0.4; to:2.8; value:appSettings.postGlowIntensity; onMoved:appSettings.postGlowIntensity=value }
                     Text { text:root.tr("СКРУГЛЕНИЕ УГЛОВ","CORNER ROUNDNESS"); color:"#cbd8eb"; font.pixelSize:11; font.bold:true }
                     Slider { Layout.fillWidth:true; from:8; to:30; stepSize:1; value:appSettings.cornerRadius; onMoved:appSettings.cornerRadius=Math.round(value) }
                     Text { text:appSettings.cornerRadius+" px"; color:root.themeAccent; font.pixelSize:10 }
