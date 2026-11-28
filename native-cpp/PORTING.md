@@ -4,11 +4,11 @@ The original Electron implementation is retained as a behavioral reference. Port
 
 | Existing capability | Native target | Status |
 |---|---|---|
-| Frameless window and window controls | QQuickWindow + Win32 integration | Foundation |
-| Main navigation / rounded panels / themes | Qt Quick Controls + QML | Foundation |
-| 3D PBR sphere preview | Qt Quick 3D | Foundation |
+| Frameless rounded window and window controls | QQuickWindow + Qt Quick | Implemented (CI build passed) |
+| Main navigation / rounded panels / five themes | Qt Quick Controls + QML | Partial: shell and theme switching implemented |
+| 3D PBR sphere preview and basic scene modes | Qt Quick 3D | Partial: sphere, ocean-style surface, planet color, black-hole and particle previews |
 | Planet / ocean / black-hole / particles / tunnel scenes | Qt Quick 3D + custom materials | Pending |
-| 12 built-in presets and user presets | C++ preset repository + JSON | Pending |
+| 12 built-in presets and user presets | C++ preset repository + JSON | Partial: preset selection UI wired to basic scene/theme choices; full preset parity pending |
 | Color Studio and lighting controls | C++ view model + QML | Pending |
 | Weather, aurora, rain, snow, fog, rays | Native particle/material systems | Pending |
 | Audio-reactive rendering / Now Playing | Windows Core Audio + media session APIs | Pending |
