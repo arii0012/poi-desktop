@@ -16,7 +16,7 @@ UninstPage instfiles
 
 Section "Install"
   SetOutPath "$INSTDIR"
-  File /r "native-cpp\build\Release\*.*"
+  File /r "build\Release\*.*"
 
   CreateDirectory "$SMPROGRAMS\CodeWall 3D"
   CreateShortcut "$SMPROGRAMS\CodeWall 3D\CodeWall 3D.lnk" "$INSTDIR\CodeWall3D.exe"
