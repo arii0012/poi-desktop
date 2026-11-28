@@ -438,7 +438,17 @@ ApplicationWindow {
                     property real gx: (index % 7) - 3
                     property real gy: (Math.floor(index / 7) % 7) - 3
                     property real gz: Math.floor(index / 49) - 3
-                    visible: gx*gx + gy*gy + gz*gz >= 5 && gx*gx + gy*gy + gz*gz <= 11
+                    property real radialXZ: Math.sqrt(gx*gx + gz*gz)
+                    property real distance3D: Math.sqrt(gx*gx + gy*gy + gz*gz)
+                    visible: root.activeScene === "Cube" ? true
+                        : root.activeScene === "Torus" ? Math.pow(radialXZ - 2.15, 2) + gy*gy <= 1.7
+                        : root.activeScene === "Cylinder" ? radialXZ <= 2.8
+                        : root.activeScene === "Cone" ? radialXZ <= Math.pow((3 - gy) * 0.82, 2) && gy >= -3
+                        : root.activeScene === "Black Hole" ? Math.abs(radialXZ - 2.3) <= 0.55 && Math.abs(gy) <= 0.5
+                        : root.activeScene === "Ocean" ? radialXZ <= 2.8 && Math.abs(gy) <= 0.5
+                        : root.activeScene === "Neuro Tunnel" ? Math.abs(Math.sqrt(gx*gx + gy*gy) - 2.35) <= 0.5
+                        : root.activeScene === "Asteroids" ? (index % 7 === 0 || index % 11 === 0) && distance3D > 1.8
+                        : distance3D >= 2.25 && distance3D <= 3.25
                     source: "#Cube"
                     position: Qt.vector3d(gx * 23, gy * 23, gz * 23)
                     scale: Qt.vector3d(0.14,0.14,0.14) * appSettings.modelScale
