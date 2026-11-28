@@ -14,6 +14,8 @@ Item {
     property string modelType: "PBR Sphere"
     property string importedStatus: "empty"
     property string importedError: ""
+    property string modelSearch: ""
+    property string categoryFilter: "All"
     property var models: ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa", "Armchair", "Coffee Table", "Desk Lamp", "Indoor Plant", "Bookshelf", "Floor Speaker", "Bar Stool", "Vase", "Imported Model", "Planet", "Ocean", "Black Hole", "Neuro Tunnel", "Asteroids", "Particles"]
     signal modelSelected(string modelName)
     signal resetViewRequested()
@@ -34,6 +36,21 @@ Item {
         }
         return labels[name] || name
     }
+    function categoryFor(name) {
+        const groups = {
+            "Electronics": ["Gaming PC","Retro Console","Laptop","Tablet","Smartphone","Mechanical Keyboard","Studio Monitor","Headphones","Camera","Drone","Refrigerator","Microwave","Coffee Machine","Desk Fan","Robot Vacuum","Washing Machine","Smart Speaker","Projector","Game Controller","VR Headset"],
+            "Furniture": ["Modern Desk","Office Chair","Bookshelf XL","Bed","Wardrobe","Dining Table","Dining Chair","Floor Lamp","Wall Clock","Sofa XL"],
+            "Decor": ["Plant Pot","Table Vase","Desk Organizer","Pendant Light","Fish Tank"],
+            "Transport": ["Skateboard","Bicycle","Sports Car","Rocket","Satellite"],
+            "Characters": ["Robot Character","Astronaut","Alien","Knight","Cute Monster","Voxel Hero","Training Dummy"],
+            "Fantasy": ["Crystal","Mini Planet","Portal"]
+        }
+        for (const key in groups) if (groups[key].indexOf(name) >= 0) return key
+        return "Other"
+    }
+    property var visibleModels: root.models.filter(name =>
+        (root.categoryFilter === "All" || root.categoryFor(name) === root.categoryFilter) &&
+        (root.modelSearch.length === 0 || root.modelLabel(name).toLowerCase().indexOf(root.modelSearch.toLowerCase()) >= 0 || name.toLowerCase().indexOf(root.modelSearch.toLowerCase()) >= 0))
     property bool primitiveSelected: ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone"].indexOf(modelType) >= 0
     function setViewerValue(key, value) {
         var next = Object.assign({}, appSettings.modelViewerSettings)
@@ -66,17 +83,46 @@ Item {
             }
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 128
+                Layout.preferredHeight: 204
                 radius: root.themeRadius
                 color: root.surface
                 border.color: root.borderColor
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 16; spacing: 9
                     Text { text: root.tr("ВЫБОР МОДЕЛИ / СЦЕНЫ", "MODEL / SCENE"); color: "#eaf1ff"; font.pixelSize: 11; font.bold: true }
+                    TextField {
+                        Layout.fillWidth: true
+                        placeholderText: root.tr("Поиск модели…", "Search models…")
+                        text: root.modelSearch
+                        onTextChanged: root.modelSearch = text
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        ComboBox {
+                            Layout.fillWidth: true
+                            model: [
+                                { value: "All", label: root.tr("Все категории", "All categories") },
+                                { value: "Electronics", label: root.tr("Техника", "Electronics") },
+                                { value: "Furniture", label: root.tr("Мебель", "Furniture") },
+                                { value: "Decor", label: root.tr("Декор", "Decor") },
+                                { value: "Transport", label: root.tr("Транспорт", "Transport") },
+                                { value: "Characters", label: root.tr("Персонажи", "Characters") },
+                                { value: "Fantasy", label: root.tr("Фантастика", "Fantasy") }
+                            ]
+                            textRole: "label"
+                            onActivated: function(index) { root.categoryFilter = model[index].value }
+                        }
+                        Text {
+                            text: root.visibleModels.length + " / " + root.models.length
+                            color: root.accent
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+                    }
                     ComboBox {
                         Layout.fillWidth: true
-                        model: root.models
-                        currentIndex: Math.max(0, root.models.indexOf(root.modelType))
+                        model: root.visibleModels
+                        currentIndex: Math.max(0, root.visibleModels.indexOf(root.modelType))
                         displayText: root.modelLabel(root.modelType)
                         delegate: ItemDelegate {
                             required property var modelData
@@ -84,7 +130,7 @@ Item {
                             text: root.modelLabel(modelData)
                             highlighted: ComboBox.highlightedIndex === index
                         }
-                        onActivated: function(index) { root.modelSelected(root.models[index]) }
+                        onActivated: function(index) { root.modelSelected(root.visibleModels[index]) }
                     }
                     Text { Layout.fillWidth: true; text: root.tr("Встроенная мебель, примитивы, планеты и процедурные сцены. Можно загрузить собственный GLB/glTF.", "Built-in furniture, primitives, planets and procedural scenes. You can also import your own GLB/glTF."); color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap }
                 }
