@@ -11,6 +11,12 @@
 #include <QDesktopServices>
 #include <QHash>
 #include <QUrl>
+#include <QDir>
+#include <QDirIterator>
+#include <QFileInfo>
+#include <QStandardPaths>
+#include <QVariantMap>
+#include <QSet>
 
 namespace {
 QString startupRegistryPath() {
@@ -120,6 +126,93 @@ void SystemIntegration::updateTrayAvailability() {
     else
         m_tray.hide();
     emit trayAvailableChanged();
+}
+
+QVariantList SystemIntegration::allDesktopApplications() const {
+    QVariantList result;
+#ifdef Q_OS_WIN
+    QSet<QString> seen;
+    const QStringList roots = QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation);
+    for (const QString &rootPath : roots) {
+        const QString root = QDir(rootPath).canonicalPath();
+        if (root.isEmpty()) continue;
+        QDirIterator it(root, QStringList{"*.lnk", "*.url"}, QDir::Files, QDirIterator::Subdirectories);
+        while (it.hasNext() && result.size() < 300) {
+            const QString path = QFileInfo(it.next()).canonicalFilePath();
+            if (path.isEmpty() || seen.contains(path)) continue;
+            const QString normalizedRoot = QDir::cleanPath(root) + QDir::separator();
+            if (!QDir::cleanPath(path).startsWith(normalizedRoot, Qt::CaseInsensitive)) continue;
+            const QString name = QFileInfo(path).completeBaseName().trimmed();
+            if (name.isEmpty() || name.startsWith('.') ||
+                name.contains(QStringLiteral("uninstall"), Qt::CaseInsensitive) ||
+                name.contains(QStringLiteral("readme"), Qt::CaseInsensitive)) continue;
+            seen.insert(path);
+            QSettings hiddenSettings;
+            const QStringList hidden = hiddenSettings.value(QStringLiteral("desktopIcons/hidden")).toStringList();
+            QVariantMap app;
+            app.insert(QStringLiteral("name"), name);
+            app.insert(QStringLiteral("path"), path);
+            app.insert(QStringLiteral("visible"), !hidden.contains(path));
+            result.append(app);
+        }
+    }
+    std::sort(result.begin(), result.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap().value(QStringLiteral("name")).toString().compare(
+            b.toMap().value(QStringLiteral("name")).toString(), Qt::CaseInsensitive) < 0;
+    });
+#endif
+    return result;
+}
+QVariantList SystemIntegration::desktopApplications() const {
+    QVariantList result;
+    for (const QVariant &entry : allDesktopApplications()) {
+        const QVariantMap app = entry.toMap();
+        if (app.value(QStringLiteral("visible")).toBool()) result.append(app);
+    }
+    return result;
+}
+bool SystemIntegration::launchDesktopApplication(const QString &shortcutPath) {
+#ifdef Q_OS_WIN
+    const QFileInfo target(shortcutPath);
+    const QString path = target.canonicalFilePath();
+    if (path.isEmpty() || !target.isFile() ||
+        (target.suffix().compare(QStringLiteral("lnk"), Qt::CaseInsensitive) != 0 &&
+         target.suffix().compare(QStringLiteral("url"), Qt::CaseInsensitive) != 0)) return false;
+    bool allowed = false;
+    for (const QString &rootPath : QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation)) {
+        const QString root = QDir(rootPath).canonicalPath();
+        if (!root.isEmpty() && QDir::cleanPath(path).startsWith(QDir::cleanPath(root) + QDir::separator(), Qt::CaseInsensitive)) {
+            allowed = true;
+            break;
+        }
+    }
+    if (!allowed) return false;
+    return QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+#else
+    Q_UNUSED(shortcutPath);
+    return false;
+#endif
+}
+void SystemIntegration::setDesktopApplicationVisible(const QString &shortcutPath, bool visible) {
+#ifdef Q_OS_WIN
+    bool known = false;
+    for (const QVariant &entry : allDesktopApplications()) {
+        if (entry.toMap().value(QStringLiteral("path")).toString() == shortcutPath) {
+            known = true;
+            break;
+        }
+    }
+    if (!known) return;
+    QSettings settings;
+    QStringList hidden = settings.value(QStringLiteral("desktopIcons/hidden")).toStringList();
+    if (visible) hidden.removeAll(shortcutPath);
+    else if (!hidden.contains(shortcutPath)) hidden.append(shortcutPath);
+    settings.setValue(QStringLiteral("desktopIcons/hidden"), hidden);
+    emit desktopApplicationsChanged();
+#else
+    Q_UNUSED(shortcutPath);
+    Q_UNUSED(visible);
+#endif
 }
 
 void SystemIntegration::openWindowsSettings(const QString &page) {
