@@ -14,7 +14,7 @@ Item {
     property string modelType: "PBR Sphere"
     property string importedStatus: "empty"
     property string importedError: ""
-    property var models: ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa", "Armchair", "Coffee Table", "Desk Lamp", "Indoor Plant", "Bookshelf", "Floor Speaker", "Bar Stool", "Vase", "Imported Model", "Planet", "Ocean", "Black Hole", "Neuro Tunnel", "Asteroids", "Particles"]
+    property var models: ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa", "Armchair", "Coffee Table", "Desk Lamp", "Indoor Plant", "Bookshelf", "Floor Speaker", "Bar Stool", "Vase", "Imported Model", "Planet", "Ocean", "Black Hole", "Neuro Tunnel", "Asteroids", "Particles"].concat(root.proceduralModelNames || [])
     signal modelSelected(string modelName)
     signal resetViewRequested()
     function tr(ru, en) { return language === "ru" ? ru : en }
