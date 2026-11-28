@@ -50,6 +50,15 @@ QVariantMap AppSettings::backgroundEffects() const {
                                              name == QStringLiteral("gradient") || name == QStringLiteral("grid")).toBool());
     return result;
 }
+double AppSettings::backgroundEffectsIntensity() const {
+    return qBound(0.35, m_settings.value(QStringLiteral("backgroundEffects/intensity"), 1.0).toDouble(), 1.0);
+}
+void AppSettings::setBackgroundEffectsIntensity(double value) {
+    value = qBound(0.35, value, 1.0);
+    if (qFuzzyCompare(value + 1.0, backgroundEffectsIntensity() + 1.0)) return;
+    m_settings.setValue(QStringLiteral("backgroundEffects/intensity"), value);
+    emit backgroundEffectsChanged();
+}
 void AppSettings::setBackgroundEffectEnabled(const QString &name, bool enabled) {
     static const QStringList allowed{"boids", "beam", "grid", "gradient", "stars", "zigzag", "cursorGlow", "plasma", "flux", "liquid", "dotfield", "rings"};
     if (!allowed.contains(name)) return;
