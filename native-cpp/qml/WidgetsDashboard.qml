@@ -1,0 +1,264 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+GridLayout {
+    id: root
+    columns: 2
+    columnSpacing: 12
+    rowSpacing: 12
+
+    property string language: "ru"
+    property color accent: "#6e9fff"
+    property color surface: "#17243a"
+    property color borderColor: "#344a69"
+    property color textColor: "#f2f6ff"
+    property color mutedColor: "#91a3bd"
+    property var monitorData
+    property var musicData
+    property var wallpaperData
+    property var flagsData
+    property string sceneName: "PBR Sphere"
+    signal openScenes()
+
+    property int clockTick: 0
+    property int quoteIndex: 0
+    property var quotes: [
+        { ru: "Большие миры начинаются с маленькой идеи.", en: "Great worlds begin with a small idea." },
+        { ru: "Свет и движение превращают пространство в историю.", en: "Light and motion turn a space into a story." },
+        { ru: "Настрой атмосферу. Остальное приложится.", en: "Set the atmosphere. Let the rest follow." },
+        { ru: "Каждая деталь делает рабочий стол твоим.", en: "Every detail makes the desktop your own." }
+    ]
+    property int focusSeconds: 1500
+    property bool focusRunning: false
+
+    Timer {
+        interval: 1000
+        repeat: true
+        running: true
+        onTriggered: root.clockTick++
+    }
+    Timer {
+        interval: 14000
+        repeat: true
+        running: true
+        onTriggered: root.quoteIndex = (root.quoteIndex + 1) % root.quotes.length
+    }
+    Timer {
+        interval: 1000
+        repeat: true
+        running: root.focusRunning
+        onTriggered: {
+            if (root.focusSeconds > 0)
+                root.focusSeconds--
+            if (root.focusSeconds <= 0)
+                root.focusRunning = false
+        }
+    }
+
+    function tr(ru, en) { return root.language === "ru" ? ru : en }
+    function formatFocus() {
+        const minutes = Math.floor(root.focusSeconds / 60)
+        const seconds = root.focusSeconds % 60
+        return (minutes < 10 ? "0" : "") + minutes + ":" + (seconds < 10 ? "0" : "") + seconds
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        Layout.minimumHeight: 145
+        visible: !root.flagsData || root.flagsData.isEnabled("widget-clock")
+        radius: 17
+        color: root.surface
+        border.color: root.borderColor
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 15
+            spacing: 6
+            Text { text: root.tr("ЛОКАЛЬНОЕ ВРЕМЯ", "LOCAL TIME"); color: root.mutedColor; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.2 }
+            Text {
+                Layout.fillWidth: true
+                text: { root.clockTick; return Qt.formatDateTime(new Date(), "hh:mm:ss") }
+                color: root.textColor
+                font.pixelSize: 34
+                font.weight: Font.Light
+            }
+            Text {
+                text: { root.clockTick; return Qt.formatDateTime(new Date(), "dddd, d MMMM yyyy") }
+                color: root.mutedColor
+                font.pixelSize: 10
+            }
+            Item { Layout.fillHeight: true }
+            Text { text: root.tr("Обновляется каждую секунду", "Updates every second"); color: root.accent; font.pixelSize: 9 }
+        }
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        Layout.minimumHeight: 145
+        visible: !root.flagsData || root.flagsData.isEnabled("widget-calendar")
+        radius: 17
+        color: Qt.darker(root.surface, 1.12)
+        border.color: root.accent
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 15
+            spacing: 7
+            Text { text: root.tr("КАЛЕНДАРЬ", "CALENDAR"); color: root.mutedColor; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.2 }
+            RowLayout {
+                Layout.fillWidth: true
+                Text {
+                    text: { root.clockTick; return Qt.formatDateTime(new Date(), "dd") }
+                    color: root.accent
+                    font.pixelSize: 52
+                    font.weight: Font.Light
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 3
+                    Text { text: { root.clockTick; return Qt.formatDateTime(new Date(), "MMMM") }; color: root.textColor; font.pixelSize: 18; font.bold: true }
+                    Text { text: { root.clockTick; return Qt.formatDateTime(new Date(), "yyyy") }; color: root.mutedColor; font.pixelSize: 12 }
+                    Text { text: { root.clockTick; return Qt.formatDateTime(new Date(), "dddd") }; color: root.accent; font.pixelSize: 10 }
+                }
+            }
+            Item { Layout.fillHeight: true }
+            Text { text: root.tr("Текущая системная дата", "Current system date"); color: root.mutedColor; font.pixelSize: 9 }
+        }
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        Layout.minimumHeight: 145
+        visible: !root.flagsData || root.flagsData.isEnabled("widget-quote")
+        radius: 17
+        color: root.surface
+        border.color: root.borderColor
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 15
+            spacing: 8
+            Text { text: root.tr("МЫСЛЬ ДНЯ", "THOUGHT OF THE DAY"); color: root.mutedColor; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.2 }
+            Text {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                text: root.language === "ru" ? root.quotes[root.quoteIndex].ru : root.quotes[root.quoteIndex].en
+                color: root.textColor
+                font.pixelSize: 17
+                font.bold: true
+                wrapMode: Text.WordWrap
+                verticalAlignment: Text.AlignVCenter
+            }
+            Text { text: root.tr("Новая фраза каждые 14 секунд", "A new thought every 14 seconds"); color: root.accent; font.pixelSize: 9 }
+        }
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        Layout.minimumHeight: 145
+        visible: !root.flagsData || root.flagsData.isEnabled("widget-system-monitor")
+        radius: 17
+        color: root.surface
+        border.color: root.borderColor
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 15
+            spacing: 8
+            Text { text: root.tr("СОСТОЯНИЕ СИСТЕМЫ", "SYSTEM STATUS"); color: root.mutedColor; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.1 }
+            RowLayout {
+                Layout.fillWidth: true
+                Rectangle { width: 8; height: 8; radius: 4; color: root.monitorData && root.monitorData.onBattery ? "#e8bd70" : "#71d9a8" }
+                Text { Layout.fillWidth: true; text: root.monitorData && root.monitorData.onBattery ? root.tr("Питание от батареи", "Running on battery") : root.tr("Питание от сети", "AC power"); color: root.textColor; font.pixelSize: 11 }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Rectangle { width: 8; height: 8; radius: 4; color: root.monitorData && root.monitorData.fullscreenAppActive ? "#e8bd70" : "#71d9a8" }
+                Text { Layout.fillWidth: true; text: root.monitorData && root.monitorData.fullscreenAppActive ? root.tr("Полноэкранное приложение", "Fullscreen app active") : root.tr("Рабочий стол активен", "Desktop is active"); color: root.textColor; font.pixelSize: 11; wrapMode: Text.WordWrap }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Rectangle { width: 8; height: 8; radius: 4; color: root.wallpaperData && root.wallpaperData.running ? "#71d9a8" : "#8293ad" }
+                Text { Layout.fillWidth: true; text: root.tr("Активных обоев: ", "Active wallpapers: ") + (root.wallpaperData ? root.wallpaperData.activeWallpaperCount : 0); color: root.textColor; font.pixelSize: 11 }
+            }
+            Item { Layout.fillHeight: true }
+            Text { text: root.tr("Простой: ", "Idle: ") + (root.monitorData ? Math.floor(root.monitorData.idleSeconds / 60) : 0) + root.tr(" мин", " min"); color: root.mutedColor; font.pixelSize: 9 }
+        }
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        Layout.minimumHeight: 145
+        visible: !root.flagsData || root.flagsData.isEnabled("widget-music")
+        radius: 17
+        color: Qt.darker(root.surface, 1.08)
+        border.color: root.borderColor
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 15
+            spacing: 7
+            Text { text: root.tr("СЕЙЧАС ИГРАЕТ", "NOW PLAYING"); color: root.mutedColor; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.1 }
+            Text {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                text: root.musicData && root.musicData.playing ? root.musicData.title : root.tr("Нет активного трека", "No active track")
+                color: root.textColor
+                font.pixelSize: 16
+                font.bold: true
+                wrapMode: Text.WordWrap
+                verticalAlignment: Text.AlignVCenter
+            }
+            Text {
+                Layout.fillWidth: true
+                text: root.musicData && root.musicData.playing ? root.musicData.artist : root.tr("Музыкальный плеер появится здесь", "Your music player will appear here")
+                color: root.mutedColor
+                font.pixelSize: 10
+                wrapMode: Text.WordWrap
+            }
+        }
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        Layout.minimumHeight: 145
+        visible: !root.flagsData || root.flagsData.isEnabled("widget-pomodoro")
+        radius: 17
+        color: root.surface
+        border.color: root.accent
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 15
+            spacing: 7
+            Text { text: root.tr("ФОКУС · POMODORO", "FOCUS · POMODORO"); color: root.mutedColor; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.1 }
+            Text { Layout.fillWidth: true; text: root.formatFocus(); color: root.textColor; font.pixelSize: 32; font.weight: Font.Light }
+            RowLayout {
+                Layout.fillWidth: true
+                Button { Layout.fillWidth: true; text: root.focusRunning ? root.tr("Пауза", "Pause") : root.tr("Старт", "Start"); onClicked: root.focusRunning = !root.focusRunning }
+                Button { Layout.fillWidth: true; text: root.tr("Сброс", "Reset"); onClicked: { root.focusRunning = false; root.focusSeconds = 1500 } }
+            }
+            Text { text: root.focusSeconds === 0 ? root.tr("Сессия завершена", "Session complete") : root.tr("25 минут концентрации", "25 minutes of focus"); color: root.accent; font.pixelSize: 9 }
+        }
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        Layout.minimumHeight: 145
+        radius: 17
+        color: root.surface
+        border.color: root.borderColor
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 15
+            spacing: 8
+            Text { text: root.tr("АТМОСФЕРА", "ATMOSPHERE"); color: root.mutedColor; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.1 }
+            Text { Layout.fillWidth: true; text: root.sceneName; color: root.textColor; font.pixelSize: 19; font.bold: true }
+            Text { Layout.fillWidth: true; text: root.tr("Текущая 3D-сцена рабочего стола", "Current 3D desktop scene"); color: root.mutedColor; font.pixelSize: 10; wrapMode: Text.WordWrap }
+            Item { Layout.fillHeight: true }
+            Button { Layout.fillWidth: true; text: root.tr("Открыть сцены", "Open scenes"); onClicked: root.openScenes() }
+        }
+    }
+}
