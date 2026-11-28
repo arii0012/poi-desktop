@@ -188,11 +188,24 @@ ApplicationWindow {
             Texture { id: sceneTexture; source: featureFlags.isEnabled("scene-texture") ? appSettings.sceneTextureUrl : "" }
             DirectionalLight { eulerRotation.x: -35; eulerRotation.y: -25; brightness: 1.5 }
             PointLight { position: Qt.vector3d(-180, 160, 180); color: "#6b9cff"; brightness: 45 }
+            PrincipledMaterial {
+                id: standardSphereMaterial
+                baseColor: root.activeScene === "Ocean" ? "#167ebc" : root.activeScene === "Planet" ? "#368c64" : appSettings.sceneColor
+                baseColorMap: featureFlags.isEnabled("scene-texture") && appSettings.sceneTextureUrl.length > 0 ? sceneTexture : null
+                metalness: appSettings.sceneMetalness
+                roughness: appSettings.sceneRoughness
+                emissiveFactor: Qt.vector3d(0.025 + audioReactive.bass*0.15,0.07 + audioReactive.mid*0.15,0.2 + audioReactive.high*0.3)
+            }
+            CustomMaterial {
+                id: customSphereMaterial
+                shadingMode: CustomMaterial.Shaded
+                fragmentShader: shaderCompiler.appliedShaderUrl
+            }
             Model {
                 id: sphere
                 source: "#Sphere"; visible: root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean"
                 scale: (root.activeScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : root.activeScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(1.35, 1.35, 1.35)) * (1.0 + audioReactive.average * 0.18)
-                materials: PrincipledMaterial { baseColor: root.activeScene === "Ocean" ? "#167ebc" : root.activeScene === "Planet" ? "#368c64" : appSettings.sceneColor; baseColorMap: featureFlags.isEnabled("scene-texture") && appSettings.sceneTextureUrl.length > 0 ? sceneTexture : null; metalness: appSettings.sceneMetalness; roughness: appSettings.sceneRoughness; emissiveFactor: Qt.vector3d(0.025 + audioReactive.bass*0.15,0.07 + audioReactive.mid*0.15,0.2 + audioReactive.high*0.3) }
+                materials: [shaderCompiler.hasAppliedShader ? customSphereMaterial : standardSphereMaterial]
                 NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000; loops: Animation.Infinite; running: !root.scenePaused }
             }
             Model {
@@ -606,7 +619,7 @@ ApplicationWindow {
                                 }
                                 Text {
                                     visible:root.activePage === "shader"
-                                    text:root.tr("Фрагментный шейдер (Vulkan GLSL)","Fragment shader (Vulkan GLSL)")
+                                    text:root.tr("Шейдер Qt Quick 3D (CustomMaterial)","Qt Quick 3D shader (CustomMaterial)")
                                     color:"#dce8f8"
                                     font.pixelSize:11
                                     font.bold:true
@@ -631,14 +644,20 @@ ApplicationWindow {
                                     Layout.fillWidth:true
                                     Button {
                                         Layout.fillWidth:true
-                                        text:root.tr("Компилировать","Compile")
+                                        text:root.tr("Применить к 3D-сцене","Apply to 3D scene")
                                         onClicked:shaderCompiler.compileFragment(shaderSourceEditor.text)
                                     }
                                     Button {
                                         Layout.fillWidth:true
-                                        text:root.tr("Экспорт .qsb","Export .qsb")
+                                        text:root.tr("Экспорт .frag","Export .frag")
                                         enabled:shaderCompiler.compiled
                                         onClicked:shaderCompiler.exportCompiledShader()
+                                    }
+                                    Button {
+                                        Layout.fillWidth:true
+                                        text:root.tr("Сбросить","Reset")
+                                        enabled:shaderCompiler.hasAppliedShader
+                                        onClicked:shaderCompiler.clearAppliedShader()
                                     }
                                 }
                                 Text {
@@ -651,7 +670,7 @@ ApplicationWindow {
                                 }
                                 Text {
                                     visible:root.activePage === "shader"
-                                    text:root.tr("Компилятор проверяет Vulkan GLSL и создаёт переносимый пакет .qsb. Применение пользовательского шейдера непосредственно к материалу 3D-сцены — следующий этап.","The compiler validates Vulkan GLSL and creates a portable .qsb package. Applying user shaders directly to the 3D scene material is a separate next stage.")
+                                    text:root.tr("Используется формат Qt Quick 3D CustomMaterial: функция MAIN() изменяет BASE_COLOR и другие параметры материала. После применения движок Qt компилирует фрагмент для активного графического API.","Uses the Qt Quick 3D CustomMaterial format: MAIN() can modify BASE_COLOR and other material values. Qt compiles the snippet for the active graphics API when rendering.")
                                     color:"#8294af"
                                     font.pixelSize:10
                                     wrapMode:Text.WordWrap

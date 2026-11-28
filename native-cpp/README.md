@@ -31,7 +31,7 @@ windeployqt --qmldir native-cpp/qml --release native-cpp/build/Release/CodeWall3
 
 Set `QT_ROOT` to the Qt MSVC installation, for example `C:\Qt\6.8.3\msvc2022_64`.
 
-The build bundles Qt's `qsb.exe` shader baker and its ShaderTools runtime dependency next to the application. The Shader Lab can compile Vulkan GLSL source and export a `.qsb` package. Applying arbitrary exported shaders directly to the live Qt Quick 3D materials is not implemented yet.
+The native Shader Lab applies Qt Quick 3D `CustomMaterial` fragment snippets directly to the preview sphere. Snippets define `void MAIN()` and can modify values such as `BASE_COLOR`, `EMISSIVE_COLOR`, `METALNESS`, and `ROUGHNESS`. They are stored under the application's writable data directory and can be exported as `.frag` source files. Qt Quick 3D compiles these snippets for the active graphics backend at render time. The CI separately smoke-tests the bundled `qsb.exe` shader baker.
 
 ## GitHub Actions packages
 
@@ -53,7 +53,7 @@ Download them from the Artifacts section of a successful workflow run.
 - PBR material profiles with live metalness and roughness controls
 - Scene/material undo and redo history with up to 100 snapshots
 - Native app-window WebM/VP8 recording via Qt Multimedia (backend support must be available)
-- Vulkan GLSL editor with external Qt `qsb` compilation and `.qsb` export; live material application remains future work
+- Qt Quick 3D CustomMaterial editor with apply-to-preview and `.frag` source export
 - Battery-aware Eco rendering profile and best-effort Now Playing metadata for common Windows music/browser titles
 - Display enumeration and Windows WorkerW wallpaper hosting controls
 - System tray, close-to-tray behavior and current-user Windows autostart

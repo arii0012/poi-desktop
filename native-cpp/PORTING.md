@@ -16,7 +16,7 @@ The original Electron implementation remains available as a behavioral reference
 | Display detection and selection | QGuiApplication + QScreen | Partial: connected screens, primary status, resolution and geometry |
 | Multi-monitor live wallpaper / WorkerW | Win32 WorkerW + per-display Qt Quick 3D windows | Partial: start selected/all displays and stop all are wired; WorkerW parenting requires real Windows desktop testing |
 | Auto-pause fullscreen apps and idle desktop | Win32 foreground-window and input-idle polling | Partial: fullscreen detection and 10-minute idle pause are wired; game-specific filtering remains |
-| Shader editor | Qt Quick 3D shader tools + external qsb | Partial: Vulkan GLSL editor compiles and exports .qsb packages; CI now smoke-tests the bundled shader baker; applying arbitrary shaders to live scene materials remains pending |
+| Shader editor | Qt Quick 3D CustomMaterial | Partial: apply-to-preview and `.frag` export are wired; actual shader validity/rendering must be runtime-tested on Windows and other graphics backends |
 | Scene texture import | QFileDialog + Qt Quick 3D Texture | Partial: PNG/JPEG/BMP/WebP texture import, persistence and primary-material binding |
 | HDRI environment lighting | Qt Quick 3D SceneEnvironment lightProbe | Partial: persistent environment-map import and PBR light-probe binding; HDR/EXR decoding depends on installed Qt image plugins |
 | Video export | Qt Multimedia QWindowCapture + QMediaRecorder | Partial: WebM/VP8 capture of the native app window with 30 FPS target; requires Windows FFmpeg backend and runtime acceptance test |
@@ -28,13 +28,14 @@ The original Electron implementation remains available as a behavioral reference
 
 ## Feature registry
 
-`FeatureFlags` now reserves all 64 bits of a stable `uint64_t` registry. The original bits 0–15 are kept in place for settings compatibility. The registry names cover weather, audio, wallpaper hosting, scene families, post-effects, desktop widgets, hardware monitoring, power policies, color/material tools, history and capture. A registry entry is a switch contract, not a claim that the corresponding subsystem is already implemented; the table above remains the source of truth for implementation status.
+`FeatureFlags` reserves all 64 bits of a stable `uint64_t` registry. The original bits 0–15 are kept in place for settings compatibility. Registry names cover weather, audio, wallpaper hosting, scene families, post-effects, desktop widgets, hardware monitoring, power policies, color/material tools, history and capture. A registry entry is a switch contract, not proof that the corresponding subsystem is implemented; the table above remains the source of truth.
 
 ## Acceptance gates
 
 1. Clean Windows x64 configure and Release build.
 2. Launch test: no blank/black window; titlebar controls work.
 3. Scene rendering and UI remain responsive together.
-4. Feature-by-feature parity tests against the Electron reference.
-5. Portable package and installer tested on a clean Windows environment.
-6. Only after all gates pass, mark the native edition complete.
+4. Shader compilation and rendering tested on actual Windows graphics hardware.
+5. Feature-by-feature parity tests against the Electron reference.
+6. Portable package and installer tested on a clean Windows environment.
+7. Only after all gates pass, mark the native edition complete.
