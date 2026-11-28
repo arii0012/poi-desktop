@@ -61,7 +61,16 @@ GridLayout {
     }
 
     function tr(ru, en) { return root.language === "ru" ? ru : en }
-    function widgetIndex(id) { return Math.max(0, appSettings.widgetOrder.indexOf(id)) }
+    function widgetFlag(id) {
+        const flags = {clock:"widget-clock", calendar:"widget-calendar", quote:"widget-quote",
+            system:"widget-system-monitor", music:"widget-music", pomodoro:"widget-pomodoro"}
+        return flags[id] || ""
+    }
+    function widgetIndex(id) {
+        const active = appSettings.widgetOrder.filter(key => key === "atmosphere" ||
+            !root.flagsData || root.flagsData.isEnabled(root.widgetFlag(key)))
+        return Math.max(0, active.indexOf(id))
+    }
     function widgetRow(id) { return Math.floor(widgetIndex(id) / 2) + 1 }
     function widgetColumn(id) { return widgetIndex(id) % 2 }
     function dateString(format) {
