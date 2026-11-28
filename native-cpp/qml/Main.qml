@@ -207,6 +207,9 @@ ApplicationWindow {
         : appSettings.theme === "sunset" ? "#1b1017"
         : appSettings.theme === "arctic" ? "#091722" : "#0a0e18"
 
+    Behavior on themeAccent { ColorAnimation { duration: 360; easing.type: Easing.InOutCubic } }
+    Behavior on themeWindow { ColorAnimation { duration: 420; easing.type: Easing.InOutCubic } }
+
     Rectangle {
         anchors.fill: parent; radius: 20; color: root.themeWindow
         border.color: "#28364d"; border.width: 1; clip: true
