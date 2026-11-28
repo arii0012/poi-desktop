@@ -228,8 +228,60 @@ ApplicationWindow {
                             Layout.preferredWidth:268; Layout.fillHeight:true; radius:18; color:"#111b2c"; opacity:0.96; border.color:"#2b3d58"
                             ColumnLayout { anchors.fill:parent; anchors.margins:17; spacing:13
                                 Text { text:root.activePage === "weather" ? "WEATHER EFFECTS" : "SCENE SETTINGS"; color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.2 }
-                                Text { visible:root.activePage !== "weather"; text:root.tr("Выберите сцену","Choose a scene"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Text { visible:root.activePage !== "weather" && root.activePage !== "displays"; text:root.tr("Выберите сцену","Choose a scene"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
                                 Text { visible:root.activePage === "weather"; text:root.tr("Атмосфера","Atmosphere"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Text { visible:root.activePage === "displays"; text:root.tr("Подключённые дисплеи","Connected displays"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Text { visible:root.activePage === "displays"; text:root.tr("Найдено экранов: ","Detected screens: ")+displayManager.screenCount; color:"#9bb1d1"; font.pixelSize:11 }
+                                ComboBox {
+                                    visible:root.activePage === "displays"
+                                    Layout.fillWidth:true
+                                    model:displayManager.screens
+                                    textRole:"name"
+                                    currentIndex:displayManager.activeScreenIndex
+                                    onActivated:displayManager.activeScreenIndex=currentIndex
+                                }
+                                Rectangle {
+                                    visible:root.activePage === "displays" && displayManager.screenCount > 0
+                                    Layout.fillWidth:true
+                                    height:94
+                                    radius:11
+                                    color:"#1a2940"
+                                    Column {
+                                        anchors.fill:parent
+                                        anchors.margins:11
+                                        spacing:6
+                                        Text {
+                                            text: displayManager.screens.length > displayManager.activeScreenIndex ? displayManager.screens[displayManager.activeScreenIndex].resolution : "—"
+                                            color:"#f0f5ff"
+                                            font.pixelSize:16
+                                            font.bold:true
+                                        }
+                                        Text {
+                                            text: displayManager.screens.length > displayManager.activeScreenIndex ? displayManager.screens[displayManager.activeScreenIndex].geometry : ""
+                                            color:"#a8bad4"
+                                            font.pixelSize:10
+                                        }
+                                        Text {
+                                            text: displayManager.screens.length > displayManager.activeScreenIndex && displayManager.screens[displayManager.activeScreenIndex].primary ? root.tr("Основной дисплей","Primary display") : root.tr("Дополнительный дисплей","Secondary display")
+                                            color:root.themeAccent
+                                            font.pixelSize:10
+                                        }
+                                    }
+                                }
+                                Button {
+                                    visible:root.activePage === "displays"
+                                    Layout.fillWidth:true
+                                    text:root.tr("Обновить список экранов","Refresh displays")
+                                    onClicked:displayManager.refresh()
+                                }
+                                Text {
+                                    visible:root.activePage === "displays"
+                                    Layout.fillWidth:true
+                                    wrapMode:Text.WordWrap
+                                    text:root.tr("Выбор целевого экрана подготовлен. Размещение живых обоев на рабочем столе Windows будет подключено отдельным этапом.","Target display selection is ready. Windows desktop wallpaper hosting will be integrated in a separate step.")
+                                    color:"#8294af"
+                                    font.pixelSize:10
+                                }
                                 Text { visible:root.activePage === "color"; text:root.tr("Основной цвет сцены","Scene base color"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
                                 Text { visible:root.activePage === "color"; text:"Metalness  "+Math.round(appSettings.sceneMetalness*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
                                 Slider { visible:root.activePage === "color"; Layout.fillWidth:true; from:0; to:1; value:appSettings.sceneMetalness; onMoved:appSettings.sceneMetalness=value }
