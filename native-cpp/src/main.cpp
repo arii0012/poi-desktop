@@ -51,6 +51,9 @@ void writeLog(QtMsgType type, const QMessageLogContext &context, const QString &
     QTextStream stream(&g_logFile);
     stream << QDateTime::currentDateTime().toString(Qt::ISODateWithMs)
            << " [" << level << "] " << message << Qt::endl;
+    stream.flush();
+    if (g_defaultMessageHandler)
+        g_defaultMessageHandler(type, context, message);
 }
 }
 
@@ -133,7 +136,11 @@ int main(int argc, char *argv[]) {
             qCritical().noquote() << "QML:" << warning.toString();
     });
     engine.loadFromModule("Poidester", "Main");
-    if (engine.rootObjects().isEmpty()) return -1;
+    if (engine.rootObjects().isEmpty()) {
+        qCritical() << "QML engine loaded Poidester/Main but created no root objects.";
+        qCritical() << "Check the QML warnings above and the application log for missing imports or component errors.";
+        return EXIT_FAILURE;
+    }
 
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
     if (!window) {
