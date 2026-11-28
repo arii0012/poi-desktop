@@ -92,11 +92,15 @@ Item {
                 spacing: 8
                 model: root.filteredItems()
                 clip: true
+                add: Transition { ParallelAnimation { NumberAnimation { property: "y"; from: -18; duration: 420; easing.type: Easing.OutCubic } NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 360 } NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: 420; easing.type: Easing.OutBack } } }
+                remove: Transition { ParallelAnimation { NumberAnimation { property: "opacity"; to: 0; duration: 160 } NumberAnimation { property: "scale"; to: 0.96; duration: 160 } } }
+                displaced: Transition { NumberAnimation { properties: "x,y"; duration: 280; easing.type: Easing.OutCubic } }
                 ScrollBar.vertical: ScrollBar { active: true }
                 delegate: Rectangle {
                     required property var modelData
                     width: ListView.view.width
                     height: contentColumn.implicitHeight + 22
+                    transformOrigin: Item.Center
                     radius: 13
                     color: modelData.read ? "#142137" : "#1a2a43"
                     border.width: modelData.read ? 1 : 1.5
