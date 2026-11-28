@@ -58,6 +58,26 @@ bool AudioReactive::start() {
     m_samples.clear();
     m_pendingAudioBytes.clear();
     connect(m_input, &QIODevice::readyRead, this, &AudioReactive::readInput);
+    connect(m_source, &QAudioSource::stateChanged, this, [this](QAudio::State state) {
+        if (state != QAudio::StoppedState || !m_source ||
+            m_source->error() == QAudio::NoError || !m_active)
+            return;
+
+        // A device can disappear or fail after start() has succeeded. Do not
+        // leave the UI showing an active analyser with permanently stale levels.
+        m_input = nullptr;
+        m_samples.clear();
+        m_pendingAudioBytes.clear();
+        m_active = false;
+        const bool hadLevels = m_bass != 0.0 || m_mid != 0.0 || m_high != 0.0;
+        m_bass = m_mid = m_high = 0.0;
+        m_error = tr("Audio input stopped unexpectedly (device error %1).")
+                      .arg(static_cast<int>(m_source->error()));
+        emit activeChanged();
+        if (hadLevels)
+            emit levelsChanged();
+        emit errorChanged();
+    });
     m_error.clear();
     m_active = true;
     emit errorChanged();
