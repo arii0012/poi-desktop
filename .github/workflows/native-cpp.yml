@@ -2,10 +2,13 @@ name: Native C++ Windows build
 on:
   push:
     branches: [native-cpp-port]
+    tags: ["v*"]
     paths: ["native-cpp/**", ".github/workflows/native-cpp.yml"]
   pull_request:
     paths: ["native-cpp/**", ".github/workflows/native-cpp.yml"]
   workflow_dispatch:
+permissions:
+  contents: write
 concurrency:
   group: native-cpp-${{ github.ref }}
   cancel-in-progress: false
@@ -62,3 +65,14 @@ jobs:
             native-cpp/CodeWall3D-Native-Windows-x64.zip
             native-cpp/CodeWall3D-Setup-x64.exe
           if-no-files-found: error
+      - name: Publish GitHub pre-release
+        if: startsWith(github.ref, 'refs/tags/') || contains(github.event.head_commit.message, '[release]')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v0.1.0-alpha.{0}', github.run_number) }}
+          name: CodeWall 3D Native ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('Preview {0}', github.run_number) }}
+          prerelease: true
+          generate_release_notes: true
+          files: |
+            native-cpp/CodeWall3D-Native-Windows-x64.zip
+            native-cpp/CodeWall3D-Setup-x64.exe
