@@ -478,6 +478,8 @@ ApplicationWindow {
                 modelName: root.activeScene
                 modelScale: appSettings.modelScale
                 rotationSpeed: appSettings.modelRotationSpeed
+                metalness: appSettings.sceneMetalness
+                roughness: appSettings.sceneRoughness
                 paused: root.scenePaused
             }
 
