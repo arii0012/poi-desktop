@@ -98,7 +98,7 @@ QVariantList AppSettings::userPresets() const {
 bool AppSettings::savePreset(const QString &name, const QString &scene, const QString &theme, const QColor &color, double metalness, double roughness, bool rain, bool snow, bool fog, bool aurora) {
     const QString cleanName = name.trimmed();
     static const QStringList allowedScenes{"PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
-    static const QStringList allowedThemes{"liquid", "midnight", "aurora", "neon", "minimal", "sunset", "arctic"};
+    static const QStringList allowedThemes{"liquid", "midnight", "aurora", "neon", "minimal", "sunset", "arctic", "graphite", "rose", "oceanic"};
     if (cleanName.isEmpty() || cleanName.size() > 48 || !allowedScenes.contains(scene) ||
         !allowedThemes.contains(theme) || !color.isValid()) return false;
     QJsonArray presets = readPresetArray();
@@ -164,7 +164,7 @@ bool AppSettings::importPresets() {
         const QJsonValue metal = p.value("metalness");
         const QJsonValue rough = p.value("roughness");
         static const QStringList allowedScenes{"PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
-        static const QStringList allowedThemes{"liquid", "midnight", "aurora", "neon", "minimal", "sunset", "arctic"};
+        static const QStringList allowedThemes{"liquid", "midnight", "aurora", "neon", "minimal", "sunset", "arctic", "graphite", "rose", "oceanic"};
         if (name.isEmpty() || name.size() > 48 || !allowedScenes.contains(scene) ||
             !allowedThemes.contains(theme) || !color.isValid() ||
             !metal.isDouble() || !rough.isDouble() ||
