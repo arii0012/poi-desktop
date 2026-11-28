@@ -1,4 +1,4 @@
-# CodeWall 3D — Native Windows edition
+# poidester — Native Windows edition
 
 This folder contains the C++20 / Qt 6 native desktop rewrite. The original Electron implementation remains in the repository as a behavioral reference and is not required to build this edition.
 
@@ -31,7 +31,7 @@ From the repository root:
 ```powershell
 cmake -S native-cpp -B native-cpp/build -DCMAKE_PREFIX_PATH="$env:QT_ROOT"
 cmake --build native-cpp/build --config Release --parallel
-windeployqt --qmldir native-cpp/qml --release native-cpp/build/Release/CodeWall3D.exe
+windeployqt --qmldir native-cpp/qml --release native-cpp/build/Release/poidester.exe
 ```
 
 Set `QT_ROOT` to the Qt MSVC installation, for example `C:\Qt\6.8.3\msvc2022_64`.
@@ -42,17 +42,17 @@ The native Shader Lab applies Qt Quick 3D `CustomMaterial` fragment snippets dir
 
 The `Native C++ Windows build` workflow builds the x64 application, deploys Qt runtime dependencies, smoke-tests the bundled shader baker, and publishes:
 
-- `CodeWall3D-Native-Windows-x64.zip` — portable application
-- `CodeWall3D-Setup-x64.exe` — per-user Windows installer
+- `poidester-Native-Windows-x64.zip` — portable application
+- `poidester-Setup-x64.exe` — per-user Windows installer
 
 Download them from the Artifacts section of a successful workflow run.
 
 ## Diagnostics
 
 Qt, QML and application diagnostic messages are written to
-`logs/CodeWall3D.log` inside Qt's application-local data directory
+`logs/poidester.log` inside Qt's application-local data directory
 (the exact parent directory is selected by Windows/Qt for the current user).
-The active log is rotated to `CodeWall3D.log.1` when it exceeds 2 MiB.
+The active log is rotated to `poidester.log.1` when it exceeds 2 MiB.
 If the log file cannot be opened, messages fall back to Qt's default message handler.
 This is useful when reporting startup, QML or graphics-backend problems.
 
@@ -83,7 +83,7 @@ This is useful when reporting startup, QML or graphics-backend problems.
 - Scrollable sidebar navigation so the expanded page list remains reachable on smaller window heights
 - Persistent ambient layers: boids-like particles, animated beams, interactive grid, moving gradient, shooting stars, zigzag waves, cursor glow, plasma waves, flux lines, liquid glow clouds, luminous dot field and orbital rings; shared by studio and live wallpaper, with a saved global intensity control
 - Animated Comet-style Pomodoro progress dial and a brightness-adjustable ambient-effects panel
-- PC desktop preview frame with grid and rotating 3D-orbit layouts; discovers Start Menu shortcuts, supports icon visibility configuration and launches a shortcut on double-click. It can optionally copy a shortcut file to the real Windows desktop and only removes shortcuts that CodeWall itself created
+- PC desktop preview frame with grid and rotating 3D-orbit layouts; discovers Start Menu shortcuts, supports icon visibility configuration and launches a shortcut on double-click. It can optionally copy a shortcut file to the real Windows desktop and only removes shortcuts that poidester itself created
 - Productivity panel with Gaming / Study / Work / Relax workspace profiles, persistent notes and tasks, minimal mode (`Ctrl+Shift+M`) with an on-screen restore control, restored workspace profiles and Quick Actions links to relevant Windows Settings pages. Quick Actions open Settings pages rather than silently changing OS radios or hardware state
 - Electric animated app mark, hover-magnified gradient brand text, animated hover-sweep action buttons and fluid sliding category tabs in the wallpaper gallery
 
