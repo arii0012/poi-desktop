@@ -20,7 +20,12 @@ VideoCapture::VideoCapture(QObject *parent) : QObject(parent) {
     connect(m_recorder, &QMediaRecorder::recorderStateChanged, this,
             [this](QMediaRecorder::RecorderState) { emit recordingChanged(); });
     connect(m_recorder, &QMediaRecorder::errorOccurred, this,
-            [this](QMediaRecorder::Error, const QString &message) { setError(message); });
+            [this](QMediaRecorder::Error, const QString &message) {
+        setError(message);
+        if (m_windowCapture)
+            m_windowCapture->stop();
+        emit recordingChanged();
+    });
     connect(m_windowCapture, &QWindowCapture::errorOccurred, this,
             [this](QWindowCapture::Error, const QString &message) { setError(message); });
     connect(m_recorder, &QMediaRecorder::actualLocationChanged, this,
@@ -48,7 +53,7 @@ void VideoCapture::setError(const QString &message) {
 }
 
 bool VideoCapture::startRecording() {
-    if (recording())
+    if (!m_recorder || m_recorder->recorderState() != QMediaRecorder::StoppedState)
         return true;
 
     setError({});
