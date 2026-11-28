@@ -12,6 +12,7 @@
 #include "WallpaperManager.h"
 #include "AudioReactive.h"
 #include "FeatureFlags.h"
+#include "ShaderCompiler.h"
 
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
@@ -27,6 +28,7 @@ int main(int argc, char *argv[]) {
     SystemMonitor systemMonitor;
     NowPlaying nowPlaying;
     VideoCapture videoCapture;
+    ShaderCompiler shaderCompiler;
     QQmlApplicationEngine engine;
     WallpaperManager wallpaperManager(&displayManager, &engine);
     AudioReactive audioReactive;
@@ -58,6 +60,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("systemMonitor", &systemMonitor);
     engine.rootContext()->setContextProperty("nowPlaying", &nowPlaying);
     engine.rootContext()->setContextProperty("videoCapture", &videoCapture);
+    engine.rootContext()->setContextProperty("shaderCompiler", &shaderCompiler);
     engine.rootContext()->setContextProperty("wallpaperManager", &wallpaperManager);
     engine.rootContext()->setContextProperty("audioReactive", &audioReactive);
     engine.rootContext()->setContextProperty("featureFlags", &featureFlags);

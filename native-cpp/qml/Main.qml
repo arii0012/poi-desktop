@@ -606,7 +606,52 @@ ApplicationWindow {
                                 }
                                 Text {
                                     visible:root.activePage === "shader"
-                                    text:root.tr("Профили используют штатный PBR-материал Qt Quick 3D. Компиляция произвольного GLSL-кода и постобработка FBO остаются отдельным этапом.","Profiles use the built-in Qt Quick 3D PBR material. Arbitrary GLSL compilation and FBO post-processing remain a separate implementation stage.")
+                                    text:root.tr("Фрагментный шейдер (Vulkan GLSL)","Fragment shader (Vulkan GLSL)")
+                                    color:"#dce8f8"
+                                    font.pixelSize:11
+                                    font.bold:true
+                                    Layout.fillWidth:true
+                                }
+                                TextArea {
+                                    id: shaderSourceEditor
+                                    visible:root.activePage === "shader"
+                                    Layout.fillWidth:true
+                                    Layout.preferredHeight:210
+                                    text:shaderCompiler.defaultFragmentShader()
+                                    color:"#dce8f8"
+                                    selectionColor:"#426da8"
+                                    selectedTextColor:"#ffffff"
+                                    wrapMode:TextEdit.NoWrap
+                                    font.family:"Consolas"
+                                    font.pixelSize:10
+                                    background:Rectangle { color:"#0b1220"; radius:9; border.color:"#31445f" }
+                                }
+                                RowLayout {
+                                    visible:root.activePage === "shader"
+                                    Layout.fillWidth:true
+                                    Button {
+                                        Layout.fillWidth:true
+                                        text:root.tr("Компилировать","Compile")
+                                        onClicked:shaderCompiler.compileFragment(shaderSourceEditor.text)
+                                    }
+                                    Button {
+                                        Layout.fillWidth:true
+                                        text:root.tr("Экспорт .qsb","Export .qsb")
+                                        enabled:shaderCompiler.compiled
+                                        onClicked:shaderCompiler.exportCompiledShader()
+                                    }
+                                }
+                                Text {
+                                    visible:root.activePage === "shader"
+                                    text:shaderCompiler.status
+                                    color:shaderCompiler.compiled ? "#8bd9ae" : "#e4b979"
+                                    font.pixelSize:10
+                                    wrapMode:Text.WordWrap
+                                    Layout.fillWidth:true
+                                }
+                                Text {
+                                    visible:root.activePage === "shader"
+                                    text:root.tr("Компилятор проверяет Vulkan GLSL и создаёт переносимый пакет .qsb. Применение пользовательского шейдера непосредственно к материалу 3D-сцены — следующий этап.","The compiler validates Vulkan GLSL and creates a portable .qsb package. Applying user shaders directly to the 3D scene material is a separate next stage.")
                                     color:"#8294af"
                                     font.pixelSize:10
                                     wrapMode:Text.WordWrap
