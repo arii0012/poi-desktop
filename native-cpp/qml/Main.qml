@@ -1509,31 +1509,38 @@ ApplicationWindow {
                                     color:"#eaf1ff"
                                     placeholderTextColor:"#8192ad"
                                 }
-                                Button {
-                                    visible:root.activePage === "presets"
-                                    Layout.fillWidth:true
-                                    text:"Save current preset"
-                                    onClicked: {
-                                        if (appSettings.savePreset(customPresetName.text, root.activeScene, appSettings.theme, appSettings.sceneColor, appSettings.sceneMetalness, appSettings.sceneRoughness, appSettings.weatherRain, appSettings.weatherSnow, appSettings.weatherFog, appSettings.weatherAurora))
-                                            customPresetName.clear();
-                                    }
+                                GlideSelect {
+                                    id: presetSaveTarget
+                                    visible: root.activePage === "presets"
+                                    Layout.fillWidth: true
+                                    accent: root.themeAccent
+                                    value: "library"
+                                    placeholder: root.tr("Куда сохранить?", "Choose save destination")
+                                    options: [
+                                        { value: "library", label: root.tr("В библиотеку poidester", "Save to poidester library") },
+                                        { value: "export", label: root.tr("Экспортировать JSON-файл", "Export JSON file") },
+                                        { value: "import", label: root.tr("Импортировать JSON-файл", "Import JSON file") }
+                                    ]
                                 }
-                                RowLayout {
-                                    visible:root.activePage === "presets"
-                                    Layout.fillWidth:true
-                                    Button {
-                                        Layout.fillWidth:true
-                                        text:"Import JSON"
-                                        onClicked: root.presetIoMessage = appSettings.importPresets()
-                                            ? root.tr("Пресеты импортированы","Presets imported")
-                                            : root.tr("Импорт отменён или файл некорректен","Import cancelled or file invalid")
-                                    }
-                                    Button {
-                                        Layout.fillWidth:true
-                                        text:"Export JSON"
-                                        onClicked: root.presetIoMessage = appSettings.exportPresets()
-                                            ? root.tr("Пресеты экспортированы","Presets exported")
-                                            : root.tr("Экспорт отменён или не удался","Export cancelled or failed")
+                                DownloadActionButton {
+                                    visible: root.activePage === "presets"
+                                    Layout.fillWidth: true
+                                    label: presetSaveTarget.value === "library" ? root.tr("Сохранить пресет", "Save preset")
+                                        : presetSaveTarget.value === "export" ? root.tr("Скачать JSON", "Download JSON")
+                                        : root.tr("Выбрать JSON для импорта", "Choose JSON to import")
+                                    successLabel: root.tr("Готово", "Done")
+                                    accent: root.themeAccent
+                                    success: root.presetIoMessage.indexOf(root.tr("успеш", "success")) >= 0
+                                    onClicked: {
+                                        if (presetSaveTarget.value === "library") {
+                                            const ok = appSettings.savePreset(customPresetName.text, root.activeScene, appSettings.theme, appSettings.sceneColor, appSettings.sceneMetalness, appSettings.sceneRoughness, appSettings.weatherRain, appSettings.weatherSnow, appSettings.weatherFog, appSettings.weatherAurora)
+                                            root.presetIoMessage = ok ? root.tr("Пресет сохранён в библиотеку", "Preset saved to library") : root.tr("Не удалось сохранить пресет", "Could not save preset")
+                                            if (ok) customPresetName.clear()
+                                        } else if (presetSaveTarget.value === "export") {
+                                            root.presetIoMessage = appSettings.exportPresets() ? root.tr("Экспорт успешно завершён", "Export success") : root.tr("Экспорт отменён или не удался", "Export cancelled or failed")
+                                        } else {
+                                            root.presetIoMessage = appSettings.importPresets() ? root.tr("Импорт успешно завершён", "Import success") : root.tr("Импорт отменён или файл некорректен", "Import cancelled or invalid")
+                                        }
                                     }
                                 }
                                 Text {
