@@ -1,0 +1,160 @@
+#include "AudioReactive.h"
+
+#include <QAudioDevice>
+#include <QAudioSource>
+#include <QIODevice>
+#include <QMediaDevices>
+#include <QtMath>
+#include <cstring>
+#include <cmath>
+
+namespace {
+constexpr int WindowSize = 512;
+constexpr int HopSize = 256;
+}
+
+AudioReactive::AudioReactive(QObject *parent) : QObject(parent) {}
+AudioReactive::~AudioReactive() { stop(); }
+
+bool AudioReactive::active() const { return m_active; }
+double AudioReactive::bass() const { return m_bass; }
+double AudioReactive::mid() const { return m_mid; }
+double AudioReactive::high() const { return m_high; }
+double AudioReactive::average() const { return (m_bass + m_mid + m_high) / 3.0; }
+QString AudioReactive::error() const { return m_error; }
+
+bool AudioReactive::start() {
+    stop();
+    const QAudioDevice device = QMediaDevices::defaultAudioInput();
+    if (device.isNull()) {
+        m_error = tr("No audio input device is available.");
+        emit errorChanged();
+        return false;
+    }
+
+    m_format = device.preferredFormat();
+    if (!m_format.isValid() || m_format.bytesPerFrame() <= 0 ||
+        m_format.sampleRate() <= 0 || m_format.channelCount() <= 0) {
+        m_error = tr("The selected audio input format is not supported.");
+        emit errorChanged();
+        return false;
+    }
+
+    m_source = new QAudioSource(device, m_format, this);
+    m_input = m_source->start();
+    if (!m_input) {
+        m_error = tr("Could not start the audio input stream.");
+        delete m_source;
+        m_source = nullptr;
+        emit errorChanged();
+        return false;
+    }
+
+    m_samples.clear();
+    connect(m_input, &QIODevice::readyRead, this, &AudioReactive::readInput);
+    m_error.clear();
+    m_active = true;
+    emit errorChanged();
+    emit activeChanged();
+    return true;
+}
+
+void AudioReactive::stop() {
+    if (m_source) {
+        m_source->stop();
+        delete m_source;
+        m_source = nullptr;
+        m_input = nullptr;
+    }
+    const bool wasActive = m_active;
+    m_active = false;
+    m_samples.clear();
+    m_bass = m_mid = m_high = 0.0;
+    if (wasActive) {
+        emit activeChanged();
+        emit levelsChanged();
+    }
+}
+
+float AudioReactive::decodeSample(const char *data) const {
+    switch (m_format.sampleFormat()) {
+    case QAudioFormat::UInt8: {
+        const auto value = static_cast<unsigned char>(*data);
+        return (static_cast<float>(value) - 128.0f) / 128.0f;
+    }
+    case QAudioFormat::Int16: {
+        qint16 value = 0;
+        std::memcpy(&value, data, sizeof(value));
+        return static_cast<float>(value) / 32768.0f;
+    }
+    case QAudioFormat::Int32: {
+        qint32 value = 0;
+        std::memcpy(&value, data, sizeof(value));
+        return static_cast<float>(value) / 2147483648.0f;
+    }
+    case QAudioFormat::Float: {
+        float value = 0.0f;
+        std::memcpy(&value, data, sizeof(value));
+        return qBound(-1.0f, value, 1.0f);
+    }
+    default:
+        return 0.0f;
+    }
+}
+
+void AudioReactive::readInput() {
+    if (!m_input)
+        return;
+
+    const QByteArray bytes = m_input->readAll();
+    const int sampleBytes = m_format.bytesPerSample();
+    const int frameBytes = m_format.bytesPerFrame();
+    if (sampleBytes <= 0 || frameBytes <= 0)
+        return;
+
+    for (qsizetype offset = 0; offset + frameBytes <= bytes.size(); offset += frameBytes) {
+        float sample = 0.0f;
+        for (int channel = 0; channel < m_format.channelCount(); ++channel)
+            sample += decodeSample(bytes.constData() + offset + channel * sampleBytes);
+        m_samples.append(sample / m_format.channelCount());
+    }
+
+    while (m_samples.size() >= WindowSize) {
+        analyzeWindow();
+        m_samples.remove(0, HopSize);
+    }
+}
+
+void AudioReactive::analyzeWindow() {
+    double bands[3] = {0.0, 0.0, 0.0};
+    int counts[3] = {0, 0, 0};
+
+    for (int bin = 1; bin < WindowSize / 2; ++bin) {
+        const double frequency = static_cast<double>(bin) * m_format.sampleRate() / WindowSize;
+        const int band = frequency < 250.0 ? 0 : frequency < 2000.0 ? 1 : 2;
+        double real = 0.0;
+        double imaginary = 0.0;
+
+        for (int sampleIndex = 0; sampleIndex < WindowSize; ++sampleIndex) {
+            const double window = 0.5 - 0.5 * std::cos(2.0 * M_PI * sampleIndex / (WindowSize - 1));
+            const double value = m_samples.at(sampleIndex) * window;
+            const double angle = 2.0 * M_PI * bin * sampleIndex / WindowSize;
+            real += value * std::cos(angle);
+            imaginary -= value * std::sin(angle);
+        }
+
+        const double magnitude = std::sqrt(real * real + imaginary * imaginary) / (WindowSize * 0.25);
+        bands[band] += qBound(0.0, magnitude, 1.0);
+        ++counts[band];
+    }
+
+    for (int i = 0; i < 3; ++i)
+        if (counts[i] > 0)
+            bands[i] = qBound(0.0, bands[i] / counts[i] * 5.0, 1.0);
+
+    constexpr double smoothing = 0.28;
+    m_bass += (bands[0] - m_bass) * smoothing;
+    m_mid += (bands[1] - m_mid) * smoothing;
+    m_high += (bands[2] - m_high) * smoothing;
+    emit levelsChanged();
+}
