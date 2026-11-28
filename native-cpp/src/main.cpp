@@ -21,6 +21,7 @@
 #include "AudioReactive.h"
 #include "FeatureFlags.h"
 #include "ProductivityManager.h"
+#include "NotificationManager.h"
 #include "ShaderCompiler.h"
 
 namespace {
@@ -83,6 +84,7 @@ int main(int argc, char *argv[]) {
     AudioReactive audioReactive;
     FeatureFlags featureFlags;
     ProductivityManager productivityManager;
+    NotificationManager notificationManager;
     auto updateAutoPause = [&featureFlags, &systemMonitor, &wallpaperManager]() {
         const bool pause =
             (featureFlags.isEnabled(QStringLiteral("fullscreen-pause")) && systemMonitor.fullscreenAppActive()) ||
@@ -115,6 +117,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("audioReactive", &audioReactive);
     engine.rootContext()->setContextProperty("featureFlags", &featureFlags);
     engine.rootContext()->setContextProperty("productivityManager", &productivityManager);
+    engine.rootContext()->setContextProperty("notificationManager", &notificationManager);
     engine.loadFromModule("CodeWall", "Main");
     if (engine.rootObjects().isEmpty()) return -1;
 
