@@ -162,7 +162,8 @@ ApplicationWindow {
         View3D {
             anchors.fill: parent
             camera: camera
-            environment: SceneEnvironment { backgroundMode: SceneEnvironment.Color; clearColor: "#0a1020"; antialiasingMode: appSettings.performance === "eco" ? SceneEnvironment.NoAA : appSettings.performance === "ultra" ? SceneEnvironment.MSAA : SceneEnvironment.SSAA }
+            environment: SceneEnvironment { id: sceneEnvironment; backgroundMode: SceneEnvironment.Color; clearColor: "#0a1020"; lightProbe: appSettings.environmentMapUrl.length > 0 ? environmentTexture : null; antialiasingMode: appSettings.performance === "eco" ? SceneEnvironment.NoAA : appSettings.performance === "ultra" ? SceneEnvironment.MSAA : SceneEnvironment.SSAA }
+            Texture { id: environmentTexture; source: appSettings.environmentMapUrl }
             PerspectiveCamera { id: camera; position: Qt.vector3d(0, 0, 520); clipFar: 3000 }
             Texture { id: sceneTexture; source: featureFlags.isEnabled("scene-texture") ? appSettings.sceneTextureUrl : "" }
             DirectionalLight { eulerRotation.x: -35; eulerRotation.y: -25; brightness: 1.5 }
@@ -497,6 +498,23 @@ ApplicationWindow {
                                     Layout.fillWidth:true
                                     text:appSettings.sceneTextureUrl.length > 0 ? root.tr("Заменить текстуру","Replace texture") : root.tr("Импортировать текстуру","Import texture")
                                     onClicked:appSettings.importSceneTexture()
+                                }
+                                Button {
+                                    visible:root.activePage === "color"
+                                    Layout.fillWidth:true
+                                    text:appSettings.environmentMapUrl.length > 0 ? root.tr("Заменить HDRI окружение","Replace environment map") : root.tr("Импортировать HDRI окружение","Import environment map")
+                                    onClicked:appSettings.importEnvironmentMap()
+                                }
+                                Button {
+                                    visible:root.activePage === "color" && appSettings.environmentMapUrl.length > 0
+                                    Layout.fillWidth:true
+                                    text:root.tr("Убрать HDRI окружение","Clear environment map")
+                                    onClicked:appSettings.clearEnvironmentMap()
+                                }
+                                Text {
+                                    visible:root.activePage === "color" && appSettings.environmentMapUrl.length > 0
+                                    text:root.tr("Карта окружения активна для освещения PBR-сцены. Поддержка HDR/EXR зависит от декодера Qt на целевой системе.","Environment lighting is active for the PBR scene. HDR/EXR decoding depends on Qt image plugins on the target system.")
+                                    color:"#8294af"; font.pixelSize:10; wrapMode:Text.WordWrap; Layout.fillWidth:true
                                 }
                                 Button {
                                     visible:root.activePage === "color" && appSettings.sceneTextureUrl.length > 0

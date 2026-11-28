@@ -130,3 +130,37 @@ void AppSettings::clearSceneTexture() {
     m_settings.remove("scene/textureUrl");
     emit sceneTextureChanged();
 }
+
+QString AppSettings::environmentMapUrl() const {
+    return m_settings.value("scene/environmentMapUrl").toString();
+}
+
+bool AppSettings::importEnvironmentMap() {
+    const QString fileName = QFileDialog::getOpenFileName(
+        nullptr,
+        tr("Import environment map"),
+        QString(),
+        tr("Environment maps (*.hdr *.exr *.png *.jpg *.jpeg *.webp)")
+    );
+    if (fileName.isEmpty())
+        return false;
+
+    const QFileInfo info(fileName);
+    if (!info.exists() || !info.isFile())
+        return false;
+
+    const QString url = QUrl::fromLocalFile(info.absoluteFilePath()).toString();
+    if (url == environmentMapUrl())
+        return true;
+
+    m_settings.setValue("scene/environmentMapUrl", url);
+    emit environmentMapChanged();
+    return true;
+}
+
+void AppSettings::clearEnvironmentMap() {
+    if (environmentMapUrl().isEmpty())
+        return;
+    m_settings.remove("scene/environmentMapUrl");
+    emit environmentMapChanged();
+}

@@ -19,6 +19,7 @@ class AppSettings final : public QObject {
     Q_PROPERTY(double sceneMetalness READ sceneMetalness WRITE setSceneMetalness NOTIFY sceneMetalnessChanged)
     Q_PROPERTY(double sceneRoughness READ sceneRoughness WRITE setSceneRoughness NOTIFY sceneRoughnessChanged)
     Q_PROPERTY(QString sceneTextureUrl READ sceneTextureUrl NOTIFY sceneTextureChanged)
+    Q_PROPERTY(QString environmentMapUrl READ environmentMapUrl NOTIFY environmentMapChanged)
 public:
     explicit AppSettings(QObject *parent = nullptr);
     QString theme() const;
@@ -45,6 +46,9 @@ public:
     double sceneRoughness() const;
     void setSceneRoughness(double value);
     QString sceneTextureUrl() const;
+    QString environmentMapUrl() const;
+    Q_INVOKABLE bool importEnvironmentMap();
+    Q_INVOKABLE void clearEnvironmentMap();
     Q_INVOKABLE bool importSceneTexture();
     Q_INVOKABLE void clearSceneTexture();
 signals:
@@ -60,6 +64,7 @@ signals:
     void sceneMetalnessChanged();
     void sceneRoughnessChanged();
     void sceneTextureChanged();
+    void environmentMapChanged();
 private:
     QSettings m_settings;
 };
