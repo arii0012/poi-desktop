@@ -473,7 +473,11 @@ ApplicationWindow {
                                                     bounds.maximum.z - bounds.minimum.z)
                 property real fitScale: modelExtent > 0.001 ? 180 / modelExtent : 1
                 property real floatPhase: 0
-                position: Qt.vector3d(0, appSettings.modelViewerSettings.offsetY * 100 + floatPhase * 6, 0)
+                position: Qt.vector3d(
+                    -(bounds.maximum.x + bounds.minimum.x) * 0.5 * fitScale,
+                    appSettings.modelViewerSettings.offsetY * 100 + floatPhase * 6
+                        - (bounds.maximum.y + bounds.minimum.y) * 0.5 * fitScale,
+                    -(bounds.maximum.z + bounds.minimum.z) * 0.5 * fitScale)
                 scale: Qt.vector3d(1,1,1) * fitScale * appSettings.modelScale
                 NumberAnimation on eulerRotation.y {
                     from: 0; to: 360
@@ -493,7 +497,11 @@ ApplicationWindow {
             Model {
                 visible: root.activeScene === "Imported Model" || root.activeScene === "Sofa"
                 source: "#Rectangle"
-                position: Qt.vector3d(0, appSettings.modelViewerSettings.offsetY * 100 - 24, 0)
+                position: Qt.vector3d(0,
+                    appSettings.modelViewerSettings.offsetY * 100
+                    + (importedModel.bounds.minimum.y
+                       - (importedModel.bounds.maximum.y + importedModel.bounds.minimum.y) * 0.5)
+                      * importedModel.fitScale - 5, 0)
                 eulerRotation.x: -90
                 scale: Qt.vector3d(4.0, 4.0, 4.0)
                 receivesShadows: true
@@ -508,7 +516,11 @@ ApplicationWindow {
                 id: importedModelContactShadow
                 visible: (root.activeScene === "Imported Model" || root.activeScene === "Sofa") && appSettings.modelViewerSettings.shadowOpacity > 0
                 source: "#Cylinder"
-                position: Qt.vector3d(0, appSettings.modelViewerSettings.offsetY * 100 - 18, 0)
+                position: Qt.vector3d(0,
+                    appSettings.modelViewerSettings.offsetY * 100
+                    + (importedModel.bounds.minimum.y
+                       - (importedModel.bounds.maximum.y + importedModel.bounds.minimum.y) * 0.5)
+                      * importedModel.fitScale - 4, 0)
                 scale: Qt.vector3d(importedModel.modelExtent > 0.001 ? importedModel.fitScale * importedModel.modelExtent * 0.62 : 1.25,
                                    0.006,
                                    importedModel.modelExtent > 0.001 ? importedModel.fitScale * importedModel.modelExtent * 0.62 : 1.25) * appSettings.modelScale
