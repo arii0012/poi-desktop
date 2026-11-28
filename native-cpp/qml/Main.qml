@@ -10,6 +10,8 @@ ApplicationWindow {
     flags: Qt.Window | Qt.FramelessWindowHint
     property string activePage: "studio"
     property string activeScene: "PBR Sphere"
+    property bool previewPaused: false
+    property var presets: ["Cosmic Sphere", "Ocean Dusk", "Aurora Night", "Event Horizon", "Cyber Glitch", "Forest Planet", "Autumn Drift", "Golden Hour", "Minimal", "Neuro Tunnel", "Snow Calm", "Party Reactive"]
     property bool settingsOpen: false
     property var scenes: ["PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel"]
     property var themes: ["Liquid Glass", "Midnight", "Aurora", "Neon Pulse", "Minimal"]
@@ -38,13 +40,36 @@ ApplicationWindow {
             PointLight { position: Qt.vector3d(-180, 160, 180); color: "#6b9cff"; brightness: 45 }
             Model {
                 id: sphere
-                source: "#Sphere"; scale: Qt.vector3d(1.35, 1.35, 1.35)
-                materials: PrincipledMaterial { baseColor: "#477be9"; metalness: 0.72; roughness: 0.19; emissiveFactor: Qt.vector3d(0.025,0.07,0.2) }
-                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000; loops: Animation.Infinite }
+                source: "#Sphere"; visible: root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean"
+                scale: root.activeScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : root.activeScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(1.35, 1.35, 1.35)
+                materials: PrincipledMaterial { baseColor: root.activeScene === "Ocean" ? "#167ebc" : root.activeScene === "Planet" ? "#368c64" : "#477be9"; metalness: 0.72; roughness: 0.19; emissiveFactor: Qt.vector3d(0.025,0.07,0.2) }
+                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000; loops: Animation.Infinite; running: !root.previewPaused }
             }
             Model {
-                source: "#Sphere"; scale: Qt.vector3d(1.58,1.58,1.58)
+                source: "#Sphere"; visible: root.activeScene === "PBR Sphere"; scale: Qt.vector3d(1.58,1.58,1.58)
                 materials: PrincipledMaterial { lighting: PrincipledMaterial.NoLighting; baseColor: "#294f9b"; opacity: 0.12; cullMode: PrincipledMaterial.NoCulling }
+            }
+        }
+            Model {
+                visible: root.activeScene === "Black Hole"
+                source: "#Sphere"; scale: Qt.vector3d(1.45,1.45,1.45)
+                materials: PrincipledMaterial { baseColor: "#02030a"; metalness: 1; roughness: 0.02 }
+            }
+            Model {
+                visible: root.activeScene === "Black Hole"
+                source: "#Sphere"; scale: Qt.vector3d(1.9,0.10,1.9); eulerRotation.x: 18
+                materials: PrincipledMaterial { baseColor: "#d16bff"; emissiveFactor: Qt.vector3d(0.8,0.08,1.0); metalness: 0.7; roughness: 0.18 }
+                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 9000; loops: Animation.Infinite; running: !root.previewPaused }
+            }
+            Repeater3D {
+                model: root.activeScene === "Particles" ? 28 : 0
+                delegate: Model {
+                    required property int index
+                    source: "#Sphere"
+                    position: Qt.vector3d(Math.sin(index*2.4)*190, Math.cos(index*1.7)*130, Math.cos(index*2.1)*90)
+                    scale: Qt.vector3d(0.10,0.10,0.10)
+                    materials: PrincipledMaterial { baseColor: "#7cbcff"; emissiveFactor: Qt.vector3d(0.2,0.4,0.9) }
+                }
             }
         }
         Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0; color: "#171e35"; } GradientStop { position: 1; color: "#070a12"; } } opacity: 0.30 }
@@ -137,8 +162,8 @@ ApplicationWindow {
                                     Text { text:"Real-time 3D scene preview"; color:"#8192ad"; font.pixelSize:11; Layout.alignment:Qt.AlignHCenter }
                                 }
                                 RowLayout { Layout.alignment:Qt.AlignHCenter
-                                    Rectangle { width:112;height:36;radius:10;color:"#315b9a";Text{anchors.centerIn:parent;text:"Ⅱ  Pause";color:"white";font.pixelSize:11} }
-                                    Rectangle { width:112;height:36;radius:10;color:"#1d2b40";Text{anchors.centerIn:parent;text:"⛶  Fullscreen";color:"#d5e2f5";font.pixelSize:11} }
+                                    Rectangle { width:112;height:36;radius:10;color:root.themeAccent;Text{anchors.centerIn:parent;text:root.previewPaused?"▶  Resume":"Ⅱ  Pause";color:"white";font.pixelSize:11} MouseArea{anchors.fill:parent;onClicked:root.previewPaused=!root.previewPaused} }
+                                    Rectangle { width:112;height:36;radius:10;color:"#1d2b40";Text{anchors.centerIn:parent;text:"⛶  Fullscreen";color:"#d5e2f5";font.pixelSize:11} MouseArea{anchors.fill:parent;onClicked:root.visibility=root.visibility===Window.FullScreen?Window.Windowed:Window.FullScreen} }
                                 }
                             }
                         }
