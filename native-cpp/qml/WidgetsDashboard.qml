@@ -14,6 +14,7 @@ ScrollView {
     property color borderColor: "#344a69"
     property color textColor: "#f2f6ff"
     property color mutedColor: "#91a3bd"
+    property int cornerRadius: 18
     property var monitorData
     property int frameRate: 0
     property var musicData
@@ -177,7 +178,7 @@ ScrollView {
         Layout.columnSpan: 2
         Layout.fillWidth: true
         Layout.preferredHeight: 94
-        radius: 18
+        radius: root.cornerRadius
         color: root.surface
         border.color: root.borderColor
         RowLayout {
@@ -186,7 +187,7 @@ ScrollView {
             spacing: 14
             Rectangle {
                 Layout.preferredWidth: 48; Layout.preferredHeight: 48
-                radius: 15
+                radius: Math.max(9, root.cornerRadius * 0.72)
                 color: Qt.rgba(root.accent.r,root.accent.g,root.accent.b,0.16)
                 Text { anchors.centerIn: parent; text: "↗"; color: root.accent; font.pixelSize: 24; font.bold: true }
             }
@@ -225,7 +226,7 @@ ScrollView {
         Layout.column: root.widgetColumn("clock")
         Layout.minimumHeight: 145
         visible: !root.flagsData || root.flagsData.isEnabled("widget-clock")
-        radius: 17
+        radius: root.cornerRadius
         color: root.surface
         border.color: root.borderColor
         ColumnLayout {
@@ -257,7 +258,7 @@ ScrollView {
         Layout.column: root.widgetColumn("calendar")
         Layout.minimumHeight: 145
         visible: !root.flagsData || root.flagsData.isEnabled("widget-calendar")
-        radius: 17
+        radius: root.cornerRadius
         color: Qt.darker(root.surface, 1.12)
         border.color: root.accent
         ColumnLayout {
@@ -293,7 +294,7 @@ ScrollView {
         Layout.column: root.widgetColumn("quote")
         Layout.minimumHeight: 145
         visible: !root.flagsData || root.flagsData.isEnabled("widget-quote")
-        radius: 17
+        radius: root.cornerRadius
         color: root.surface
         border.color: root.borderColor
         ColumnLayout {
@@ -322,7 +323,7 @@ ScrollView {
         Layout.column: root.widgetColumn("system")
         Layout.minimumHeight: 145
         visible: !root.flagsData || root.flagsData.isEnabled("widget-system-monitor")
-        radius: 17
+        radius: root.cornerRadius
         color: root.surface
         border.color: root.borderColor
         ColumnLayout {
@@ -376,7 +377,7 @@ ScrollView {
         Layout.column: root.widgetColumn("music")
         Layout.minimumHeight: 145
         visible: !root.flagsData || root.flagsData.isEnabled("widget-music")
-        radius: 17
+        radius: root.cornerRadius
         color: Qt.darker(root.surface, 1.08)
         border.color: root.borderColor
         ColumnLayout {
@@ -411,7 +412,7 @@ ScrollView {
         Layout.column: root.widgetColumn("pomodoro")
         Layout.minimumHeight: 232
         visible: !root.flagsData || root.flagsData.isEnabled("widget-pomodoro")
-        radius: 17
+        radius: root.cornerRadius
         color: root.surface
         border.color: root.accent
         ColumnLayout {
@@ -492,7 +493,7 @@ ScrollView {
         Layout.row: root.widgetRow("atmosphere")
         Layout.column: root.widgetColumn("atmosphere")
         Layout.minimumHeight: 145
-        radius: 17
+        radius: root.cornerRadius
         color: root.surface
         border.color: root.borderColor
         ColumnLayout {
