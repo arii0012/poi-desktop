@@ -9,7 +9,7 @@ Item {
     property color surface: "#17243a"
     property color borderColor: "#344a69"
     property string modelType: "PBR Sphere"
-    property var models: ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Planet", "Ocean", "Black Hole", "Neuro Tunnel", "Asteroids", "Particles"]
+    property var models: ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Imported Model", "Planet", "Ocean", "Black Hole", "Neuro Tunnel", "Asteroids", "Particles"]
     signal modelSelected(string modelName)
     function tr(ru, en) { return language === "ru" ? ru : en }
 
@@ -84,8 +84,22 @@ Item {
                     Text { text: appSettings.pixelModelMode ? root.tr("Модель перестраивается из объёмных пикселей.", "The model is rebuilt from volumetric pixels.") : root.tr("Гладкая геометрия с PBR-материалами и освещением.", "Smooth geometry with PBR materials and lighting."); color: "#91a4c0"; font.pixelSize: 10 }
                 }
             }
+
             Rectangle {
-                Layout.fillWidth: true; Layout.preferredHeight: 148
+                Layout.fillWidth: true; Layout.preferredHeight: 94
+                radius: 18; color: root.surface; border.color: root.borderColor
+                RowLayout {
+                    anchors.fill: parent; anchors.margins: 14; spacing: 12
+                    ColumnLayout {
+                        Layout.fillWidth: true; spacing: 3
+                        Text { text: root.tr("СВОЯ 3D-МОДЕЛЬ", "CUSTOM 3D MODEL"); color: "#eaf1ff"; font.pixelSize: 11; font.bold: true }
+                        Text { text: appSettings.customModelUrl.length > 0 ? root.tr("GLB-модель загружена", "GLB model loaded") : root.tr("Импортируй свою модель в формате GLB.", "Import your own GLB model."); color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap }
+                    }
+                    Button { text: root.tr("Импорт GLB…", "Import GLB…"); onClicked: { if (appSettings.importModel()) root.modelSelected("Imported Model") } }
+                }
+            }
+            Rectangle {
+                Layout.fillWidth: true; Layout.preferredHeight: 246
                 radius: 20; color: root.surface; border.color: root.borderColor
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 16; spacing: 10
@@ -110,6 +124,21 @@ Item {
                         Text { text: Math.round(appSettings.sceneRoughness * 100) + "%"; color: root.accent; font.pixelSize: 10 }
                     }
                     Slider { Layout.fillWidth: true; from: 0.02; to: 1; value: appSettings.sceneRoughness; onMoved: appSettings.sceneRoughness = value }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("Скорость вращения", "Rotation speed"); color: "#eaf1ff"; font.pixelSize: 10 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: appSettings.modelRotationSpeed.toFixed(2) + "×"; color: root.accent; font.pixelSize: 10 }
+                    }
+                    Slider { Layout.fillWidth: true; from: 0.25; to: 2.5; value: appSettings.modelRotationSpeed; onMoved: appSettings.modelRotationSpeed = value }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("Сила освещения", "Light intensity"); color: "#eaf1ff"; font.pixelSize: 10 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: appSettings.modelLightIntensity.toFixed(2) + "×"; color: root.accent; font.pixelSize: 10 }
+                    }
+                    Slider { Layout.fillWidth: true; from: 0.25; to: 2.5; value: appSettings.modelLightIntensity; onMoved: appSettings.modelLightIntensity = value }
+
                 }
             }
             RowLayout {
