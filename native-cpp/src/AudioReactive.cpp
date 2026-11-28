@@ -56,6 +56,7 @@ bool AudioReactive::start() {
     }
 
     m_samples.clear();
+    m_pendingAudioBytes.clear();
     connect(m_input, &QIODevice::readyRead, this, &AudioReactive::readInput);
     m_error.clear();
     m_active = true;
@@ -76,6 +77,7 @@ bool AudioReactive::startLoopback() {
         m_format.setChannelCount(1);
         m_format.setSampleFormat(QAudioFormat::Float);
         m_samples.clear();
+        m_pendingAudioBytes.clear();
         if (!m_active) { m_active = true; emit activeChanged(); }
         m_error.clear();
         emit errorChanged();
@@ -118,6 +120,7 @@ void AudioReactive::stop() {
     const bool hadLevels = m_bass != 0.0 || m_mid != 0.0 || m_high != 0.0;
     m_active = false;
     m_samples.clear();
+    m_pendingAudioBytes.clear();
     m_bass = m_mid = m_high = 0.0;
     if (wasActive) emit activeChanged();
     if (wasActive || hadLevels) emit levelsChanged();
@@ -172,18 +175,22 @@ void AudioReactive::readInput() {
     if (!m_input)
         return;
 
-    const QByteArray bytes = m_input->readAll();
+    m_pendingAudioBytes.append(m_input->readAll());
     const int sampleBytes = m_format.bytesPerSample();
     const int frameBytes = m_format.bytesPerFrame();
     if (sampleBytes <= 0 || frameBytes <= 0)
         return;
 
-    for (qsizetype offset = 0; offset + frameBytes <= bytes.size(); offset += frameBytes) {
+    const qsizetype completeBytes =
+        m_pendingAudioBytes.size() - (m_pendingAudioBytes.size() % frameBytes);
+    for (qsizetype offset = 0; offset < completeBytes; offset += frameBytes) {
         float sample = 0.0f;
         for (int channel = 0; channel < m_format.channelCount(); ++channel)
-            sample += decodeSample(bytes.constData() + offset + channel * sampleBytes);
+            sample += decodeSample(m_pendingAudioBytes.constData() + offset + channel * sampleBytes);
         m_samples.append(sample / m_format.channelCount());
     }
+    if (completeBytes > 0)
+        m_pendingAudioBytes.remove(0, completeBytes);
 
     while (m_samples.size() >= WindowSize) {
         analyzeWindow();

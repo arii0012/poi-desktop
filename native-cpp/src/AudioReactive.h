@@ -50,6 +50,7 @@ private:
     AudioLoopbackWorker *m_loopback = nullptr;
     QAudioFormat m_format;
     QVector<float> m_samples;
+    QByteArray m_pendingAudioBytes;
     bool m_active = false;
     double m_bass = 0.0;
     double m_mid = 0.0;
