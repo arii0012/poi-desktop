@@ -1,10 +1,12 @@
 #include "ShaderCompiler.h"
 
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
 #include <QFileDialog>
+#include <QProcess>
 #include <QSaveFile>
-#include <QShaderVersion>
-#include <rhi/qshader.h>
-#include <rhi/qshaderbaker.h>
+#include <QTemporaryDir>
 
 ShaderCompiler::ShaderCompiler(QObject *parent) : QObject(parent) {}
 
@@ -33,36 +35,93 @@ void main()
 
 bool ShaderCompiler::compileFragment(const QString &source) {
     const QByteArray sourceBytes = source.toUtf8();
-    if (sourceBytes.isEmpty() || sourceBytes.size() > 256 * 1024) {
+    if (sourceBytes.trimmed().isEmpty() || sourceBytes.size() > 256 * 1024) {
         m_compiledData.clear();
         m_status = tr("Shader source is empty or exceeds the 256 KiB limit.");
         emit statusChanged();
         return false;
     }
 
-    QShaderBaker baker;
-    baker.setSourceString(sourceBytes, QShader::FragmentStage, QStringLiteral("user-fragment.frag"));
-    baker.setGeneratedShaderVariants({QShader::StandardShader});
-    baker.setGeneratedShaders({
-        {QShader::SpirvShader, QShaderVersion(100)},
-        {QShader::GlslShader, QShaderVersion(120)},
-        {QShader::HlslShader, QShaderVersion(50)},
-        {QShader::MslShader, QShaderVersion(12)}
-    });
-
-    const QShader shader = baker.bake();
-    if (!shader.isValid()) {
+    QTemporaryDir tempDir;
+    if (!tempDir.isValid()) {
         m_compiledData.clear();
-        m_status = baker.errorMessage().isEmpty()
-            ? tr("Shader compilation failed. Check Vulkan GLSL syntax.")
-            : baker.errorMessage();
+        m_status = tr("Could not create a temporary directory for shader compilation.");
         emit statusChanged();
         return false;
     }
 
-    m_compiledData = shader.serialized();
+    const QString inputPath = tempDir.filePath(QStringLiteral("user-fragment.frag"));
+    const QString outputPath = tempDir.filePath(QStringLiteral("user-fragment.qsb"));
+    QFile input(inputPath);
+    if (!input.open(QIODevice::WriteOnly) || input.write(sourceBytes) != sourceBytes.size()) {
+        m_compiledData.clear();
+        m_status = tr("Could not write temporary shader source.");
+        emit statusChanged();
+        return false;
+    }
+    input.close();
+
+    const QString bundledQsb = QDir(QCoreApplication::applicationDirPath())
+                                   .filePath(QStringLiteral("qsb.exe"));
+    QString executable = QFile::exists(bundledQsb)
+        ? bundledQsb
+        : QStandardPaths::findExecutable(QStringLiteral("qsb"));
+#ifdef Q_OS_MACOS
+    if (executable.isEmpty()) {
+        const QString macBundled = QDir(QCoreApplication::applicationDirPath())
+                                       .filePath(QStringLiteral("../MacOS/qsb"));
+        if (QFile::exists(macBundled))
+            executable = macBundled;
+    }
+#endif
+    if (executable.isEmpty()) {
+        m_compiledData.clear();
+        m_status = tr("Qt shader baker (qsb) was not found. Reinstall the application package.");
+        emit statusChanged();
+        return false;
+    }
+
+    QProcess process;
+    process.setProgram(executable);
+    process.setArguments({QStringLiteral("-o"), outputPath, inputPath});
+    process.setProcessChannelMode(QProcess::SeparateChannels);
+    process.start();
+
+    if (!process.waitForStarted(5000)) {
+        m_compiledData.clear();
+        m_status = tr("Could not start qsb: %1").arg(process.errorString());
+        emit statusChanged();
+        return false;
+    }
+    if (!process.waitForFinished(30000)) {
+        process.kill();
+        process.waitForFinished();
+        m_compiledData.clear();
+        m_status = tr("Shader compilation timed out after 30 seconds.");
+        emit statusChanged();
+        return false;
+    }
+
+    if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0) {
+        const QString details = QString::fromUtf8(process.readAllStandardError()).trimmed();
+        m_compiledData.clear();
+        m_status = details.isEmpty()
+            ? tr("Shader compilation failed (qsb exit code %1).").arg(process.exitCode())
+            : details.left(3000);
+        emit statusChanged();
+        return false;
+    }
+
+    QFile output(outputPath);
+    if (!output.open(QIODevice::ReadOnly)) {
+        m_compiledData.clear();
+        m_status = tr("qsb completed but did not create an output package.");
+        emit statusChanged();
+        return false;
+    }
+    m_compiledData = output.readAll();
     if (m_compiledData.isEmpty()) {
-        m_status = tr("Compilation succeeded, but the shader package could not be serialized.");
+        m_status = tr("The generated .qsb package is empty.");
         emit statusChanged();
         return false;
     }

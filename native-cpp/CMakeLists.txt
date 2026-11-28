@@ -4,7 +4,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
-find_package(Qt6 6.6 REQUIRED COMPONENTS Quick QuickControls2 Quick3D Widgets Multimedia GuiPrivate ShaderToolsPrivate)
+find_package(Qt6 6.6 REQUIRED COMPONENTS Quick QuickControls2 Quick3D Widgets Multimedia)
 qt_standard_project_setup(REQUIRES 6.6)
 qt_add_executable(CodeWall3D
   src/main.cpp
@@ -38,11 +38,26 @@ qt_add_qml_module(CodeWall3D
   VERSION 1.0
   QML_FILES qml/Main.qml qml/WallpaperView.qml qml/HelpTip.qml
 )
-target_link_libraries(CodeWall3D PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Quick3D Qt6::Widgets Qt6::Multimedia Qt6::GuiPrivate Qt6::ShaderToolsPrivate)
+target_link_libraries(CodeWall3D PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Quick3D Qt6::Widgets Qt6::Multimedia)
 if(WIN32)
   target_link_libraries(CodeWall3D PRIVATE ole32 uuid)
 endif()
 if(WIN32)
   set_target_properties(CodeWall3D PROPERTIES WIN32_EXECUTABLE TRUE)
+endif()
+# Bundle Qt's shader baker so the in-app GLSL editor works outside the build machine.
+get_target_property(_qt_core_dll Qt6::Core IMPORTED_LOCATION_RELEASE)
+if(NOT _qt_core_dll)
+  get_target_property(_qt_core_dll Qt6::Core IMPORTED_LOCATION)
+endif()
+if(_qt_core_dll)
+  get_filename_component(_qt_bin_dir "${_qt_core_dll}" DIRECTORY)
+  find_program(QSB_EXECUTABLE NAMES qsb qsb.exe HINTS "${_qt_bin_dir}" REQUIRED)
+  find_file(QTSHADERTOOLS_DLL NAMES Qt6ShaderTools.dll HINTS "${_qt_bin_dir}" REQUIRED)
+  add_custom_command(TARGET CodeWall3D POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${QSB_EXECUTABLE}" "$<TARGET_FILE_DIR:CodeWall3D>/qsb.exe"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${QTSHADERTOOLS_DLL}" "$<TARGET_FILE_DIR:CodeWall3D>/Qt6ShaderTools.dll"
+    VERBATIM
+  )
 endif()
 install(TARGETS CodeWall3D RUNTIME DESTINATION bin)
