@@ -65,8 +65,13 @@ void AudioLoopbackWorker::run() {
         isPcm = IsEqualGUID(ext->SubFormat, KSDATAFORMAT_SUBTYPE_PCM);
     }
     const int bits = format->wBitsPerSample;
-    if (!((isFloat && bits == 32) || (isPcm && (bits == 8 || bits == 16 || bits == 32)))) {
+    if (!((isFloat && bits == 32) ||
+          (isPcm && (bits == 8 || bits == 16 || bits == 24 || bits == 32)))) {
         fail(tr("The playback device sample format is not supported.")); return;
+    }
+    const int bytesPerSample = bits / 8;
+    if (format->nBlockAlign < format->nChannels * bytesPerSample) {
+        fail(tr("The playback device returned an inconsistent audio frame size.")); return;
     }
 
     hr = client->Initialize(AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK,
@@ -80,7 +85,6 @@ void AudioLoopbackWorker::run() {
     emit captureStarted(static_cast<int>(format->nSamplesPerSec));
 
     const int channels = static_cast<int>(format->nChannels);
-    const int bytesPerSample = bits / 8;
     const int bytesPerFrame = static_cast<int>(format->nBlockAlign);
     while (!m_stop.load(std::memory_order_relaxed)) {
         UINT32 packetFrames = 0;
@@ -105,6 +109,14 @@ void AudioLoopbackWorker::run() {
                         else if (bits == 16) {
                             std::int16_t v = 0; std::memcpy(&v, src, sizeof(v));
                             sample = static_cast<float>(v) / 32768.0f;
+                        } else if (bits == 24) {
+                            const auto *bytes = reinterpret_cast<const unsigned char *>(src);
+                            std::int32_t v = static_cast<std::int32_t>(bytes[0]) |
+                                             (static_cast<std::int32_t>(bytes[1]) << 8) |
+                                             (static_cast<std::int32_t>(bytes[2]) << 16);
+                            if (v & 0x00800000)
+                                v |= static_cast<std::int32_t>(0xFF000000);
+                            sample = static_cast<float>(static_cast<double>(v) / 8388608.0);
                         } else if (bits == 32) {
                             std::int32_t v = 0; std::memcpy(&v, src, sizeof(v));
                             sample = static_cast<float>(static_cast<double>(v) / 2147483648.0);
