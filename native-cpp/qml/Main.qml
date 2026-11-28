@@ -45,7 +45,7 @@ ApplicationWindow {
     property var taskSnapshot: []
     property var scenes: {
         featureFlags.mask
-        let items = ["PBR Sphere"]
+        let items = ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone"]
         if (featureFlags.isEnabled("scene-planet")) items.push("Planet")
         if (featureFlags.isEnabled("scene-ocean")) items.push("Ocean")
         if (featureFlags.isEnabled("scene-black-hole")) items.push("Black Hole")
@@ -355,8 +355,8 @@ ApplicationWindow {
             }
             Model {
                 id: sphere
-                source: "#Sphere"; visible: root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean"
-                scale: (root.activeScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : root.activeScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(1.82, 1.82, 1.82)) * (1.0 + audioReactive.average * 0.25)
+                source: "#Sphere"; visible: !appSettings.pixelModelMode && (root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean")
+                scale: (root.activeScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : root.activeScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(1.82, 1.82, 1.82)) * appSettings.modelScale * (1.0 + audioReactive.average * 0.25)
                 materials: [shaderCompiler.hasAppliedShader ? customSphereMaterial : standardSphereMaterial]
                 NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000; loops: Animation.Infinite; running: !root.scenePaused }
                 NumberAnimation on position.y { from:-9; to:9; duration:6800; loops:Animation.Infinite; running:!root.scenePaused; easing.type:Easing.InOutSine }
@@ -394,7 +394,7 @@ ApplicationWindow {
                 NumberAnimation on eulerRotation.z { from: -24; to: 336; duration: 34000; loops: Animation.Infinite; running: !root.scenePaused }
             }
             Model {
-                visible: root.activeScene === "Black Hole"
+                visible: !appSettings.pixelModelMode && root.activeScene === "Black Hole"
                 source: "#Sphere"; scale: Qt.vector3d(1.45,1.45,1.45)
                 materials: PrincipledMaterial { baseColor: "#02030a"; metalness: 1; roughness: 0.02 }
             }
@@ -405,12 +405,31 @@ ApplicationWindow {
                 NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 9000; loops: Animation.Infinite; running: !root.scenePaused }
             }
             Model {
-                visible: root.activeScene === "Planet"
+                visible: !appSettings.pixelModelMode && root.activeScene === "Planet"
                 source: "#Sphere"
                 position: Qt.vector3d(145, 75, -15)
                 scale: Qt.vector3d(0.24, 0.24, 0.24)
                 materials: PrincipledMaterial { baseColor: "#c5d4e8"; metalness: 0.08; roughness: 0.82 }
                 NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 14000; loops: Animation.Infinite; running: !root.scenePaused }
+            }
+
+            Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cube"; source: "#Cube"; scale: Qt.vector3d(1.55,1.55,1.55) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 18000; loops: Animation.Infinite; running: !root.scenePaused } }
+            Model { visible: !appSettings.pixelModelMode && root.activeScene === "Torus"; source: "#Torus"; scale: Qt.vector3d(2.05,2.05,2.05) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 15000; loops: Animation.Infinite; running: !root.scenePaused } }
+            Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cylinder"; source: "#Cylinder"; scale: Qt.vector3d(1.55,1.8,1.55) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 17000; loops: Animation.Infinite; running: !root.scenePaused } }
+            Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cone"; source: "#Cone"; scale: Qt.vector3d(1.65,1.9,1.65) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 17000; loops: Animation.Infinite; running: !root.scenePaused } }
+            Repeater3D {
+                model: appSettings.pixelModelMode ? 343 : 0
+                delegate: Model {
+                    required property int index
+                    property real gx: (index % 7) - 3
+                    property real gy: (Math.floor(index / 7) % 7) - 3
+                    property real gz: Math.floor(index / 49) - 3
+                    visible: gx*gx + gy*gy + gz*gz >= 5 && gx*gx + gy*gy + gz*gz <= 11
+                    source: "#Cube"
+                    position: Qt.vector3d(gx * 23, gy * 23, gz * 23)
+                    scale: Qt.vector3d(0.14,0.14,0.14) * appSettings.modelScale
+                    materials: PrincipledMaterial { baseColor: ((index + Math.floor(index / 7)) % 4 === 0) ? "#c7a6ff" : root.themeAccent; metalness: appSettings.sceneMetalness; roughness: appSettings.sceneRoughness; emissiveFactor: Qt.vector3d(0.08,0.12,0.24) }
+                }
             }
             Repeater3D {
                 model: root.activeScene === "Neuro Tunnel" && featureFlags.isEnabled("scene-neuro-tunnel") ? 22 : 0
@@ -622,7 +641,7 @@ ApplicationWindow {
                                 width: parent.width
                                 spacing: 7
                             Repeater {
-                                model: [{name:root.tr("Обзор","Overview"),key:"studio",ico:"◈"},{name:root.tr("Каталог обоев","Wallpaper gallery"),key:"gallery",ico:"▧"},{name:root.tr("Предпросмотр ПК","PC desktop preview"),key:"desktop",ico:"▣"},{name:root.tr("Фоны и эффекты","Background effects"),key:"effects",ico:"✺"},{name:root.tr("Сцены","Scenes"),key:"scenes",ico:"✧"},{name:root.tr("Цветовая студия","Color Studio"),key:"color",ico:"◉"},{name:root.tr("Пресеты","Presets"),key:"presets",ico:"▦"},{name:root.tr("Погода","Weather"),key:"weather",ico:"☼"},{name:root.tr("Аудио","Audio Reactive"),key:"audio",ico:"♫"},{name:root.tr("Редактор шейдеров","Shader Lab"),key:"shader",ico:"⌘"},{name:root.tr("Мониторы","Displays"),key:"displays",ico:"▣"},{name:root.tr("Виджеты","Widgets"),key:"widgets",ico:"▦"},{name:root.tr("Макет виджетов","Widget layout"),key:"widget-layout",ico:"▤"}, {name:root.tr("Внешний вид","Appearance"),key:"appearance",ico:"◐"}, {name:root.tr("Уведомления","Notifications"),key:"notifications",ico:"◉"}, {name:root.tr("Продуктивность","Productivity"),key:"productivity",ico:"✦"}]
+                                model: [{name:root.tr("Обзор","Overview"),key:"studio",ico:"◈"},{name:root.tr("Каталог обоев","Wallpaper gallery"),key:"gallery",ico:"▧"},{name:root.tr("Предпросмотр ПК","PC desktop preview"),key:"desktop",ico:"▣"},{name:root.tr("Фоны и эффекты","Background effects"),key:"effects",ico:"✺"},{name:root.tr("Сцены","Scenes"),key:"scenes",ico:"✧"}, {name:root.tr("3D-модели","3D Models"),key:"models",ico:"⬡"},{name:root.tr("Цветовая студия","Color Studio"),key:"color",ico:"◉"},{name:root.tr("Пресеты","Presets"),key:"presets",ico:"▦"},{name:root.tr("Погода","Weather"),key:"weather",ico:"☼"},{name:root.tr("Аудио","Audio Reactive"),key:"audio",ico:"♫"},{name:root.tr("Редактор шейдеров","Shader Lab"),key:"shader",ico:"⌘"},{name:root.tr("Мониторы","Displays"),key:"displays",ico:"▣"},{name:root.tr("Виджеты","Widgets"),key:"widgets",ico:"▦"},{name:root.tr("Макет виджетов","Widget layout"),key:"widget-layout",ico:"▤"}, {name:root.tr("Внешний вид","Appearance"),key:"appearance",ico:"◐"}, {name:root.tr("Уведомления","Notifications"),key:"notifications",ico:"◉"}, {name:root.tr("Продуктивность","Productivity"),key:"productivity",ico:"✦"}]
                                 delegate: Rectangle {
                                     required property var modelData
                                     Layout.fillWidth: true; height: appSettings.navigationStyle === "dock" ? 54 : appSettings.uiDensity === "compact" ? 38 : appSettings.uiDensity === "spacious" ? 50 : 44; radius: appSettings.navigationStyle === "pill" || appSettings.navigationStyle === "gooey" ? 24 : 12
@@ -663,7 +682,7 @@ ApplicationWindow {
                     RowLayout {
                         Layout.fillWidth: true
                         ColumnLayout { spacing: 4
-                            Text { text: root.activePage==="studio"?root.tr("Новый взгляд на рабочий стол","Your desktop, reimagined"):root.activePage==="gallery"?root.tr("Каталог живых обоев","Live wallpaper gallery"):root.activePage==="desktop"?root.tr("Предпросмотр рабочего стола ПК","PC desktop preview"):root.activePage==="effects"?root.tr("Фоны и эффекты","Background effects"):root.activePage==="color"?root.tr("Цветовая студия","Color Studio"):root.activePage==="presets"?root.tr("Пресеты","Presets"):root.activePage==="weather"?root.tr("Погода","Weather"):root.activePage==="shader"?root.tr("Редактор шейдеров","Shader Lab"):root.activePage==="displays"?root.tr("Мониторы","Displays"):root.activePage==="widgets"?root.tr("Виджеты рабочего стола","Desktop widgets"):root.activePage==="widget-layout"?root.tr("Редактор макета виджетов","Widget layout editor"):root.activePage==="appearance"?root.tr("Студия внешнего вида","Appearance studio"):root.activePage==="notifications"?root.tr("Центр уведомлений","Notification center"):root.activePage==="productivity"?root.tr("Твоё пространство","Your workspace"):root.tr("Сцены","Scenes"); color:"#f2f6ff"; font.pixelSize:25; font.bold:true }
+                            Text { text: root.activePage==="studio"?root.tr("Новый взгляд на рабочий стол","Your desktop, reimagined"):root.activePage==="gallery"?root.tr("Каталог живых обоев","Live wallpaper gallery"):root.activePage==="desktop"?root.tr("Предпросмотр рабочего стола ПК","PC desktop preview"):root.activePage==="effects"?root.tr("Фоны и эффекты","Background effects"):root.activePage==="color"?root.tr("Цветовая студия","Color Studio"):root.activePage==="presets"?root.tr("Пресеты","Presets"):root.activePage==="weather"?root.tr("Погода","Weather"):root.activePage==="shader"?root.tr("Редактор шейдеров","Shader Lab"):root.activePage==="displays"?root.tr("Мониторы","Displays"):root.activePage==="widgets"?root.tr("Виджеты рабочего стола","Desktop widgets"):root.activePage==="widget-layout"?root.tr("Редактор макета виджетов","Widget layout editor"):root.activePage==="appearance"?root.tr("Студия внешнего вида","Appearance studio"):root.activePage==="models"?root.tr("Студия 3D-моделей","3D model studio"):root.activePage==="notifications"?root.tr("Центр уведомлений","Notification center"):root.activePage==="productivity"?root.tr("Твоё пространство","Your workspace"):root.tr("Сцены","Scenes"); color:"#f2f6ff"; font.pixelSize:25; font.bold:true }
                             Text { text:root.tr("Создавайте 3D-сцены и живые обои","Create immersive scenes and live wallpapers"); color:"#8393ad"; font.pixelSize:12 }
                         }
                         Item { Layout.fillWidth:true }
@@ -770,6 +789,17 @@ ApplicationWindow {
                                 textColor: "#f2f6ff"
                                 mutedColor: "#91a3bd"
                             }
+                            ModelStudio {
+                                anchors.fill: parent
+                                anchors.margins: 16
+                                visible: root.activePage === "models"
+                                language: appSettings.language
+                                accent: root.themeAccent
+                                surface: root.themeCard
+                                borderColor: root.themeBorder
+                                modelType: root.activeScene
+                                onModelSelected: function(modelName) { root.activeScene = modelName }
+                            }
                             AppearanceStudio {
                                 anchors.fill: parent
                                 anchors.margins: 16
@@ -790,7 +820,7 @@ ApplicationWindow {
                             }
                         }
                         Rectangle {
-                            Layout.preferredWidth:(root.activePage === "productivity" || root.activePage === "widget-layout" || root.activePage === "appearance" || root.activePage === "notifications") ? 0 : 268; Layout.fillHeight:true; visible:root.activePage !== "productivity" && root.activePage !== "gallery" && root.activePage !== "effects" && root.activePage !== "desktop" && root.activePage !== "widget-layout" && root.activePage !== "appearance" && root.activePage !== "notifications"; radius:appSettings.cornerRadius; color:root.themePanel; opacity:1.0; border.color:root.themeBorder
+                            Layout.preferredWidth:(root.activePage === "productivity" || root.activePage === "widget-layout" || root.activePage === "appearance" || root.activePage === "notifications" || root.activePage === "models") ? 0 : 268; Layout.fillHeight:true; visible:root.activePage !== "productivity" && root.activePage !== "gallery" && root.activePage !== "effects" && root.activePage !== "desktop" && root.activePage !== "widget-layout" && root.activePage !== "appearance" && root.activePage !== "notifications" && root.activePage !== "models"; radius:appSettings.cornerRadius; color:root.themePanel; opacity:1.0; border.color:root.themeBorder
                             ColumnLayout { anchors.fill:parent; anchors.margins:17; spacing:13
                                 Text { text:root.activePage === "weather" ? "WEATHER EFFECTS" : root.activePage === "widgets" ? "DESKTOP WIDGETS" : root.activePage === "gallery" ? "WALLPAPER GALLERY" : root.activePage === "desktop" ? "PC DESKTOP" : root.activePage === "effects" ? "AMBIENT EFFECTS" : "SCENE SETTINGS"; color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.2 }
                                 Text { visible:root.activePage !== "weather" && root.activePage !== "displays" && root.activePage !== "widgets"; text:root.tr("Выберите сцену","Choose a scene"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
