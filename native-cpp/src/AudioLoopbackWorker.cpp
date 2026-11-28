@@ -8,6 +8,7 @@
 #include <objbase.h>
 #endif
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <vector>
@@ -98,7 +99,13 @@ void AudioLoopbackWorker::run() {
             hr = capture->GetBuffer(&buffer, &frames, &flags, nullptr, nullptr);
             if (FAILED(hr)) { emit captureFailed(tr("Could not read the WASAPI buffer.")); m_stop = true; break; }
             std::vector<float> mono(frames, 0.0f);
-            if (!(flags & AUDCLNT_BUFFERFLAGS_SILENT) && buffer) {
+            if (!(flags & AUDCLNT_BUFFERFLAGS_SILENT) && !buffer) {
+                capture->ReleaseBuffer(frames);
+                emit captureFailed(tr("WASAPI returned an empty buffer for a non-silent packet."));
+                m_stop = true;
+                break;
+            }
+            if (!(flags & AUDCLNT_BUFFERFLAGS_SILENT)) {
                 for (UINT32 f = 0; f < frames; ++f) {
                     double sum = 0.0;
                     const BYTE *frame = buffer + static_cast<size_t>(f) * bytesPerFrame;
@@ -123,6 +130,8 @@ void AudioLoopbackWorker::run() {
                         } else {
                             sample = (static_cast<float>(static_cast<unsigned char>(*src)) - 128.0f) / 128.0f;
                         }
+                        if (!std::isfinite(sample))
+                            sample = 0.0f;
                         sum += std::clamp(sample, -1.0f, 1.0f);
                     }
                     mono[f] = static_cast<float>(sum / channels);
@@ -131,7 +140,12 @@ void AudioLoopbackWorker::run() {
             const QByteArray data(reinterpret_cast<const char *>(mono.data()),
                                   static_cast<qsizetype>(mono.size() * sizeof(float)));
             emit audioDataReady(data);
-            capture->ReleaseBuffer(frames);
+            hr = capture->ReleaseBuffer(frames);
+            if (FAILED(hr)) {
+                emit captureFailed(tr("Could not release the WASAPI capture buffer."));
+                m_stop = true;
+                break;
+            }
             hr = capture->GetNextPacketSize(&packetFrames);
             if (FAILED(hr)) { emit captureFailed(tr("Could not query the next WASAPI packet.")); m_stop = true; break; }
         }
