@@ -504,7 +504,7 @@ ApplicationWindow {
 
 
             Model {
-                visible: root.activeScene === "Imported Model" || root.activeScene === "Sofa"
+                visible: root.isModelAssetScene(root.activeScene)
                 source: "#Rectangle"
                 position: Qt.vector3d(0,
                     appSettings.modelViewerSettings.offsetY * 100
@@ -523,7 +523,7 @@ ApplicationWindow {
             }
             Model {
                 id: importedModelContactShadow
-                visible: (root.activeScene === "Imported Model" || root.activeScene === "Sofa") && appSettings.modelViewerSettings.shadowOpacity > 0
+                visible: root.isModelAssetScene(root.activeScene) && appSettings.modelViewerSettings.shadowOpacity > 0
                 source: "#Cylinder"
                 position: Qt.vector3d(0,
                     appSettings.modelViewerSettings.offsetY * 100
