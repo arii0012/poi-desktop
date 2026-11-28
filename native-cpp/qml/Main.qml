@@ -1566,6 +1566,15 @@ ApplicationWindow {
         }
     }
 
+    NotificationToast {
+        anchors.fill: parent
+        z: 1100
+        visible: !productivityManager.minimalMode
+        language: appSettings.language
+        accent: root.themeAccent
+        onOpenRequested: root.activePage = "notifications"
+    }
+
     Rectangle {
         anchors.fill: parent
         z: 1000
