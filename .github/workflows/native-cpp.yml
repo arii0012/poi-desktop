@@ -27,9 +27,14 @@ jobs:
         run: cmake -S native-cpp -B native-cpp/build -DCMAKE_BUILD_TYPE=Release
       - name: Build
         run: cmake --build native-cpp/build --config Release --parallel
-      - name: Upload executable
+      - name: Deploy Qt runtime
+        run: windeployqt --qmldir native-cpp/qml --release native-cpp/build/Release/CodeWall3D.exe
+      - name: Package portable application
+        shell: pwsh
+        run: Compress-Archive -Path native-cpp/build/Release/* -DestinationPath native-cpp/CodeWall3D-Native-Windows-x64.zip -Force
+      - name: Upload portable package
         uses: actions/upload-artifact@v4
         with:
           name: CodeWall3D-Native-Windows-x64
-          path: native-cpp/build/Release/CodeWall3D.exe
+          path: native-cpp/CodeWall3D-Native-Windows-x64.zip
           if-no-files-found: error
