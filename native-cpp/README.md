@@ -1,14 +1,16 @@
 # CodeWall 3D — Native Windows edition
 
-This folder contains the C++20 / Qt 6 native desktop rewrite. The original Electron implementation remains in the repository as a reference and is not required to build this edition.
+This folder contains the C++20 / Qt 6 native desktop rewrite. The original Electron implementation remains in the repository as a behavioral reference and is not required to build this edition.
 
 ## Keyboard shortcuts
 
 - `Ctrl+H`: open or close Quick Hub; `Ctrl+Shift+H`: hide or restore the studio controls.
 - `Ctrl+Left` / `Ctrl+Right`: switch built-in presets.
 - `Ctrl+Shift+A`: toggle microphone audio analysis.
+- `Ctrl+Shift+E`: start or stop WebM recording.
 - `Ctrl+Space`: pause or resume scene animation.
 - `Ctrl+S`: save the current scene as a timestamped quick preset.
+- `Ctrl+Z` / `Ctrl+Y`: undo / redo supported scene-setting changes.
 
 ## Requirements
 
@@ -29,9 +31,11 @@ windeployqt --qmldir native-cpp/qml --release native-cpp/build/Release/CodeWall3
 
 Set `QT_ROOT` to the Qt MSVC installation, for example `C:\Qt\6.8.3\msvc2022_64`.
 
+The build bundles Qt's `qsb.exe` shader baker and its ShaderTools runtime dependency next to the application. The Shader Lab can compile Vulkan GLSL source and export a `.qsb` package. Applying arbitrary exported shaders directly to the live Qt Quick 3D materials is not implemented yet.
+
 ## GitHub Actions packages
 
-The `Native C++ Windows build` workflow builds the x64 application, deploys Qt runtime dependencies and publishes:
+The `Native C++ Windows build` workflow builds the x64 application, deploys Qt runtime dependencies, smoke-tests the bundled shader baker, and publishes:
 
 - `CodeWall3D-Native-Windows-x64.zip` — portable application
 - `CodeWall3D-Setup-x64.exe` — per-user Windows installer
@@ -42,11 +46,16 @@ Download them from the Artifacts section of a successful workflow run.
 
 - Frameless Qt Quick desktop UI, themes, RU/EN selector and window controls
 - Qt Quick 3D preview scenes and weather overlays
-- Persistent scene settings, custom JSON presets and image texture import
+- Persistent scene settings, custom JSON preset import/export and image texture import
 - Audio input and Windows WASAPI playback-loopback analysis (bass / mid / high) driving the 3D preview
-- Fullscreen-app and 10-minute idle auto-pause for live wallpapers; toggles are available in Settings\n- Importable HDRI environment light probes for PBR scene lighting (format support depends on Qt image plugins)\n- Scene/material undo and redo history with Ctrl+Z / Ctrl+Y (up to 100 snapshots)\n- Native app-window WebM/VP8 recording via Qt Multimedia (Ctrl+Shift+E; backend support must be available)
+- Fullscreen-app and 10-minute idle auto-pause for live wallpapers
+- Importable HDRI environment light probes for PBR scene lighting (format support depends on Qt image plugins)
+- PBR material profiles with live metalness and roughness controls
+- Scene/material undo and redo history with up to 100 snapshots
+- Native app-window WebM/VP8 recording via Qt Multimedia (backend support must be available)
+- Vulkan GLSL editor with external Qt `qsb` compilation and `.qsb` export; live material application remains future work
 - Battery-aware Eco rendering profile and best-effort Now Playing metadata for common Windows music/browser titles
 - Display enumeration and Windows WorkerW wallpaper hosting controls
 - System tray, close-to-tray behavior and current-user Windows autostart
 
-Some advanced Electron features are still being ported. See [PORTING.md](PORTING.md) for the feature-by-feature status. WorkerW behavior, audio device behavior, and installer startup/uninstall flows still require real-device smoke testing; a successful CI build alone does not certify those runtime behaviors.
+Some advanced Electron features are still being ported. See [PORTING.md](PORTING.md) for the feature-by-feature status. WorkerW behavior, audio device behavior, recording, and installer startup/uninstall flows still require real-device smoke testing; a successful CI build alone does not certify those runtime behaviors.
