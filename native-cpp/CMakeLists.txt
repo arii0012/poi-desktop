@@ -38,7 +38,7 @@ qt_add_executable(CodeWall3D
 qt_add_qml_module(CodeWall3D
   URI CodeWall
   VERSION 1.0
-  QML_FILES qml/Main.qml qml/WallpaperView.qml qml/HelpTip.qml qml/WidgetsDashboard.qml qml/ProductivityPanel.qml qml/AmbientEffects.qml qml/WallpaperGallery.qml qml/EffectsPanel.qml qml/DesktopPreview.qml
+  QML_FILES qml/Main.qml qml/WallpaperView.qml qml/HelpTip.qml qml/WidgetsDashboard.qml qml/ProductivityPanel.qml qml/AmbientEffects.qml qml/WallpaperGallery.qml qml/EffectsPanel.qml qml/DesktopPreview.qml qml/ElectricLogo.qml qml/HoverGradientText.qml qml/AnimatedActionButton.qml
 )
 target_link_libraries(CodeWall3D PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Quick3D Qt6::Widgets Qt6::Multimedia)
 if(WIN32)
