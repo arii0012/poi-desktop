@@ -58,7 +58,7 @@ Item {
                 Layout.fillWidth: true
                 spacing: 4
                 Text { text: root.tr("СТУДИЯ 3D-МОДЕЛЕЙ", "3D MODEL STUDIO"); color: root.accent; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.8 }
-                Text { text: root.tr("Форма, материал и стиль рендера", "Shape, material and rendering style"); color: "#f3f6ff"; font.pixelSize: 25; font.bold: true }
+                Text { text: root.tr("Форма, материалы и стиль рендера", "Shape, materials and rendering style"); color: "#f3f6ff"; font.pixelSize: 25; font.bold: true }
                 Text { text: root.tr("Настройки применяются к живому предпросмотру сцены.", "Settings apply directly to the live scene preview."); color: "#91a4c0"; font.pixelSize: 11 }
             }
             Rectangle {
