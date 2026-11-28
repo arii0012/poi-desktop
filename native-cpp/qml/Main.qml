@@ -15,6 +15,7 @@ ApplicationWindow {
     property bool settingsOpen: false
     property var scenes: ["PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel"]
     property var themes: ["Liquid Glass", "Midnight", "Aurora", "Neon Pulse", "Minimal"]
+    function tr(ru, en) { return appSettings.language === "ru" ? ru : en }
     // The selected visual theme is applied to the native Qt interface, not just stored.
     property color themeAccent: appSettings.theme === "aurora" ? "#42cfa8"
         : appSettings.theme === "neon" ? "#d66cff"
@@ -181,7 +182,7 @@ ApplicationWindow {
                         Item { Layout.fillHeight: true }
                         Rectangle { Layout.fillWidth: true; height: 1; color: "#26344a" }
                         Rectangle { Layout.fillWidth: true; height: 48; radius: 12; color: "#1c2a40"
-                            Row { anchors.centerIn: parent; spacing: 9; Text { text:"⚙"; color:"#a8c9ff" } Text { text:"Interface settings"; color:"#d7e4f7"; font.pixelSize:12 } }
+                            Row { anchors.centerIn: parent; spacing: 9; Text { text:"⚙"; color:"#a8c9ff" } Text { text:root.tr("Настройки интерфейса","Interface settings"); color:"#d7e4f7"; font.pixelSize:12 } }
                             MouseArea { anchors.fill: parent; onClicked: root.settingsOpen=true }
                         }
                         Text { text: "CODEWALL 3D  •  NATIVE"; color: "#586982"; font.pixelSize: 9; Layout.alignment: Qt.AlignHCenter }
@@ -194,11 +195,11 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         ColumnLayout { spacing: 4
                             Text { text: root.activePage==="studio"?"Your desktop, reimagined":root.activePage.charAt(0).toUpperCase()+root.activePage.slice(1); color:"#f2f6ff"; font.pixelSize:25; font.bold:true }
-                            Text { text:"Create immersive scenes and live wallpapers"; color:"#8393ad"; font.pixelSize:12 }
+                            Text { text:root.tr("Создавайте 3D-сцены и живые обои","Create immersive scenes and live wallpapers"); color:"#8393ad"; font.pixelSize:12 }
                         }
                         Item { Layout.fillWidth:true }
                         Rectangle { width:126; height:40; radius:12; color:root.themeAccent
-                            Text { anchors.centerIn:parent; text:"＋  New scene"; color:"white"; font.bold:true; font.pixelSize:12 }
+                            Text { anchors.centerIn:parent; text:root.tr("＋  Новая сцена","＋  New scene"); color:"white"; font.bold:true; font.pixelSize:12 }
                             MouseArea { anchors.fill:parent; onClicked: root.activePage="scenes" }
                         }
                     }
@@ -208,14 +209,14 @@ ApplicationWindow {
                             Layout.fillWidth:true; Layout.fillHeight:true; radius:18; color:"#101a2b"; opacity:0.91; border.color:"#2a3d5a"
                             ColumnLayout { anchors.fill:parent; anchors.margins:18; spacing:14
                                 RowLayout { Layout.fillWidth:true
-                                    Text { text:"LIVE PREVIEW"; color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.5 }
+                                    Text { text:root.tr("ПРЕДПРОСМОТР","LIVE PREVIEW"); color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.5 }
                                     Item { Layout.fillWidth:true }
                                     Text { text:"●  60 FPS"; color:"#7eddb4"; font.pixelSize:10 }
                                 }
                                 Item { Layout.fillWidth:true; Layout.fillHeight:true }
                                 ColumnLayout { Layout.alignment:Qt.AlignHCenter; spacing:5
                                     Text { text:root.activeScene; color:"#f1f5ff"; font.pixelSize:19; font.bold:true; Layout.alignment:Qt.AlignHCenter }
-                                    Text { text:"Real-time 3D scene preview"; color:"#8192ad"; font.pixelSize:11; Layout.alignment:Qt.AlignHCenter }
+                                    Text { text:root.tr("Предпросмотр 3D-сцены в реальном времени","Real-time 3D scene preview"); color:"#8192ad"; font.pixelSize:11; Layout.alignment:Qt.AlignHCenter }
                                 }
                                 RowLayout { Layout.alignment:Qt.AlignHCenter
                                     Rectangle { width:112;height:36;radius:10;color:root.themeAccent;Text{anchors.centerIn:parent;text:root.previewPaused?"▶  Resume":"Ⅱ  Pause";color:"white";font.pixelSize:11} MouseArea{anchors.fill:parent;onClicked:root.previewPaused=!root.previewPaused} }
@@ -227,9 +228,9 @@ ApplicationWindow {
                             Layout.preferredWidth:268; Layout.fillHeight:true; radius:18; color:"#111b2c"; opacity:0.96; border.color:"#2b3d58"
                             ColumnLayout { anchors.fill:parent; anchors.margins:17; spacing:13
                                 Text { text:root.activePage === "weather" ? "WEATHER EFFECTS" : "SCENE SETTINGS"; color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.2 }
-                                Text { visible:root.activePage !== "weather"; text:"Choose a scene"; color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
-                                Text { visible:root.activePage === "weather"; text:"Atmosphere"; color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
-                                Text { visible:root.activePage === "color"; text:"Scene base color"; color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Text { visible:root.activePage !== "weather"; text:root.tr("Выберите сцену","Choose a scene"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Text { visible:root.activePage === "weather"; text:root.tr("Атмосфера","Atmosphere"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Text { visible:root.activePage === "color"; text:root.tr("Основной цвет сцены","Scene base color"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
                                 Text { visible:root.activePage === "color"; text:"Metalness  "+Math.round(appSettings.sceneMetalness*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
                                 Slider { visible:root.activePage === "color"; Layout.fillWidth:true; from:0; to:1; value:appSettings.sceneMetalness; onMoved:appSettings.sceneMetalness=value }
                                 Text { visible:root.activePage === "color"; text:"Roughness  "+Math.round(appSettings.sceneRoughness*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
@@ -361,7 +362,7 @@ ApplicationWindow {
                                     }
                                 }
                                 Item { Layout.fillHeight:true }
-                                Text { text:"RENDER QUALITY"; color:"#8294af"; font.pixelSize:10; font.bold:true }
+                                Text { text:root.tr("КАЧЕСТВО РЕНДЕРА","RENDER QUALITY"); color:"#8294af"; font.pixelSize:10; font.bold:true }
                                 ComboBox { Layout.fillWidth:true; model:["Eco","Balanced","Ultra"]; currentIndex:appSettings.performance==="eco"?0:appSettings.performance==="ultra"?2:1; onActivated:appSettings.performance=currentIndex===0?"eco":currentIndex===2?"ultra":"balanced" }
                             }
                         }
@@ -383,11 +384,13 @@ ApplicationWindow {
                 MouseArea { anchors.fill:parent; onClicked:function(mouse){mouse.accepted=true} }
                 ColumnLayout { anchors.fill:parent; anchors.margins:26; spacing:16
                     RowLayout { Layout.fillWidth:true
-                        Text { text:"Interface appearance"; color:"#f0f5ff"; font.pixelSize:21; font.bold:true }
+                        Text { text:root.tr("Внешний вид интерфейса","Interface appearance"); color:"#f0f5ff"; font.pixelSize:21; font.bold:true }
                         Item { Layout.fillWidth:true }
                         Text { text:"×"; color:"#aebed5"; font.pixelSize:22; MouseArea{anchors.fill:parent;onClicked:root.settingsOpen=false} }
                     }
-                    Text { text:"Choose the visual language for CodeWall"; color:"#92a4bf"; font.pixelSize:12 }
+                    Text { text:root.tr("Выберите оформление CodeWall","Choose the visual language for CodeWall"); color:"#92a4bf"; font.pixelSize:12 }
+                    Text { text:root.tr("Язык интерфейса","Interface language"); color:"#cbd8eb"; font.pixelSize:12 }
+                    ComboBox { Layout.fillWidth:true; model:["Русский","English"]; currentIndex:appSettings.language === "ru" ? 0 : 1; onActivated:appSettings.language=currentIndex===0?"ru":"en" }
                     Repeater {
                         model:root.themes
                         delegate: Rectangle {
@@ -403,7 +406,7 @@ ApplicationWindow {
                     }
                     Item { Layout.fillHeight:true }
                     Rectangle { Layout.fillWidth:true; height:42; radius:12; color:"#315b9a"
-                        Text { anchors.centerIn:parent; text:"Done"; color:"white"; font.bold:true }
+                        Text { anchors.centerIn:parent; text:root.tr("Готово","Done"); color:"white"; font.bold:true }
                         MouseArea { anchors.fill:parent; onClicked:root.settingsOpen=false }
                     }
                 }
