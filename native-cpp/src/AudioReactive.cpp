@@ -7,6 +7,8 @@
 #include <QtMath>
 #include <cstring>
 #include <cmath>
+#include <array>
+#include <complex>
 
 namespace {
 constexpr double Pi = 3.14159265358979323846;
@@ -127,24 +129,44 @@ void AudioReactive::readInput() {
 }
 
 void AudioReactive::analyzeWindow() {
+    using Complex = std::complex<double>;
+    std::array<Complex, WindowSize> spectrum{};
+
+    for (int i = 0; i < WindowSize; ++i) {
+        const double window = 0.5 - 0.5 * std::cos(2.0 * Pi * i / (WindowSize - 1));
+        spectrum[static_cast<size_t>(i)] = Complex(m_samples.at(i) * window, 0.0);
+    }
+
+    for (int i = 1, j = 0; i < WindowSize; ++i) {
+        int bit = WindowSize >> 1;
+        for (; j & bit; bit >>= 1)
+            j ^= bit;
+        j ^= bit;
+        if (i < j)
+            std::swap(spectrum[static_cast<size_t>(i)], spectrum[static_cast<size_t>(j)]);
+    }
+
+    for (int length = 2; length <= WindowSize; length <<= 1) {
+        const double angle = -2.0 * Pi / length;
+        const Complex step(std::cos(angle), std::sin(angle));
+        for (int offset = 0; offset < WindowSize; offset += length) {
+            Complex factor(1.0, 0.0);
+            for (int j = 0; j < length / 2; ++j) {
+                const Complex even = spectrum[static_cast<size_t>(offset + j)];
+                const Complex odd = spectrum[static_cast<size_t>(offset + j + length / 2)] * factor;
+                spectrum[static_cast<size_t>(offset + j)] = even + odd;
+                spectrum[static_cast<size_t>(offset + j + length / 2)] = even - odd;
+                factor *= step;
+            }
+        }
+    }
+
     double bands[3] = {0.0, 0.0, 0.0};
     int counts[3] = {0, 0, 0};
-
     for (int bin = 1; bin < WindowSize / 2; ++bin) {
         const double frequency = static_cast<double>(bin) * m_format.sampleRate() / WindowSize;
         const int band = frequency < 250.0 ? 0 : frequency < 2000.0 ? 1 : 2;
-        double real = 0.0;
-        double imaginary = 0.0;
-
-        for (int sampleIndex = 0; sampleIndex < WindowSize; ++sampleIndex) {
-            const double window = 0.5 - 0.5 * std::cos(2.0 * Pi * sampleIndex / (WindowSize - 1));
-            const double value = m_samples.at(sampleIndex) * window;
-            const double angle = 2.0 * M_PI * bin * sampleIndex / WindowSize;
-            real += value * std::cos(angle);
-            imaginary -= value * std::sin(angle);
-        }
-
-        const double magnitude = std::sqrt(real * real + imaginary * imaginary) / (WindowSize * 0.25);
+        const double magnitude = std::abs(spectrum[static_cast<size_t>(bin)]) / (WindowSize * 0.25);
         bands[band] += qBound(0.0, magnitude, 1.0);
         ++counts[band];
     }
