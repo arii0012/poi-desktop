@@ -32,6 +32,8 @@ ScrollView {
         { ru: "Каждая деталь делает рабочий стол твоим.", en: "Every detail makes the desktop your own." }
     ]
     property int focusSeconds: 1500
+    property int taskCounter: 0
+    property int animatedTaskCounter: 0
     property int focusDuration: 1500
     property bool focusBreak: false
     property bool focusRunning: false
@@ -42,6 +44,29 @@ ScrollView {
         running: true
         onTriggered: root.clockTick++
     }
+    Connections {
+        target: productivityManager
+        function onTasksChanged() {
+            const total = productivityManager.tasks.length
+            root.taskCounter = total
+            taskCounterAnimation.stop()
+            taskCounterAnimation.from = root.animatedTaskCounter
+            taskCounterAnimation.to = total
+            taskCounterAnimation.start()
+        }
+    }
+    NumberAnimation {
+        id: taskCounterAnimation
+        target: root
+        property: "animatedTaskCounter"
+        duration: 720
+        easing.type: Easing.OutCubic
+    }
+    Component.onCompleted: {
+        root.taskCounter = productivityManager.tasks.length
+        root.animatedTaskCounter = root.taskCounter
+    }
+
     Timer {
         interval: 14000
         repeat: true
@@ -106,6 +131,42 @@ ScrollView {
         Button {
             text: root.tr("Настроить расположение","Arrange layout")
             onClicked: root.openLayoutEditor()
+        }
+    }
+
+
+    Rectangle {
+        Layout.row: 1
+        Layout.column: 0
+        Layout.columnSpan: 2
+        Layout.fillWidth: true
+        Layout.preferredHeight: 94
+        radius: 18
+        color: root.surface
+        border.color: root.borderColor
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: 16
+            spacing: 14
+            Rectangle {
+                Layout.preferredWidth: 48; Layout.preferredHeight: 48
+                radius: 15
+                color: Qt.rgba(root.accent.r,root.accent.g,root.accent.b,0.16)
+                Text { anchors.centerIn: parent; text: "↗"; color: root.accent; font.pixelSize: 24; font.bold: true }
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 3
+                Text { text: root.tr("ЗАДАЧИ И ПРОГРЕСС", "TASKS & PROGRESS"); color: root.mutedColor; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.2 }
+                Text { text: root.tr("Всего задач в рабочем пространстве", "Total tasks in your workspace"); color: root.textColor; font.pixelSize: 11 }
+            }
+            Text {
+                text: root.animatedTaskCounter.toString().padStart(2, "0")
+                color: root.accent
+                font.pixelSize: 34
+                font.bold: true
+                font.family: "Consolas"
+            }
         }
     }
 
