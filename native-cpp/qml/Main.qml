@@ -216,8 +216,14 @@ ApplicationWindow {
         : appSettings.theme === "rose" ? "#180f1a"
         : appSettings.theme === "oceanic" ? "#07171e" : "#0a0e18"
 
-    Behavior on themeAccent { ColorAnimation { duration: 360; easing.type: Easing.InOutCubic } }
-    Behavior on themeWindow { ColorAnimation { duration: 420; easing.type: Easing.InOutCubic } }
+    property color themePanel: Qt.lighter(themeSurface, 1.10)
+    property color themeCard: Qt.lighter(themeSurface, 1.22)
+    property color themeBorder: Qt.lighter(themeSurface, 1.75)
+    Behavior on themeAccent { ColorAnimation { duration: 420; easing.type: Easing.InOutCubic } }
+    Behavior on themeWindow { ColorAnimation { duration: 520; easing.type: Easing.InOutCubic } }
+    Behavior on themeSurface { ColorAnimation { duration: 460; easing.type: Easing.InOutCubic } }
+    Behavior on themePanel { ColorAnimation { duration: 460; easing.type: Easing.InOutCubic } }
+    Behavior on themeCard { ColorAnimation { duration: 460; easing.type: Easing.InOutCubic } }
 
     Rectangle {
         anchors.fill: parent; radius: 20; color: root.themeWindow
@@ -269,6 +275,7 @@ ApplicationWindow {
                 scale: (root.activeScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : root.activeScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(1.35, 1.35, 1.35)) * (1.0 + audioReactive.average * 0.18)
                 materials: [shaderCompiler.hasAppliedShader ? customSphereMaterial : standardSphereMaterial]
                 NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000; loops: Animation.Infinite; running: !root.scenePaused }
+                NumberAnimation on position.y { from:-9; to:9; duration:6800; loops:Animation.Infinite; running:!root.scenePaused; easing.type:Easing.InOutSine }
             }
             Model {
                 source: "#Sphere"; visible: root.activeScene === "PBR Sphere"; scale: Qt.vector3d(1.58,1.58,1.58)
@@ -341,6 +348,12 @@ ApplicationWindow {
             height: parent.height * 0.48
             visible: appSettings.weatherAurora && featureFlags.isEnabled("weather-aurora")
             opacity: 0.28
+            SequentialAnimation on opacity {
+                loops: Animation.Infinite
+                running: !root.scenePaused
+                NumberAnimation { to:0.38; duration:5200; easing.type:Easing.InOutSine }
+                NumberAnimation { to:0.18; duration:5200; easing.type:Easing.InOutSine }
+            }
             gradient: Gradient {
                 GradientStop { position: 0.0; color: "#183e58" }
                 GradientStop { position: 0.45; color: "#236e64" }
@@ -356,6 +369,7 @@ ApplicationWindow {
                 radius: 1
                 x: (index * 79 + 23) % Math.max(1, root.width)
                 color: "#a9d8ff"
+                rotation: -12
                 opacity: 0.42
                 NumberAnimation on y {
                     from: -70
@@ -376,6 +390,8 @@ ApplicationWindow {
                 x: (index * 97 + 31) % Math.max(1, root.width)
                 color: "#e5f4ff"
                 opacity: 0.72
+                rotation: 12
+                NumberAnimation on rotation { from:8; to:16; duration:3200+(index%5)*360; loops:Animation.Infinite; running:!root.scenePaused; easing.type:Easing.InOutSine }
                 NumberAnimation on y {
                     from: -35
                     to: root.height + 35
@@ -512,7 +528,7 @@ ApplicationWindow {
                     RowLayout {
                         Layout.fillWidth:true; Layout.fillHeight:true; spacing:16
                         Rectangle {
-                            Layout.fillWidth:true; Layout.fillHeight:true; radius:18; color:root.themeSurface; opacity:0.96; border.color:root.themeAccent
+                            Layout.fillWidth:true; Layout.fillHeight:true; radius:18; color:root.themePanel; opacity:0.97; border.color:root.themeBorder
                             ColumnLayout { anchors.fill:parent; anchors.margins:18; spacing:14; visible:root.activePage !== "widgets"
                                 RowLayout { Layout.fillWidth:true
                                     Text { text:root.tr("ПРЕДПРОСМОТР","LIVE PREVIEW"); color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.5 }
@@ -535,8 +551,8 @@ ApplicationWindow {
                                 visible: root.activePage === "widgets"
                                 language: appSettings.language
                                 accent: root.themeAccent
-                                surface: root.themeSurface
-                                borderColor: root.themeAccent
+                                surface: root.themeCard
+                                borderColor: root.themeBorder
                                 textColor: "#f2f6ff"
                                 mutedColor: "#91a3bd"
                                 monitorData: systemMonitor
@@ -548,10 +564,10 @@ ApplicationWindow {
                             }
                         }
                         Rectangle {
-                            Layout.preferredWidth:268; Layout.fillHeight:true; radius:18; color:"#111b2c"; opacity:0.96; border.color:"#2b3d58"
+                            Layout.preferredWidth:268; Layout.fillHeight:true; radius:18; color:root.themePanel; opacity:0.97; border.color:root.themeBorder
                             ColumnLayout { anchors.fill:parent; anchors.margins:17; spacing:13
-                                Text { text:root.activePage === "weather" ? "WEATHER EFFECTS" : "SCENE SETTINGS"; color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.2 }
-                                Text { visible:root.activePage !== "weather" && root.activePage !== "displays"; text:root.tr("Выберите сцену","Choose a scene"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Text { text:root.activePage === "weather" ? "WEATHER EFFECTS" : root.activePage === "widgets" ? "DESKTOP WIDGETS" : "SCENE SETTINGS"; color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.2 }
+                                Text { visible:root.activePage !== "weather" && root.activePage !== "displays" && root.activePage !== "widgets"; text:root.tr("Выберите сцену","Choose a scene"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
                                 Text { visible:root.activePage === "weather"; text:root.tr("Атмосфера","Atmosphere"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
                                 HelpTip {
                                     visible:root.activePage === "weather"

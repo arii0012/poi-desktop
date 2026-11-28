@@ -58,6 +58,12 @@ Window {
                 duration: 48000
                 loops: Animation.Infinite
                 running: !wallpaper.paused
+                easing.type: Easing.Linear
+            }
+            NumberAnimation on position.y {
+                from: -9; to: 9; duration: 6800
+                loops: Animation.Infinite; running: !wallpaper.paused
+                easing.type: Easing.InOutSine
             }
         }
         Model {
@@ -142,6 +148,12 @@ Window {
         z: 1
         visible: appSettings.weatherAurora && featureFlags.isEnabled("weather-aurora")
         opacity: 0.28
+        SequentialAnimation on opacity {
+            loops: Animation.Infinite
+            running: !wallpaper.paused
+            NumberAnimation { to:0.38; duration:5200; easing.type:Easing.InOutSine }
+            NumberAnimation { to:0.18; duration:5200; easing.type:Easing.InOutSine }
+        }
         gradient: Gradient {
             GradientStop { position: 0.0; color: "#183e58" }
             GradientStop { position: 0.45; color: "#236e64" }
@@ -158,6 +170,7 @@ Window {
             radius: 1
             x: (index * 79 + 23) % Math.max(1, wallpaper.width)
             color: "#a9d8ff"
+            rotation: -12
             opacity: 0.42
             NumberAnimation on y {
                 from: -70
@@ -179,6 +192,8 @@ Window {
             x: (index * 97 + 31) % Math.max(1, wallpaper.width)
             color: "#e5f4ff"
             opacity: 0.72
+            rotation: 12
+            NumberAnimation on rotation { from:8; to:16; duration:3200+(index%5)*360; loops:Animation.Infinite; running:!wallpaper.paused; easing.type:Easing.InOutSine }
             NumberAnimation on y {
                 from: -35
                 to: wallpaper.height + 35

@@ -5,11 +5,11 @@ The original Electron implementation remains available as a behavioral reference
 | Existing capability | Native target | Status |
 |---|---|---|
 | Frameless rounded window and window controls | QQuickWindow + Qt Quick | Implemented in source; CI/runtime acceptance still required |
-| Main navigation, rounded panels and five themes | Qt Quick Controls + QML | Partial: native shell and theme switching exist |
+| Main navigation, rounded panels and interface themes | Qt Quick Controls + QML | Partial: ten color themes with animated palette transitions; native shell and theme switching exist |
 | PBR preview and scene library | Qt Quick 3D | Partial: persistent scene selection shared by studio and live wallpaper; dedicated Ocean, Planet, Black Hole, Neuro Tunnel and Asteroids geometry is wired; runtime visual/performance testing remains |
 | Detailed planet/ocean/black-hole/neuro-tunnel scenes | Qt Quick 3D + custom materials | Partial: basic scene variants exist; detailed geometry and materials remain |
 | Built-in and user presets | QML + JSON storage | Partial: user presets save/load/delete scene, theme, color and material settings; imported preset scenes/themes are allow-listed and validated; Neuro Tunnel and Asteroid Field built-ins select their matching 3D scenes |
-| Color Studio | C++ settings + QML | Partial: palette, metalness and roughness controls; full lighting editor remains |
+| Desktop widget dashboard | Qt Quick QML components | Partial: live clock/date, calendar card, rotating quotes, system status, Now Playing and Pomodoro focus timer; UI/runtime acceptance remains |\n| Color Studio | C++ settings + QML | Partial: palette, metalness and roughness controls; full lighting editor remains |
 | Weather effects | Qt Quick overlays and scene environment | Partial: rain/snow overlays and fog/aurora are now shared by studio preview and live wallpaper; volumetric effects and sun rays remain |
 | Audio-reactive rendering | Qt Multimedia audio input + radix-2 FFT | Partial: bass/mid/high bands from the default input or Windows WASAPI render-loopback endpoint drive the 3D preview; loopback still requires Windows runtime/device testing |
 | Now Playing metadata | Windows process window-title polling | Partial: best-effort metadata from common music/browser window titles; full SMTC session metadata remains |
