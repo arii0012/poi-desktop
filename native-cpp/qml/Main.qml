@@ -565,7 +565,12 @@ ApplicationWindow {
                                 Row { anchors.fill: parent; anchors.leftMargin: 13; spacing: 12
                                     Text { text: modelData.ico; color: root.activePage===modelData.key?root.themeAccent:"#8293ad"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 17 }
                                     Text { text: modelData.name; color: root.activePage===modelData.key?"#f1f6ff":"#9aa9c0"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 13 }
-                                    Text { visible: modelData.key === "notifications" && notificationManager.unreadCount > 0; text: notificationManager.unreadCount > 99 ? "99+" : notificationManager.unreadCount; color: "#ffffff"; font.pixelSize: 9; font.bold: true; anchors.verticalCenter: parent.verticalCenter; leftPadding: 5; rightPadding: 5; height: 18; verticalAlignment: Text.AlignVCenter; background: Rectangle { radius: 8; color: "#d45d82" } }
+                                    Rectangle {
+                                        visible: modelData.key === "notifications" && notificationManager.unreadCount > 0
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: unreadBadge.implicitWidth + 10; height: 18; radius: 8; color: "#d45d82"
+                                        Text { id: unreadBadge; anchors.centerIn: parent; text: notificationManager.unreadCount > 99 ? "99+" : notificationManager.unreadCount; color: "#ffffff"; font.pixelSize: 9; font.bold: true }
+                                    }
                                 }
                                 MouseArea { anchors.fill: parent; onClicked: root.activePage=modelData.key }
                             }
