@@ -5,7 +5,7 @@
 #include <QRect>
 
 DisplayManager::DisplayManager(QObject *parent) : QObject(parent) {
-    auto *application = QGuiApplication::instance();
+    QGuiApplication *application = qGuiApp;
     connect(application, &QGuiApplication::screenAdded, this, [this](QScreen *) { refresh(); });
     connect(application, &QGuiApplication::screenRemoved, this, [this](QScreen *) { refresh(); });
     refresh();
