@@ -31,6 +31,7 @@ class AppSettings final : public QObject {
     Q_PROPERTY(bool postCrtEnabled READ postCrtEnabled WRITE setPostCrtEnabled NOTIFY postProcessingChanged)
     Q_PROPERTY(bool postGlitchEnabled READ postGlitchEnabled WRITE setPostGlitchEnabled NOTIFY postProcessingChanged)
     Q_PROPERTY(QVariantMap backgroundEffects READ backgroundEffects NOTIFY backgroundEffectsChanged)
+    Q_PROPERTY(double backgroundEffectsIntensity READ backgroundEffectsIntensity WRITE setBackgroundEffectsIntensity NOTIFY backgroundEffectsChanged)
     Q_PROPERTY(double postGlitchIntensity READ postGlitchIntensity WRITE setPostGlitchIntensity NOTIFY postProcessingChanged)
     Q_PROPERTY(double postGlowIntensity READ postGlowIntensity WRITE setPostGlowIntensity NOTIFY postProcessingChanged)
     Q_PROPERTY(double postVignetteStrength READ postVignetteStrength WRITE setPostVignetteStrength NOTIFY postProcessingChanged)
@@ -69,6 +70,8 @@ public:
     QVariantList userPresets() const;
     Q_INVOKABLE bool chooseAccentColor();
     QVariantMap backgroundEffects() const;
+    double backgroundEffectsIntensity() const;
+    void setBackgroundEffectsIntensity(double value);
     Q_INVOKABLE void setBackgroundEffectEnabled(const QString &name, bool enabled);
     Q_INVOKABLE bool savePreset(const QString &name, const QString &scene, const QString &theme, const QColor &color, double metalness, double roughness, bool rain, bool snow, bool fog, bool aurora);
     Q_INVOKABLE void removePreset(int index);
