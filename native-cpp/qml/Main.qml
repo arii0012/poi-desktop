@@ -239,6 +239,13 @@ ApplicationWindow {
                                 Text { text:root.activePage === "weather" ? "WEATHER EFFECTS" : "SCENE SETTINGS"; color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.2 }
                                 Text { visible:root.activePage !== "weather" && root.activePage !== "displays"; text:root.tr("Выберите сцену","Choose a scene"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
                                 Text { visible:root.activePage === "weather"; text:root.tr("Атмосфера","Atmosphere"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                HelpTip {
+                                    visible:root.activePage === "weather"
+                                    Layout.alignment:Qt.AlignRight
+                                    title:root.tr("Погодные слои","Weather layers")
+                                    description:root.tr("Дождь, снег, туман и северное сияние включаются независимо. Выключенные слои не создают свои QML-элементы сцены.","Rain, snow, fog and aurora can be toggled independently. Disabled layers do not create their scene QML items.")
+                                    accentColor:root.themeAccent
+                                }
                                 Text { visible:root.activePage === "displays"; text:root.tr("Подключённые дисплеи","Connected displays"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
                                 Text { visible:root.activePage === "displays"; text:root.tr("Найдено экранов: ","Detected screens: ")+displayManager.screenCount; color:"#9bb1d1"; font.pixelSize:11 }
                                 ComboBox {
@@ -329,6 +336,13 @@ ApplicationWindow {
                                     font.pixelSize:10
                                 }
                                 Text { visible:root.activePage === "audio"; text:root.tr("Реакция сцены на звук","Audio-reactive scene"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                HelpTip {
+                                    visible:root.activePage === "audio"
+                                    Layout.alignment:Qt.AlignRight
+                                    title:root.tr("Аудио-анализ","Audio analysis")
+                                    description:root.tr("FFT разделяет сигнал на низкие, средние и высокие частоты. Сейчас используется входное устройство; системный loopback будет добавлен отдельно.","FFT separates the signal into bass, mid and high bands. The current source is an input device; system loopback capture is a separate upcoming implementation.")
+                                    accentColor:root.themeAccent
+                                }
                                 Text { visible:root.activePage === "audio"; text:root.tr("Анализ входного устройства Windows. Для системного звука пока требуется доступный loopback-вход, например Stereo Mix.","Analyzes a Windows input device. System playback currently requires an available loopback input such as Stereo Mix."); color:"#92a4bf"; font.pixelSize:10; wrapMode:Text.WordWrap; Layout.fillWidth:true }
                                 Button { visible:root.activePage === "audio"; Layout.fillWidth:true; enabled:featureFlags.isEnabled("audio-reactive"); text:audioReactive.active ? root.tr("Остановить анализ","Stop audio analysis") : root.tr("Начать анализ","Start audio analysis"); onClicked:audioReactive.active ? audioReactive.stop() : audioReactive.start() }
                                 Text { visible:root.activePage === "audio" && audioReactive.error.length > 0; text:audioReactive.error; color:"#ff9b9b"; font.pixelSize:10; wrapMode:Text.WordWrap; Layout.fillWidth:true }
@@ -355,6 +369,13 @@ ApplicationWindow {
                                 Slider { visible:root.activePage === "color"; Layout.fillWidth:true; from:0; to:1; value:appSettings.sceneMetalness; onMoved:appSettings.sceneMetalness=value }
                                 Text { visible:root.activePage === "color"; text:"Roughness  "+Math.round(appSettings.sceneRoughness*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
                                 Slider { visible:root.activePage === "color"; Layout.fillWidth:true; from:0.02; to:1; value:appSettings.sceneRoughness; onMoved:appSettings.sceneRoughness=value }
+                                HelpTip {
+                                    visible:root.activePage === "shader"
+                                    Layout.alignment:Qt.AlignRight
+                                    title:root.tr("Материалы PBR","PBR materials")
+                                    description:root.tr("Металличность управляет отражениями, а шероховатость — шириной и мягкостью блика. Изменения применяются к активной 3D-сфере.","Metalness controls reflections; roughness controls highlight width and softness. Changes apply to the active 3D sphere.")
+                                    accentColor:root.themeAccent
+                                }
                                 Text {
                                     visible:root.activePage === "shader"
                                     text:root.tr("ПРОФИЛИ МАТЕРИАЛОВ PBR","PBR MATERIAL PROFILES")
