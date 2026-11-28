@@ -192,6 +192,27 @@ void AppSettings::setPostColorAdjustmentsEnabled(bool value) {
     m_settings.setValue("postfx/colorAdjustmentsEnabled", value);
     emit postProcessingChanged();
 }
+
+bool AppSettings::postCrtEnabled() const { return m_settings.value("postfx/crtEnabled", false).toBool(); }
+void AppSettings::setPostCrtEnabled(bool value) {
+    if (value == postCrtEnabled()) return;
+    m_settings.setValue("postfx/crtEnabled", value);
+    emit postProcessingChanged();
+}
+bool AppSettings::postGlitchEnabled() const { return m_settings.value("postfx/glitchEnabled", false).toBool(); }
+void AppSettings::setPostGlitchEnabled(bool value) {
+    if (value == postGlitchEnabled()) return;
+    m_settings.setValue("postfx/glitchEnabled", value);
+    emit postProcessingChanged();
+}
+double AppSettings::postGlitchIntensity() const { return m_settings.value("postfx/glitchIntensity", 0.35).toDouble(); }
+void AppSettings::setPostGlitchIntensity(double value) {
+    value = qBound(0.0, value, 1.0);
+    if (qFuzzyCompare(value + 1.0, postGlitchIntensity() + 1.0)) return;
+    m_settings.setValue("postfx/glitchIntensity", value);
+    emit postProcessingChanged();
+}
+
 double AppSettings::postGlowIntensity() const { return m_settings.value("postfx/glowIntensity", 1.1).toDouble(); }
 void AppSettings::setPostGlowIntensity(double value) {
     value = qBound(0.0, value, 4.0);

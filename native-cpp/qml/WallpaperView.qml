@@ -65,4 +65,54 @@ Window {
             }
         }
     }
+
+    Item {
+        anchors.fill: parent
+        z: 2
+        enabled: false
+        visible: appSettings.postCrtEnabled && featureFlags.isEnabled("crt-post-fx")
+        Repeater {
+            model: Math.ceil(wallpaper.height / 4)
+            delegate: Rectangle {
+                required property int index
+                x: 0
+                y: index * 4
+                width: wallpaper.width
+                height: 1
+                color: "#b8d7ff"
+                opacity: 0.13
+            }
+        }
+        Rectangle {
+            anchors.fill: parent
+            color: "transparent"
+            border.color: "#8bb8ff"
+            border.width: 1
+            opacity: 0.12
+        }
+    }
+    Item {
+        anchors.fill: parent
+        z: 3
+        enabled: false
+        visible: appSettings.postGlitchEnabled && featureFlags.isEnabled("glitch-post-fx") && appSettings.performance !== "eco"
+        Repeater {
+            model: 3
+            delegate: Rectangle {
+                required property int index
+                width: parent.width * (0.12 + ((index * 17) % 20) / 100)
+                height: 2 + index * 2
+                x: ((index * 137) % 80) / 100 * parent.width
+                y: parent.height * (0.2 + index * 0.23)
+                color: index % 2 === 0 ? "#65eaff" : "#ff5b9c"
+                opacity: appSettings.postGlitchIntensity * 0.22
+                SequentialAnimation on x {
+                    loops: Animation.Infinite
+                    running: !wallpaper.paused
+                    NumberAnimation { to: parent.width * 0.58; duration: 90 + index * 45 }
+                    NumberAnimation { to: parent.width * 0.08; duration: 65 + index * 55 }
+                }
+            }
+        }
+    }
 }

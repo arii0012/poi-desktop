@@ -23,6 +23,9 @@ class AppSettings final : public QObject {
     Q_PROPERTY(bool postGlowEnabled READ postGlowEnabled WRITE setPostGlowEnabled NOTIFY postProcessingChanged)
     Q_PROPERTY(bool postVignetteEnabled READ postVignetteEnabled WRITE setPostVignetteEnabled NOTIFY postProcessingChanged)
     Q_PROPERTY(bool postColorAdjustmentsEnabled READ postColorAdjustmentsEnabled WRITE setPostColorAdjustmentsEnabled NOTIFY postProcessingChanged)
+    Q_PROPERTY(bool postCrtEnabled READ postCrtEnabled WRITE setPostCrtEnabled NOTIFY postProcessingChanged)
+    Q_PROPERTY(bool postGlitchEnabled READ postGlitchEnabled WRITE setPostGlitchEnabled NOTIFY postProcessingChanged)
+    Q_PROPERTY(double postGlitchIntensity READ postGlitchIntensity WRITE setPostGlitchIntensity NOTIFY postProcessingChanged)
     Q_PROPERTY(double postGlowIntensity READ postGlowIntensity WRITE setPostGlowIntensity NOTIFY postProcessingChanged)
     Q_PROPERTY(double postVignetteStrength READ postVignetteStrength WRITE setPostVignetteStrength NOTIFY postProcessingChanged)
     Q_PROPERTY(QString sceneTextureUrl READ sceneTextureUrl NOTIFY sceneTextureChanged)
@@ -62,6 +65,12 @@ public:
     void setPostVignetteEnabled(bool value);
     bool postColorAdjustmentsEnabled() const;
     void setPostColorAdjustmentsEnabled(bool value);
+    bool postCrtEnabled() const;
+    void setPostCrtEnabled(bool value);
+    bool postGlitchEnabled() const;
+    void setPostGlitchEnabled(bool value);
+    double postGlitchIntensity() const;
+    void setPostGlitchIntensity(double value);
     double postGlowIntensity() const;
     void setPostGlowIntensity(double value);
     double postVignetteStrength() const;
