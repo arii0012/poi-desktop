@@ -1,0 +1,210 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+Item {
+    id: root
+    property string language: "ru"
+    property color accent: "#78a8ff"
+    property color surface: "#17243a"
+    property color borderColor: "#344a69"
+    function tr(ru, en) { return language === "ru" ? ru : en }
+
+    Flickable {
+        anchors.fill: parent
+        clip: true
+        contentWidth: width
+        contentHeight: studioColumn.implicitHeight
+        boundsBehavior: Flickable.StopAtBounds
+
+        ColumnLayout {
+            id: studioColumn
+            width: parent.width
+            spacing: 16
+
+            RowLayout {
+                Layout.fillWidth: true
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Text { text: root.tr("СТУДИЯ ВНЕШНЕГО ВИДА", "APPEARANCE STUDIO"); color: root.accent; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.7 }
+                    Text { text: root.tr("Настрой интерфейс под себя", "Shape the interface your way"); color: "#f4f7ff"; font.pixelSize: 24; font.bold: true }
+                    Text { text: root.tr("Изменения применяются сразу и сохраняются автоматически.", "Changes apply instantly and are saved automatically."); color: "#91a4c0"; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                }
+                Rectangle {
+                    Layout.preferredWidth: 150
+                    Layout.preferredHeight: 112
+                    radius: 18
+                    color: "#101a2b"
+                    border.color: root.borderColor
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: 4
+                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Aa"; color: root.accent; font.pixelSize: 35; font.bold: true }
+                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.tr("Масштаб " + Math.round(appSettings.interfaceScale * 100) + "%", "Scale " + Math.round(appSettings.interfaceScale * 100) + "%"); color: "#b7c7dc"; font.pixelSize: 10 }
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 166
+                radius: 20
+                color: "#101a2b"
+                border.color: root.borderColor
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 16
+                    spacing: 10
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("ЖИВОЙ ПРЕДПРОСМОТР", "LIVE PREVIEW"); color: "#8fa4c4"; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.4 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: root.tr("Пример карточки", "Sample card"); color: "#7185a3"; font.pixelSize: 9 }
+                    }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        radius: appSettings.cornerRadius
+                        color: Qt.rgba(0.13, 0.19, 0.29, appSettings.surfaceOpacity)
+                        border.color: root.accent
+                        border.width: 1
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.margins: 14
+                            spacing: 12
+                            Rectangle {
+                                width: 42; height: 42; radius: Math.max(8, appSettings.cornerRadius * 0.65)
+                                color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.2)
+                                Text { anchors.centerIn: parent; text: "✦"; color: root.accent; font.pixelSize: 20 }
+                            }
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 3
+                                Text { text: root.tr("Рабочее пространство", "Workspace"); color: "#f3f6ff"; font.pixelSize: 13 * appSettings.interfaceScale; font.bold: true }
+                                Text { text: root.tr("Так будут выглядеть элементы интерфейса", "This is how interface elements will look"); color: "#9aabc4"; font.pixelSize: 10 * appSettings.interfaceScale; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                            }
+                            Rectangle {
+                                Layout.preferredWidth: 72; Layout.preferredHeight: 32
+                                radius: Math.max(6, appSettings.cornerRadius * 0.55)
+                                color: root.accent
+                                Text { anchors.centerIn: parent; text: "Apply"; color: "white"; font.pixelSize: 10; font.bold: true }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 210
+                radius: 18
+                color: "#111d30"
+                border.color: root.borderColor
+                ColumnLayout {
+                    anchors.fill: parent; anchors.margins: 16; spacing: 12
+                    Text { text: root.tr("ТЕМА И АКЦЕНТ", "THEME & ACCENT"); color: "#eaf1ff"; font.pixelSize: 12; font.bold: true }
+                    GridLayout {
+                        Layout.fillWidth: true
+                        columns: width > 620 ? 5 : 2
+                        columnSpacing: 9; rowSpacing: 9
+                        Repeater {
+                            model: [
+                                {id:"liquid",name:"Liquid",color:"#78a8ff"},
+                                {id:"midnight",name:"Midnight",color:"#58b8e8"},
+                                {id:"aurora",name:"Aurora",color:"#42cfa8"},
+                                {id:"neon",name:"Neon",color:"#e17cff"},
+                                {id:"minimal",name:"Minimal",color:"#c4d2e6"},
+                                {id:"sunset",name:"Sunset",color:"#ff9a68"},
+                                {id:"arctic",name:"Arctic",color:"#8bdcff"},
+                                {id:"graphite",name:"Graphite",color:"#b7e36a"},
+                                {id:"rose",name:"Rose",color:"#f08bb4"},
+                                {id:"oceanic",name:"Oceanic",color:"#5fd7d0"}
+                            ]
+                            delegate: Rectangle {
+                                required property var modelData
+                                Layout.fillWidth: true; height: 34; radius: 10
+                                color: appSettings.theme === modelData.id ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.2) : "#17243a"
+                                border.width: appSettings.theme === modelData.id ? 2 : 1
+                                border.color: appSettings.theme === modelData.id ? root.accent : "#30435e"
+                                Row {
+                                    anchors.centerIn: parent; spacing: 6
+                                    Rectangle { width: 9; height: 9; radius: 5; color: modelData.color; anchors.verticalCenter: parent.verticalCenter }
+                                    Text { text: modelData.name; color: "#e8effb"; font.pixelSize: 9; anchors.verticalCenter: parent.verticalCenter }
+                                }
+                                MouseArea { anchors.fill: parent; onClicked: appSettings.theme = modelData.id }
+                            }
+                        }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("Цвет акцента", "Accent color"); color: "#dce7f8"; font.pixelSize: 11 }
+                        Item { Layout.fillWidth: true }
+                        Rectangle {
+                            width: 34; height: 28; radius: 9; color: appSettings.accentColor; border.color: "#dce7f8"
+                            MouseArea { anchors.fill: parent; onClicked: appSettings.chooseAccentColor() }
+                        }
+                        Button { text: root.tr("Выбрать цвет…", "Choose color…"); onClicked: appSettings.chooseAccentColor() }
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 246
+                radius: 18
+                color: "#111d30"
+                border.color: root.borderColor
+                ColumnLayout {
+                    anchors.fill: parent; anchors.margins: 16; spacing: 12
+                    Text { text: root.tr("ГЕОМЕТРИЯ И ПРОЗРАЧНОСТЬ", "GEOMETRY & TRANSPARENCY"); color: "#eaf1ff"; font.pixelSize: 12; font.bold: true }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        ColumnLayout { Layout.preferredWidth: 150; spacing: 2
+                            Text { text: root.tr("Скругление", "Corner radius"); color: "#e3ecfa"; font.pixelSize: 11; font.bold: true }
+                            Text { text: appSettings.cornerRadius + " px"; color: root.accent; font.pixelSize: 10 }
+                        }
+                        Slider { Layout.fillWidth: true; from: 8; to: 30; stepSize: 1; value: appSettings.cornerRadius; onMoved: appSettings.cornerRadius = Math.round(value) }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        ColumnLayout { Layout.preferredWidth: 150; spacing: 2
+                            Text { text: root.tr("Прозрачность панелей", "Panel opacity"); color: "#e3ecfa"; font.pixelSize: 11; font.bold: true }
+                            Text { text: Math.round(appSettings.surfaceOpacity * 100) + "%"; color: root.accent; font.pixelSize: 10 }
+                        }
+                        Slider { Layout.fillWidth: true; from: 0.55; to: 1.0; stepSize: 0.01; value: appSettings.surfaceOpacity; onMoved: appSettings.surfaceOpacity = value }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        ColumnLayout { Layout.preferredWidth: 150; spacing: 2
+                            Text { text: root.tr("Масштаб интерфейса", "Interface scale"); color: "#e3ecfa"; font.pixelSize: 11; font.bold: true }
+                            Text { text: Math.round(appSettings.interfaceScale * 100) + "%"; color: root.accent; font.pixelSize: 10 }
+                        }
+                        Slider { Layout.fillWidth: true; from: 0.85; to: 1.15; stepSize: 0.01; value: appSettings.interfaceScale; onMoved: appSettings.interfaceScale = value }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("Компактный", "Compact"); color: "#8094b1"; font.pixelSize: 9 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: root.tr("Крупный", "Large"); color: "#8094b1"; font.pixelSize: 9 }
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Item { Layout.fillWidth: true }
+                Button {
+                    text: root.tr("Сбросить оформление", "Reset appearance")
+                    onClicked: {
+                        appSettings.theme = "liquid"
+                        appSettings.accentColor = "#78a8ff"
+                        appSettings.cornerRadius = 18
+                        appSettings.surfaceOpacity = 0.94
+                        appSettings.interfaceScale = 1.0
+                    }
+                }
+            }
+        }
+    }
+}
