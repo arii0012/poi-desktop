@@ -2,11 +2,18 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-GridLayout {
+ScrollView {
     id: root
-    columns: 2
-    columnSpacing: 12
-    rowSpacing: 12
+    clip: true
+    contentWidth: availableWidth
+    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+
+    GridLayout {
+        id: dashboardGrid
+        width: root.availableWidth
+        columns: 2
+        columnSpacing: 12
+        rowSpacing: 12
 
     property string language: "ru"
     property color accent: "#6e9fff"
@@ -388,5 +395,7 @@ GridLayout {
             Item { Layout.fillHeight: true }
             Button { Layout.fillWidth: true; text: root.tr("Открыть сцены", "Open scenes"); onClicked: root.openScenes() }
         }
+    }
+}
     }
 }
