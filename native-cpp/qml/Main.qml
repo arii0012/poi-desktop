@@ -1153,8 +1153,16 @@ ApplicationWindow {
                         Layout.fillWidth:true
                         text:root.tr("Запускать вместе с Windows","Start with Windows")
                         checked:systemIntegration.autoStartEnabled
-                        onToggled:systemIntegration.setAutoStartEnabled(checked)
+                        onClicked:systemIntegration.setAutoStartEnabled(checked)
                         palette.windowText:"#e1eaf8"
+                    }
+                    Text {
+                        visible:systemIntegration.autoStartError.length > 0
+                        text:systemIntegration.autoStartError
+                        color:"#ff9a9a"
+                        font.pixelSize:11
+                        wrapMode:Text.WordWrap
+                        Layout.fillWidth:true
                     }
                     Text {
                         visible:systemIntegration.trayAvailable

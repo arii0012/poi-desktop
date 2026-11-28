@@ -29,7 +29,16 @@ VideoCapture::VideoCapture(QObject *parent) : QObject(parent) {
         emit recordingChanged();
     });
     connect(m_windowCapture, &QWindowCapture::errorOccurred, this,
-            [this](QWindowCapture::Error, const QString &message) { setError(message); });
+            [this](QWindowCapture::Error, const QString &message) {
+        setError(message);
+        // A failed capture source cannot produce a valid recording. Stop both
+        // sides so the UI never reports an apparently active, empty recording.
+        if (m_recorder && m_recorder->recorderState() != QMediaRecorder::StoppedState)
+            m_recorder->stop();
+        if (m_windowCapture)
+            m_windowCapture->stop();
+        emit recordingChanged();
+    });
     connect(m_recorder, &QMediaRecorder::actualLocationChanged, this,
             [this](const QUrl &location) {
         const QString path = location.toLocalFile();
