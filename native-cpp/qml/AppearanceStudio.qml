@@ -97,7 +97,7 @@ Item {
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 210
+                Layout.preferredHeight: 236
                 radius: 18
                 color: "#111d30"
                 border.color: root.borderColor
@@ -110,7 +110,8 @@ Item {
                         columnSpacing: 9; rowSpacing: 9
                         Repeater {
                             model: [
-                                {id:"liquid",name:"Liquid",color:"#78a8ff"},
+                                {id:"liquid-glass",name:"Liquid Glass",color:"#70d9ff"},
+                                {id:"black-aura",name:"Black Aura",color:"#9b78ff"},
                                 {id:"midnight",name:"Midnight",color:"#58b8e8"},
                                 {id:"aurora",name:"Aurora",color:"#42cfa8"},
                                 {id:"neon",name:"Neon",color:"#e17cff"},
@@ -132,7 +133,7 @@ Item {
                                     Rectangle { width: 9; height: 9; radius: 5; color: modelData.color; anchors.verticalCenter: parent.verticalCenter }
                                     Text { text: modelData.name; color: "#e8effb"; font.pixelSize: 9; anchors.verticalCenter: parent.verticalCenter }
                                 }
-                                MouseArea { anchors.fill: parent; onClicked: appSettings.theme = modelData.id }
+                                MouseArea { anchors.fill: parent; onClicked: { appSettings.theme = modelData.id; appSettings.accentColor = modelData.color; appSettings.cardStyle = modelData.id === "black-aura" ? "solid" : "glass" } }
                             }
                         }
                     }
@@ -218,6 +219,33 @@ Item {
                                     Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.hint; color: "#91a4c0"; font.pixelSize: 8 }
                                 }
                                 MouseArea { anchors.fill: parent; onClicked: appSettings.cardStyle = modelData.id }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 112
+                radius: 18
+                color: "#111d30"
+                border.color: root.borderColor
+                ColumnLayout {
+                    anchors.fill: parent; anchors.margins: 16; spacing: 9
+                    Text { text: root.tr("СТИЛЬ НАВИГАЦИИ", "NAVIGATION STYLE"); color: "#eaf1ff"; font.pixelSize: 12; font.bold: true }
+                    Text { text: root.tr("Стеклянное меню, док, плавающие пилюли или gooey-переход.", "Glass menu, dock, floating pills or gooey transitions."); color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                    RowLayout {
+                        Layout.fillWidth: true; spacing: 7
+                        Repeater {
+                            model: [{id:"glass",label:"Glass"},{id:"dock",label:"Dock"},{id:"pill",label:"Pill"},{id:"gooey",label:"Gooey"}]
+                            delegate: Rectangle {
+                                required property var modelData
+                                Layout.fillWidth: true; Layout.preferredHeight: 34; radius: 12
+                                color: appSettings.navigationStyle === modelData.id ? Qt.rgba(root.accent.r,root.accent.g,root.accent.b,0.25) : "#17243a"
+                                border.color: appSettings.navigationStyle === modelData.id ? root.accent : "#30435e"
+                                Text { anchors.centerIn: parent; text: modelData.label; color: "#edf3ff"; font.pixelSize: 10; font.bold: appSettings.navigationStyle === modelData.id }
+                                MouseArea { anchors.fill: parent; onClicked: appSettings.navigationStyle = modelData.id }
                             }
                         }
                     }
