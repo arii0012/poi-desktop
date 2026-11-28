@@ -135,6 +135,20 @@ void AppSettings::setNavigationStyle(const QString &value) {
     m_settings.setValue("appearance/navigationStyle", value);
     emit appearanceChanged();
 }
+bool AppSettings::pixelModelMode() const { return m_settings.value("models/pixelMode", false).toBool(); }
+void AppSettings::setPixelModelMode(bool value) {
+    if (value == pixelModelMode()) return;
+    m_settings.setValue("models/pixelMode", value);
+    emit appearanceChanged();
+}
+double AppSettings::modelScale() const { return qBound(0.55, m_settings.value("models/scale", 1.0).toDouble(), 1.65); }
+void AppSettings::setModelScale(double value) {
+    value = qBound(0.55, value, 1.65);
+    if (qFuzzyCompare(value + 1.0, modelScale() + 1.0)) return;
+    m_settings.setValue("models/scale", value);
+    emit appearanceChanged();
+}
+
 
 QString AppSettings::currentScene() const {
     static const QStringList allowed{"PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
