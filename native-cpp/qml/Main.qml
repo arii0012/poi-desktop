@@ -317,7 +317,7 @@ ApplicationWindow {
             anchors.fill: parent
             z: 2
             enabled: false
-            visible: appSettings.postCrtEnabled && featureFlags.isEnabled("crt-post-fx")
+            visible: appSettings.postCrtEnabled
             Repeater {
                 model: Math.ceil(root.height / 4)
                 delegate: Rectangle {
@@ -342,7 +342,7 @@ ApplicationWindow {
             anchors.fill: parent
             z: 3
             enabled: false
-            visible: appSettings.postGlitchEnabled && featureFlags.isEnabled("glitch-post-fx") && appSettings.performance !== "eco"
+            visible: appSettings.postGlitchEnabled && appSettings.performance !== "eco"
             Repeater {
                 model: 3
                 delegate: Rectangle {
@@ -356,8 +356,8 @@ ApplicationWindow {
                     SequentialAnimation on x {
                         loops: Animation.Infinite
                         running: !root.scenePaused
-                        NumberAnimation { to: parent.width * 0.58; duration: 90 + index * 45 }
-                        NumberAnimation { to: parent.width * 0.08; duration: 65 + index * 55 }
+                        NumberAnimation { to: root.width * 0.58; duration: 90 + index * 45 }
+                        NumberAnimation { to: root.width * 0.08; duration: 65 + index * 55 }
                     }
                 }
             }
