@@ -11,6 +11,7 @@ Item {
     property real orbitPhase: 0
     property string selectedPath: ""
     property string selectedName: ""
+    property bool selectedShortcutOnDesktop: false
     property string shortcutStatus: ""
     Timer { interval: 34; repeat: true; running: root.visible && root.orbitMode; onTriggered: root.orbitPhase = (root.orbitPhase + 0.8) % 360 }
     function tr(ru,en) { return language === "ru" ? ru : en }
@@ -73,15 +74,21 @@ Item {
                                 Text { anchors.top: parent.top; anchors.topMargin: 54; anchors.horizontalCenter: parent.horizontalCenter; width: parent.width-5; text: modelData.name; color: "#eef4ff"; font.pixelSize: 9; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight }
                                 MouseArea {
                                     anchors.fill: parent; hoverEnabled: true
-                                    onEntered: { root.selectedPath = modelData.path; root.selectedName = modelData.name }
+                                    onEntered: { root.selectedPath = modelData.path; root.selectedName = modelData.name; root.selectedShortcutOnDesktop = modelData.onDesktop }
                                     onClicked: {
                                         if (root.editMode) systemIntegration.setDesktopApplicationVisible(modelData.path, !modelData.visible)
-                                        else { root.selectedPath = modelData.path; root.selectedName = modelData.name }
+                                        else { root.selectedPath = modelData.path; root.selectedName = modelData.name; root.selectedShortcutOnDesktop = modelData.onDesktop }
                                     }
                                     onDoubleClicked: if (!root.editMode) systemIntegration.launchDesktopApplication(modelData.path)
                                 }
                             }
-                            Repeater {
+                        Text {
+                                anchors.centerIn: parent; visible: appGrid.count === 0 && !root.orbitMode; width: parent.width*0.7
+                                text: root.tr("Ярлыки не найдены. Добавь программы в меню «Пуск» или проверь настройки.","No Start Menu shortcuts found. Add shortcuts to Start Menu or check Windows settings.")
+                                color: "#d0dbee"; font.pixelSize: 12; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
+                            }
+                        }
+                        Repeater {
                             model: root.orbitMode ? (root.editMode ? systemIntegration.allDesktopApplications : systemIntegration.desktopApplications).slice(0,8) : []
                             delegate: Item {
                                 required property var modelData
@@ -103,16 +110,14 @@ Item {
                                     anchors.fill: parent
                                     onClicked: {
                                         if (root.editMode) systemIntegration.setDesktopApplicationVisible(modelData.path, !modelData.visible)
-                                        else { root.selectedPath = modelData.path; root.selectedName = modelData.name }
+                                        else {
+                                            root.selectedPath = modelData.path
+                                            root.selectedName = modelData.name
+                                            root.selectedShortcutOnDesktop = modelData.onDesktop
+                                        }
                                     }
                                     onDoubleClicked: if (!root.editMode) systemIntegration.launchDesktopApplication(modelData.path)
                                 }
-                            }
-                        }
-                        Text {
-                                anchors.centerIn: parent; visible: appGrid.count === 0; width: parent.width*0.7
-                                text: root.tr("Ярлыки не найдены. Добавь программы в меню «Пуск» или проверь настройки.","No Start Menu shortcuts found. Add shortcuts to Start Menu or check Windows settings.")
-                                color: "#d0dbee"; font.pixelSize: 12; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
                             }
                         }
                         Rectangle {
@@ -139,8 +144,8 @@ Item {
                     Text { text: root.editMode ? root.tr("Нажимай на значки, чтобы скрыть или вернуть их в макет.","Click icons to hide or restore them in this preview.") : root.tr("Двойной щелчок запускает ярлык. Добавление на настоящий рабочий стол — только по кнопке ниже.","Double-click launches a shortcut. Adding it to the real desktop requires the button below."); color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap }
                     Text { visible: root.shortcutStatus.length > 0; text: root.shortcutStatus; color: "#8ce0b4"; font.pixelSize: 9 }
                 }
-                Button { visible: root.selectedPath.length > 0 && !root.editMode; text: root.tr("Добавить на рабочий стол","Add to Windows desktop"); onClicked: root.shortcutStatus = systemIntegration.addDesktopShortcut(root.selectedPath) ? root.tr("Ярлык создан на рабочем столе Windows.","Shortcut created on the Windows desktop.") : root.tr("Не удалось создать ярлык или он уже существует.","Could not create shortcut or it already exists.") }
-                Button { visible: root.selectedPath.length > 0 && !root.editMode; text: root.tr("Убрать","Remove"); onClicked: root.shortcutStatus = systemIntegration.removeDesktopShortcut(root.selectedPath) ? root.tr("Ярлык CodeWall удалён.","CodeWall shortcut removed.") : root.tr("Нет ярлыка, созданного CodeWall.","No CodeWall-created shortcut found.") }
+                Button { visible: root.selectedPath.length > 0 && !root.editMode && !root.selectedShortcutOnDesktop; text: root.tr("Добавить на рабочий стол","Add to Windows desktop"); onClicked: { const ok = systemIntegration.addDesktopShortcut(root.selectedPath); root.shortcutStatus = ok ? root.tr("Ярлык создан на рабочем столе Windows.","Shortcut created on the Windows desktop.") : root.tr("Не удалось создать ярлык или он уже существует.","Could not create shortcut or it already exists."); if (ok) root.selectedShortcutOnDesktop = true } }
+                Button { visible: root.selectedPath.length > 0 && !root.editMode && root.selectedShortcutOnDesktop; text: root.tr("Убрать","Remove"); onClicked: { const ok = systemIntegration.removeDesktopShortcut(root.selectedPath); root.shortcutStatus = ok ? root.tr("Ярлык CodeWall удалён.","CodeWall shortcut removed.") : root.tr("Нет ярлыка, созданного CodeWall.","No CodeWall-created shortcut found."); if (ok) root.selectedShortcutOnDesktop = false } }
                 Text { text: root.tr("Ярлыков: ","Shortcuts: ") + systemIntegration.desktopApplications.length; color: root.accent; font.pixelSize: 10; font.bold: true }
             }
         }
