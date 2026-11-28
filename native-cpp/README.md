@@ -50,9 +50,9 @@ Download them from the Artifacts section of a successful workflow run.
 ## Diagnostics
 
 Qt, QML and application diagnostic messages are written to
-`logs/poidester.log` inside Qt's application-local data directory
+`logs/Poidester.log` inside Qt's application-local data directory
 (the exact parent directory is selected by Windows/Qt for the current user).
-The active log is rotated to `poidester.log.1` when it exceeds 2 MiB.
+The active log is rotated to `Poidester.log.1` when it exceeds 2 MiB.
 If the log file cannot be opened, messages fall back to Qt's default message handler.
 This is useful when reporting startup, QML or graphics-backend problems.
 
