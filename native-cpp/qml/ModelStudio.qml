@@ -32,7 +32,22 @@ Item {
             "Imported Model": "Импортированная модель", "Planet": "Планета",
             "Ocean": "Океан", "Black Hole": "Чёрная дыра",
             "Neuro Tunnel": "Нейротуннель", "Asteroids": "Астероиды",
-            "Particles": "Частицы"
+            "Particles": "Частицы",
+            "Gaming PC": "Игровой ПК", "Retro Console": "Ретроконсоль", "Laptop": "Ноутбук",
+            "Tablet": "Планшет", "Smartphone": "Смартфон", "Mechanical Keyboard": "Механическая клавиатура",
+            "Studio Monitor": "Студийный монитор", "Headphones": "Наушники", "Camera": "Камера", "Drone": "Дрон",
+            "Refrigerator": "Холодильник", "Microwave": "Микроволновка", "Coffee Machine": "Кофемашина",
+            "Desk Fan": "Настольный вентилятор", "Robot Vacuum": "Робот-пылесос", "Washing Machine": "Стиральная машина",
+            "Smart Speaker": "Умная колонка", "Projector": "Проектор", "Game Controller": "Геймпад", "VR Headset": "VR-шлем",
+            "Modern Desk": "Современный стол", "Office Chair": "Офисное кресло", "Bookshelf XL": "Большой книжный шкаф",
+            "Bed": "Кровать", "Wardrobe": "Шкаф", "Dining Table": "Обеденный стол", "Dining Chair": "Стул",
+            "Floor Lamp": "Торшер", "Wall Clock": "Настенные часы", "Sofa XL": "Большой диван",
+            "Plant Pot": "Горшок с растением", "Table Vase": "Настольная ваза", "Desk Organizer": "Органайзер",
+            "Pendant Light": "Подвесной светильник", "Fish Tank": "Аквариум", "Skateboard": "Скейтборд",
+            "Bicycle": "Велосипед", "Sports Car": "Спорткар", "Rocket": "Ракета", "Satellite": "Спутник",
+            "Robot Character": "Робот-персонаж", "Astronaut": "Астронавт", "Alien": "Пришелец", "Knight": "Рыцарь",
+            "Cute Monster": "Милый монстр", "Voxel Hero": "Воксельный герой", "Training Dummy": "Манекен",
+            "Crystal": "Кристалл", "Mini Planet": "Мини-планета", "Portal": "Портал"
         }
         return labels[name] || name
     }
