@@ -1,4 +1,4 @@
-# CodeWall 3D Desktop v1.1
+# poidester Desktop v1.1
 
 Full live wallpaper studio for Windows / Linux.
 
@@ -48,6 +48,6 @@ cmake -S native-cpp -B native-cpp/build -DCMAKE_BUILD_TYPE=Release
 cmake --build native-cpp/build --config Release --parallel
 ```
 
-The Windows GitHub Actions workflow deploys Qt runtime files and publishes a portable ZIP and NSIS installer as the `CodeWall3D-Native-Windows-x64` artifact.
+The Windows GitHub Actions workflow deploys Qt runtime files and publishes a portable ZIP and NSIS installer as the `poidester-Native-Windows-x64` artifact.
 
 **Status:** the native Windows x64 CI build and packaging currently pass. The native port is not yet feature-complete: see [`native-cpp/PORTING.md`](native-cpp/PORTING.md) for implemented, partial and pending capabilities and the remaining Windows runtime acceptance tests. A successful CI build does not by itself confirm desktop wallpaper hosting, rendering quality, audio capture or installer behavior on a user's machine.
