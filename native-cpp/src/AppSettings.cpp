@@ -100,6 +100,16 @@ void AppSettings::setInterfaceScale(double value) {
     m_settings.setValue("appearance/interfaceScale", value);
     emit appearanceChanged();
 }
+QString AppSettings::uiDensity() const {
+    const QString value = m_settings.value("appearance/uiDensity", "comfortable").toString();
+    return (value == "compact" || value == "spacious") ? value : QStringLiteral("comfortable");
+}
+void AppSettings::setUiDensity(const QString &value) {
+    if (value != "compact" && value != "comfortable" && value != "spacious") return;
+    if (value == uiDensity()) return;
+    m_settings.setValue("appearance/uiDensity", value);
+    emit appearanceChanged();
+}
 QString AppSettings::currentScene() const {
     static const QStringList allowed{"PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
     const QString stored = m_settings.value("scene/current", "PBR Sphere").toString();
