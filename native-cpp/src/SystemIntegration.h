@@ -5,6 +5,7 @@
 #include <QSystemTrayIcon>
 #include <QMenu>
 #include <QTimer>
+#include <QVariantList>
 
 class QQuickWindow;
 
@@ -13,6 +14,8 @@ class SystemIntegration final : public QObject {
     Q_PROPERTY(bool trayAvailable READ trayAvailable NOTIFY trayAvailableChanged)
     Q_PROPERTY(bool autoStartEnabled READ autoStartEnabled NOTIFY autoStartChanged)
     Q_PROPERTY(QString autoStartError READ autoStartError NOTIFY autoStartErrorChanged)
+    Q_PROPERTY(QVariantList desktopApplications READ desktopApplications NOTIFY desktopApplicationsChanged)
+    Q_PROPERTY(QVariantList allDesktopApplications READ allDesktopApplications NOTIFY desktopApplicationsChanged)
 
 public:
     explicit SystemIntegration(QObject *parent = nullptr);
@@ -20,6 +23,8 @@ public:
     bool trayAvailable() const;
     bool autoStartEnabled() const;
     QString autoStartError() const;
+    QVariantList desktopApplications() const;
+    QVariantList allDesktopApplications() const;
 
     void setMainWindow(QQuickWindow *window);
 
@@ -27,11 +32,14 @@ public:
     Q_INVOKABLE void showMainWindow();
     Q_INVOKABLE void quitApplication();
     Q_INVOKABLE void openWindowsSettings(const QString &page);
+    Q_INVOKABLE bool launchDesktopApplication(const QString &shortcutPath);
+    Q_INVOKABLE void setDesktopApplicationVisible(const QString &shortcutPath, bool visible);
 
 signals:
     void trayAvailableChanged();
     void autoStartChanged();
     void autoStartErrorChanged();
+    void desktopApplicationsChanged();
 
 private:
     void updateTrayAvailability();
