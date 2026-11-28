@@ -17,7 +17,7 @@ The original Electron implementation is retained as a behavioral reference. Port
 | Shader editor and texture/HDR import | Qt editor + Qt image pipeline | Pending |
 | WebM/timelapse export | Native frame capture + encoder integration | Pending |
 | System tray, autostart, update checks, logs | Qt + Windows APIs | Pending |
-| RU/EN localization | Qt Linguist | Pending |
+| RU/EN localization | Qt Linguist | Partial: persisted language selector and translated primary navigation/page headings; full application-wide translation catalog pending |
 | Installer and portable EXE | CMake packaging / WiX or NSIS | Pending |
 
 ## Acceptance gates
