@@ -42,7 +42,7 @@ ApplicationWindow {
                 id: sphere
                 source: "#Sphere"; visible: root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean"
                 scale: root.activeScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : root.activeScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(1.35, 1.35, 1.35)
-                materials: PrincipledMaterial { baseColor: root.activeScene === "Ocean" ? "#167ebc" : root.activeScene === "Planet" ? "#368c64" : appSettings.sceneColor; metalness: 0.72; roughness: 0.19; emissiveFactor: Qt.vector3d(0.025,0.07,0.2) }
+                materials: PrincipledMaterial { baseColor: root.activeScene === "Ocean" ? "#167ebc" : root.activeScene === "Planet" ? "#368c64" : appSettings.sceneColor; metalness: appSettings.sceneMetalness; roughness: appSettings.sceneRoughness; emissiveFactor: Qt.vector3d(0.025,0.07,0.2) }
                 NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000; loops: Animation.Infinite; running: !root.previewPaused }
             }
             Model {
@@ -230,6 +230,10 @@ ApplicationWindow {
                                 Text { visible:root.activePage !== "weather"; text:"Choose a scene"; color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
                                 Text { visible:root.activePage === "weather"; text:"Atmosphere"; color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
                                 Text { visible:root.activePage === "color"; text:"Scene base color"; color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Text { visible:root.activePage === "color"; text:"Metalness  "+Math.round(appSettings.sceneMetalness*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
+                                Slider { visible:root.activePage === "color"; Layout.fillWidth:true; from:0; to:1; value:appSettings.sceneMetalness; onMoved:appSettings.sceneMetalness=value }
+                                Text { visible:root.activePage === "color"; text:"Roughness  "+Math.round(appSettings.sceneRoughness*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
+                                Slider { visible:root.activePage === "color"; Layout.fillWidth:true; from:0.02; to:1; value:appSettings.sceneRoughness; onMoved:appSettings.sceneRoughness=value }
                                 Repeater {
                                     visible:root.activePage === "color"
                                     model:["#477be9","#42cfa8","#d66cff","#ff9f68","#e7c75a","#e9edf5","#3b8f79","#c15d79"]
@@ -292,7 +296,7 @@ ApplicationWindow {
                                     Layout.fillWidth:true
                                     text:"Save current preset"
                                     onClicked: {
-                                        if (appSettings.savePreset(customPresetName.text, root.activeScene, appSettings.theme, appSettings.sceneColor))
+                                        if (appSettings.savePreset(customPresetName.text, root.activeScene, appSettings.theme, appSettings.sceneColor, appSettings.sceneMetalness, appSettings.sceneRoughness))
                                             customPresetName.clear();
                                     }
                                 }
@@ -343,6 +347,8 @@ ApplicationWindow {
                                                     root.activeScene=modelData.scene;
                                                     appSettings.theme=modelData.theme;
                                                     appSettings.sceneColor=modelData.color;
+                                                    appSettings.sceneMetalness=modelData.metalness;
+                                                    appSettings.sceneRoughness=modelData.roughness;
                                                     root.activePage="studio";
                                                 }
                                             }
