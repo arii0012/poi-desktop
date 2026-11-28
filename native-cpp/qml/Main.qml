@@ -18,6 +18,7 @@ ApplicationWindow {
     property string activeScene: "PBR Sphere"
     property bool previewPaused: false
     property bool interfaceVisible: true
+    property int builtinPresetIndex: 0
     property bool autoPaused: false
     property bool scenePaused: previewPaused || autoPaused
     property var presets: ["Cosmic Sphere", "Ocean Dusk", "Aurora Night", "Event Horizon", "Cyber Glitch", "Forest Planet", "Autumn Drift", "Golden Hour", "Minimal", "Neuro Tunnel", "Snow Calm", "Party Reactive"]
@@ -26,6 +27,42 @@ ApplicationWindow {
     property var scenes: ["PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel"]
     property var themes: ["Liquid Glass", "Midnight", "Aurora", "Neon Pulse", "Minimal"]
     function tr(ru, en) { return appSettings.language === "ru" ? ru : en }
+    function applyBuiltinPreset(index) {
+        const i = (index + root.presets.length) % root.presets.length
+        root.builtinPresetIndex = i
+        root.activeScene = i === 1 ? "Ocean" : i === 3 ? "Black Hole"
+            : i === 5 ? "Planet" : (i === 4 || i === 9 || i === 11) ? "Particles" : "PBR Sphere"
+        appSettings.weatherRain = i === 10
+        appSettings.weatherSnow = i === 10
+        appSettings.weatherFog = i === 2 || i === 5
+        appSettings.weatherAurora = i === 2
+        if (i === 0) {
+            appSettings.theme = "liquid"; appSettings.sceneColor = "#6e9fff"
+            appSettings.sceneMetalness = 0.72; appSettings.sceneRoughness = 0.19
+        } else if (i === 1) {
+            appSettings.theme = "aurora"; appSettings.sceneColor = "#167ebc"
+            appSettings.sceneMetalness = 0.58; appSettings.sceneRoughness = 0.22
+        } else if (i === 2 || i === 5) {
+            appSettings.theme = "aurora"; appSettings.sceneColor = i === 2 ? "#42cfa8" : "#368c64"
+            appSettings.sceneMetalness = 0.18; appSettings.sceneRoughness = 0.58
+        } else if (i === 3) {
+            appSettings.theme = "midnight"; appSettings.sceneColor = "#171b2b"
+            appSettings.sceneMetalness = 1.0; appSettings.sceneRoughness = 0.02
+        } else if (i === 4 || i === 9 || i === 11) {
+            appSettings.theme = "neon"; appSettings.sceneColor = "#d66cff"
+            appSettings.sceneMetalness = 0.82; appSettings.sceneRoughness = 0.14
+        } else if (i === 8) {
+            appSettings.theme = "minimal"; appSettings.sceneColor = "#aebbd0"
+            appSettings.sceneMetalness = 0.05; appSettings.sceneRoughness = 0.62
+        } else if (i === 10) {
+            appSettings.theme = "midnight"; appSettings.sceneColor = "#d7e8f5"
+            appSettings.sceneMetalness = 0.16; appSettings.sceneRoughness = 0.42
+        } else {
+            appSettings.theme = "liquid"; appSettings.sceneColor = "#e3a65b"
+            appSettings.sceneMetalness = 0.22; appSettings.sceneRoughness = 0.46
+        }
+        root.activePage = "studio"
+    }
     function updateAutoPause() {
         root.autoPaused =
             (featureFlags.isEnabled("fullscreen-pause") && systemMonitor.fullscreenAppActive) ||
@@ -48,9 +85,29 @@ ApplicationWindow {
     Shortcut {
         sequence: "Ctrl+H"
         context: Qt.WindowShortcut
+        onActivated: quickHub.opened ? quickHub.close() : quickHub.open()
+    }
+    Shortcut {
+        sequence: "Ctrl+Shift+H"
+        context: Qt.WindowShortcut
+        onActivated: root.interfaceVisible = !root.interfaceVisible
+    }
+    Shortcut {
+        sequence: "Ctrl+Right"
+        context: Qt.WindowShortcut
+        onActivated: root.applyBuiltinPreset(root.builtinPresetIndex + 1)
+    }
+    Shortcut {
+        sequence: "Ctrl+Left"
+        context: Qt.WindowShortcut
+        onActivated: root.applyBuiltinPreset(root.builtinPresetIndex - 1)
+    }
+    Shortcut {
+        sequence: "Ctrl+Shift+A"
+        context: Qt.WindowShortcut
         onActivated: {
-            root.interfaceVisible = !root.interfaceVisible
-            root.settingsOpen = false
+            if (audioReactive.active) audioReactive.stop()
+            else if (featureFlags.isEnabled("audio-reactive")) audioReactive.start()
         }
     }
     Shortcut {
@@ -577,12 +634,7 @@ ApplicationWindow {
                                             anchors.fill:parent
                                             onClicked: {
                                                 if (root.activePage === "presets") {
-                                                    root.activeScene = index === 1 ? "Ocean" : index === 3 ? "Black Hole" : index === 4 || index === 9 || index === 11 ? "Particles" : index === 5 ? "Planet" : "PBR Sphere";
-                                                    if (index === 2 || index === 5) appSettings.theme = "aurora";
-                                                    else if (index === 4 || index === 9 || index === 11) appSettings.theme = "neon";
-                                                    else if (index === 8) appSettings.theme = "minimal";
-                                                    else appSettings.theme = "liquid";
-                                                    root.activePage = "studio";
+                                                    root.applyBuiltinPreset(index);
                                                 } else {
                                                     root.activeScene=modelData;
                                                     root.activePage="scenes";
@@ -639,6 +691,68 @@ ApplicationWindow {
                         Item { Layout.fillWidth:true }
                         Text { text:"Theme: "+appSettings.theme; color:"#7387a5"; font.pixelSize:10 }
                     }
+                }
+            }
+        }
+        Popup {
+            id: quickHub
+            parent: Overlay.overlay
+            width: 520
+            height: 450
+            x: Math.max(12, (parent.width - width) / 2)
+            y: Math.max(12, (parent.height - height) / 2)
+            modal: true
+            focus: true
+            closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+            padding: 18
+            background: Rectangle {
+                radius: 20
+                color: "#f0111d2d"
+                border.color: "#536b8e"
+                border.width: 1
+            }
+            contentItem: ColumnLayout {
+                spacing: 12
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text { text: root.tr("Быстрое меню", "Quick Hub"); color: "#f2f6ff"; font.pixelSize: 19; font.bold: true }
+                    Item { Layout.fillWidth: true }
+                    Button { text: "×"; onClicked: quickHub.close() }
+                }
+                Text {
+                    text: root.tr("Быстрый выбор сцены и основных инструментов", "Quick access to scenes and core tools")
+                    color: "#92a4bf"
+                    font.pixelSize: 11
+                }
+                GridLayout {
+                    Layout.fillWidth: true
+                    columns: 3
+                    columnSpacing: 8
+                    rowSpacing: 8
+                    Repeater {
+                        model: root.presets
+                        delegate: Button {
+                            required property string modelData
+                            required property int index
+                            Layout.fillWidth: true
+                            text: modelData
+                            onClicked: {
+                                root.applyBuiltinPreset(index)
+                                quickHub.close()
+                            }
+                        }
+                    }
+                }
+                Rectangle { Layout.fillWidth: true; height: 1; color: "#30415b" }
+                GridLayout {
+                    Layout.fillWidth: true
+                    columns: 3
+                    Button { Layout.fillWidth: true; text: root.tr("Аудио", "Audio"); onClicked: { root.activePage = "audio"; quickHub.close() } }
+                    Button { Layout.fillWidth: true; text: root.tr("Погода", "Weather"); onClicked: { root.activePage = "weather"; quickHub.close() } }
+                    Button { Layout.fillWidth: true; text: root.tr("Шейдеры", "Shader Lab"); onClicked: { root.activePage = "shader"; quickHub.close() } }
+                    Button { Layout.fillWidth: true; text: root.tr("Цвет", "Color"); onClicked: { root.activePage = "color"; quickHub.close() } }
+                    Button { Layout.fillWidth: true; text: root.tr("Мониторы", "Displays"); onClicked: { root.activePage = "displays"; quickHub.close() } }
+                    Button { Layout.fillWidth: true; text: root.previewPaused ? root.tr("Продолжить", "Resume") : root.tr("Пауза", "Pause"); onClicked: { root.previewPaused = !root.previewPaused; quickHub.close() } }
                 }
             }
         }

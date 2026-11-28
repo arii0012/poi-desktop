@@ -4,7 +4,9 @@ This folder contains the C++20 / Qt 6 native desktop rewrite. The original Elect
 
 ## Keyboard shortcuts
 
-- `Ctrl+H`: hide or restore the studio controls while leaving the 3D scene visible.
+- `Ctrl+H`: open or close Quick Hub; `Ctrl+Shift+H`: hide or restore the studio controls.
+- `Ctrl+Left` / `Ctrl+Right`: switch built-in presets.
+- `Ctrl+Shift+A`: toggle microphone audio analysis.
 - `Ctrl+Space`: pause or resume scene animation.
 - `Ctrl+S`: save the current scene as a timestamped quick preset.
 
