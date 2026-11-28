@@ -8,6 +8,7 @@ Item {
     property color accent: "#78a8ff"
     property color panel: "#17243a"
     property color borderColor: "#344a69"
+    property int cornerRadius: 18
     property var scenes: []
     property string selectedScene: "PBR Sphere"
     signal sceneChosen(string scene)
@@ -61,7 +62,7 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            radius: 22
+            radius: root.cornerRadius + 4
             color: Qt.rgba(root.panel.r, root.panel.g, root.panel.b, 0.76)
             border.color: root.borderColor
             clip: true
@@ -85,7 +86,7 @@ Item {
                             y: 1
                             width: 92
                             height: 36
-                            radius: 18
+                            radius: root.cornerRadius
                             color: root.accent
                             Behavior on x { NumberAnimation { duration: 320; easing.type: Easing.OutBack } }
                         }
@@ -142,7 +143,7 @@ Item {
                                 Rectangle {
                                     id: card
                                     anchors.fill: parent
-                                    radius: 17
+                                    radius: root.cornerRadius
                                     color: "#111d31"
                                     border.width: root.selectedScene === modelData ? 2 : 1
                                     border.color: root.selectedScene === modelData ? root.accent : "#354966"
@@ -203,7 +204,7 @@ Item {
                                         anchors.fill: parent
                                         visible: cardDelegate.flipped
                                         rotation: 180
-                                        Rectangle { anchors.fill: parent; radius: 17; color: "#15253b"; border.color: root.accent }
+                                        Rectangle { anchors.fill: parent; radius: root.cornerRadius; color: "#15253b"; border.color: root.accent }
                                         ColumnLayout {
                                             anchors.fill: parent; anchors.margins: 18; spacing: 10
                                             Text { text: root.tr("О СЦЕНЕ","ABOUT THIS SCENE"); color: root.accent; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.2 }
@@ -246,7 +247,7 @@ Item {
         opacity: visible ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 180 } }
         Rectangle {
-            width: 340; height: 166; anchors.centerIn: parent; radius: 22
+            width: 340; height: 166; anchors.centerIn: parent; radius: root.cornerRadius + 4
             color: "#18283f"; border.color: root.accent; border.width: 1.5
             ColumnLayout {
                 anchors.fill: parent; anchors.margins: 22; spacing: 9
