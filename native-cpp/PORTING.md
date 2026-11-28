@@ -9,7 +9,7 @@ The original Electron implementation is retained as a behavioral reference. Port
 | 3D PBR sphere preview and basic scene modes | Qt Quick 3D | Partial: sphere, ocean-style surface, planet color, black-hole and particle previews |
 | Planet / ocean / black-hole / particles / tunnel scenes | Qt Quick 3D + custom materials | Partial: basic scene variants exist; detailed tunnel and material work pending |
 | 12 built-in presets and user presets | C++ preset repository + JSON | Partial: preset selection UI wired to basic scene/theme choices; full preset parity pending |
-| Color Studio and lighting controls | C++ view model + QML | Pending |
+| Color Studio and lighting controls | C++ view model + QML | Partial: persisted scene base-color palette; advanced lighting/material controls pending |
 | Weather, aurora, rain, snow, fog, rays | Native particle/material systems | Partial: animated rain/snow overlays and fog/aurora atmosphere toggles are wired and persisted; volumetric effects and sun rays pending |
 | Audio-reactive rendering / Now Playing | Windows Core Audio + media session APIs | Pending |
 | Multi-monitor live wallpaper / WorkerW | Win32 native wallpaper host | Pending |
