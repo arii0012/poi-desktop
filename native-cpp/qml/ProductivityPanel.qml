@@ -8,7 +8,8 @@ Item {
     property color surface: "#17243a"
     property color borderColor: "#344a69"
     property color textColor: "#f2f6ff"
-    property color mutedColor: "#91a3bd"
+    property color mutedColor: "#a9bad2"
+    property int cornerRadius: 18
     function tr(ru, en) { return language === "ru" ? ru : en }
     function applyWorkspace(name) {
         productivityManager.setWorkspace(name)
@@ -42,7 +43,7 @@ Item {
         }
         Rectangle {
             Layout.fillWidth: true; Layout.preferredHeight: 138
-            radius: 18; color: root.surface; border.color: root.borderColor
+            radius: root.cornerRadius; color: root.surface; border.color: root.borderColor; border.width: 1.2
             ColumnLayout {
                 anchors.fill: parent; anchors.margins: 15; spacing: 10
                 Text { text: root.tr("РАБОЧИЕ ПРОСТРАНСТВА", "WORKSPACES"); color: root.mutedColor; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.2 }
@@ -58,14 +59,17 @@ Item {
                         delegate: Rectangle {
                             required property var modelData
                             Layout.fillWidth: true; Layout.fillHeight: true
-                            radius: 13
-                            color: productivityManager.workspace === modelData.name ? Qt.darker(root.accent, 2.0) : Qt.darker(root.surface, 1.16)
+                            radius: Math.max(10, root.cornerRadius - 3)
+                            color: productivityManager.workspace === modelData.name
+                                ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.24)
+                                : Qt.darker(root.surface, 1.12)
+                            border.width: productivityManager.workspace === modelData.name ? 2 : 1
                             border.color: productivityManager.workspace === modelData.name ? root.accent : root.borderColor
                             ColumnLayout {
                                 anchors.fill: parent; anchors.margins: 11; spacing: 4
-                                Text { text: modelData.icon; color: root.accent; font.pixelSize: 20 }
-                                Text { text: root.language === "ru" ? modelData.name : modelData.en; color: root.textColor; font.pixelSize: 12; font.bold: true }
-                                Text { text: modelData.desc; color: root.mutedColor; font.pixelSize: 9 }
+                                Text { text: modelData.icon; color: root.accent; font.pixelSize: 23 }
+                                Text { text: root.language === "ru" ? modelData.name : modelData.en; color: root.textColor; font.pixelSize: 13; font.bold: true }
+                                Text { text: modelData.desc; color: root.mutedColor; font.pixelSize: 10 }
                             }
                             MouseArea { anchors.fill: parent; onClicked: root.applyWorkspace(modelData.name) }
                         }
@@ -93,7 +97,7 @@ Item {
                         placeholderText: root.tr("Запиши идею, ссылку или напоминание…", "Capture an idea, link or reminder…")
                         wrapMode: TextEdit.Wrap
                         color: root.textColor
-                        background: Rectangle { radius: 11; color: Qt.darker(root.surface, 1.16); border.color: root.borderColor }
+                        background: Rectangle { radius: Math.max(9, root.cornerRadius - 7); color: Qt.darker(root.surface, 1.10); border.color: root.borderColor }
                         onTextChanged: if (text !== productivityManager.notes) productivityManager.notes = text
                     }
                 }
@@ -121,7 +125,7 @@ Item {
                         delegate: Rectangle {
                             required property int index
                             required property var modelData
-                            width: ListView.view.width; height: 42; radius: 10
+                            width: ListView.view.width; height: 46; radius: Math.max(9, root.cornerRadius - 7)
                             color: Qt.darker(root.surface, 1.14)
                             RowLayout {
                                 anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 7; spacing: 7
