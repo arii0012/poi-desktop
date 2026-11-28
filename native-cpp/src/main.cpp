@@ -1,13 +1,15 @@
-#include <QGuiApplication>
+#include <QApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickWindow>
 #include "WindowController.h"
 #include "AppSettings.h"
 #include "DisplayManager.h"
+#include "SystemIntegration.h"
 
 int main(int argc, char *argv[]) {
-    QGuiApplication app(argc, argv);
+    QApplication app(argc, argv);
+    QApplication::setQuitOnLastWindowClosed(false);
     QGuiApplication::setApplicationName("CodeWall 3D");
     QGuiApplication::setOrganizationName("CodeWall");
     QGuiApplication::setApplicationVersion("2.0.0");
@@ -15,14 +17,17 @@ int main(int argc, char *argv[]) {
     WindowController windowController;
     AppSettings settings;
     DisplayManager displayManager;
+    SystemIntegration systemIntegration;
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("windowController", &windowController);
     engine.rootContext()->setContextProperty("appSettings", &settings);
     engine.rootContext()->setContextProperty("displayManager", &displayManager);
+    engine.rootContext()->setContextProperty("systemIntegration", &systemIntegration);
     engine.loadFromModule("CodeWall", "Main");
     if (engine.rootObjects().isEmpty()) return -1;
 
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
     windowController.setWindow(window);
+    systemIntegration.setMainWindow(window);
     return app.exec();
 }
