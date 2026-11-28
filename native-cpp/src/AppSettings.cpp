@@ -32,6 +32,33 @@ AppSettings::AppSettings(QObject *parent) : QObject(parent), m_settings("CodeWal
 }
 QString AppSettings::theme() const { return m_settings.value("interface/theme", "liquid").toString(); }
 void AppSettings::setTheme(const QString &v) { if (v == theme()) return; m_settings.setValue("interface/theme", v); emit themeChanged(); }
+QColor AppSettings::accentColor() const {
+    const QColor stored = m_settings.value("appearance/accent", QColor("#6e9fff")).value<QColor>();
+    return stored.isValid() ? stored : QColor("#6e9fff");
+}
+void AppSettings::setAccentColor(const QColor &value) {
+    if (!value.isValid() || value == accentColor()) return;
+    m_settings.setValue("appearance/accent", value);
+    emit appearanceChanged();
+}
+double AppSettings::surfaceOpacity() const {
+    return qBound(0.55, m_settings.value("appearance/surfaceOpacity", 0.94).toDouble(), 1.0);
+}
+void AppSettings::setSurfaceOpacity(double value) {
+    value = qBound(0.55, value, 1.0);
+    if (qFuzzyCompare(value + 1.0, surfaceOpacity() + 1.0)) return;
+    m_settings.setValue("appearance/surfaceOpacity", value);
+    emit appearanceChanged();
+}
+int AppSettings::cornerRadius() const {
+    return qBound(8, m_settings.value("appearance/cornerRadius", 18).toInt(), 30);
+}
+void AppSettings::setCornerRadius(int value) {
+    value = qBound(8, value, 30);
+    if (value == cornerRadius()) return;
+    m_settings.setValue("appearance/cornerRadius", value);
+    emit appearanceChanged();
+}
 QString AppSettings::currentScene() const {
     static const QStringList allowed{"PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
     const QString stored = m_settings.value("scene/current", "PBR Sphere").toString();
