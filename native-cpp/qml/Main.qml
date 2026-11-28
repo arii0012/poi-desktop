@@ -1000,19 +1000,19 @@ ApplicationWindow {
                                     spacing:7
                                     Button {
                                         text:"Dither"
-                                        onClicked:shaderSourceEditor.text = "void MAIN()\\n{\\n    float grain = mod(floor(UV0.x * 320.0) + floor(UV0.y * 180.0) * 2.0, 4.0) / 4.0;\\n    vec3 colorA = vec3(0.035, 0.08, 0.16);\\n    vec3 colorB = vec3(0.12, 0.72, 0.88);\\n    vec3 base = mix(colorA, colorB, smoothstep(0.15, 0.9, UV0.y + 0.18 * sin(UV0.x * 18.0)));\\n    base = floor(base * 7.0 + grain) / 7.0;\\n    BASE_COLOR = vec4(base, 1.0);\\n    EMISSIVE_COLOR = base * 0.22;\\n}"
+                                        onClicked:shaderSourceEditor.text = "void MAIN()\n{\n    float grain = mod(floor(UV0.x * 320.0) + floor(UV0.y * 180.0) * 2.0, 4.0) / 4.0;\n    vec3 colorA = vec3(0.035, 0.08, 0.16);\n    vec3 colorB = vec3(0.12, 0.72, 0.88);\n    vec3 base = mix(colorA, colorB, smoothstep(0.15, 0.9, UV0.y + 0.18 * sin(UV0.x * 18.0)));\n    base = floor(base * 7.0 + grain) / 7.0;\n    BASE_COLOR = vec4(base, 1.0);\n    EMISSIVE_COLOR = base * 0.22;\n}"
                                     }
                                     Button {
                                         text:root.tr("Голограмма","Hologram")
-                                        onClicked:shaderSourceEditor.text = "void MAIN()\\n{\\n    float scan = 0.5 + 0.5 * sin(UV0.y * 240.0);\\n    float wave = 0.5 + 0.5 * sin(UV0.x * 19.0 + UV0.y * 12.0);\\n    vec3 cyan = vec3(0.08, 0.82, 0.95);\\n    vec3 violet = vec3(0.52, 0.18, 0.95);\\n    vec3 base = mix(cyan, violet, wave);\\n    base *= 0.72 + scan * 0.28;\\n    BASE_COLOR = vec4(base, 1.0);\\n    EMISSIVE_COLOR = base * 0.38;\\n}"
+                                        onClicked:shaderSourceEditor.text = "void MAIN()\n{\n    float scan = 0.5 + 0.5 * sin(UV0.y * 240.0);\n    float wave = 0.5 + 0.5 * sin(UV0.x * 19.0 + UV0.y * 12.0);\n    vec3 cyan = vec3(0.08, 0.82, 0.95);\n    vec3 violet = vec3(0.52, 0.18, 0.95);\n    vec3 base = mix(cyan, violet, wave);\n    base *= 0.72 + scan * 0.28;\n    BASE_COLOR = vec4(base, 1.0);\n    EMISSIVE_COLOR = base * 0.38;\n}"
                                     }
                                     Button {
                                         text:root.tr("Жидкий свет","Liquid light")
-                                        onClicked:shaderSourceEditor.text = "void MAIN()\\n{\\n    float a = sin(UV0.x * 13.0 + sin(UV0.y * 9.0) * 2.0);\\n    float b = cos(UV0.y * 17.0 - UV0.x * 5.0);\\n    float flow = 0.5 + 0.5 * sin(a + b);\\n    vec3 deep = vec3(0.025, 0.045, 0.14);\\n    vec3 light = vec3(0.18, 0.72, 0.95);\\n    vec3 base = mix(deep, light, smoothstep(0.25, 0.88, flow));\\n    BASE_COLOR = vec4(base, 1.0);\\n    EMISSIVE_COLOR = base * 0.32;\\n}"
+                                        onClicked:shaderSourceEditor.text = "void MAIN()\n{\n    float a = sin(UV0.x * 13.0 + sin(UV0.y * 9.0) * 2.0);\n    float b = cos(UV0.y * 17.0 - UV0.x * 5.0);\n    float flow = 0.5 + 0.5 * sin(a + b);\n    vec3 deep = vec3(0.025, 0.045, 0.14);\n    vec3 light = vec3(0.18, 0.72, 0.95);\n    vec3 base = mix(deep, light, smoothstep(0.25, 0.88, flow));\n    BASE_COLOR = vec4(base, 1.0);\n    EMISSIVE_COLOR = base * 0.32;\n}"
                                     }
                                     Button {
                                         text:root.tr("Призма","Prism")
-                                        onClicked:shaderSourceEditor.text = "void MAIN()\\n{\\n    float bands = 0.5 + 0.5 * sin(UV0.x * 24.0 + UV0.y * 15.0);\\n    vec3 spectrum = 0.5 + 0.5 * cos(vec3(0.0, 2.1, 4.2) + bands * 5.0);\\n    BASE_COLOR = vec4(spectrum, 1.0);\\n    EMISSIVE_COLOR = spectrum * 0.24;\\n}"
+                                        onClicked:shaderSourceEditor.text = "void MAIN()\n{\n    float bands = 0.5 + 0.5 * sin(UV0.x * 24.0 + UV0.y * 15.0);\n    vec3 spectrum = 0.5 + 0.5 * cos(vec3(0.0, 2.1, 4.2) + bands * 5.0);\n    BASE_COLOR = vec4(spectrum, 1.0);\n    EMISSIVE_COLOR = spectrum * 0.24;\n}"
                                     }
                                 }
                                 TextArea {
