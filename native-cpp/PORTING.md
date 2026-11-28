@@ -20,7 +20,7 @@ The original Electron implementation is retained as a behavioral reference. Port
 | System tray and Windows autostart | QSystemTrayIcon + Windows Run registry key | Partial: tray menu can show the app or exit; closing hides to tray; autostart toggle persists in the current-user Run key |
 | Update checks and logs | Qt + Windows APIs | Pending |
 | RU/EN localization | Qt Linguist | Partial: persisted language selector and translated primary navigation/page headings; full application-wide translation catalog pending |
-| Installer and portable EXE | CMake packaging / WiX or NSIS | Pending |
+| Portable ZIP and per-user Windows installer | windeployqt + NSIS | Partial: CI packages both outputs; installer install/uninstall flow awaits a successful full workflow run and clean-machine smoke test |
 
 ## Acceptance gates
 1. Clean Windows x64 configure and Release build.
