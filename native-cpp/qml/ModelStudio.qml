@@ -13,6 +13,7 @@ Item {
     property string importedError: ""
     property var models: ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Imported Model", "Planet", "Ocean", "Black Hole", "Neuro Tunnel", "Asteroids", "Particles"]
     signal modelSelected(string modelName)
+    signal resetViewRequested()
     function tr(ru, en) { return language === "ru" ? ru : en }
     function setViewerValue(key, value) {
         var next = Object.assign({}, appSettings.modelViewerSettings)
@@ -180,7 +181,7 @@ Item {
                         Layout.fillWidth: true
                         Text { text: root.tr("КАМЕРА И ОКРУЖЕНИЕ", "CAMERA & ENVIRONMENT"); color: "#eaf1ff"; font.pixelSize: 11; font.bold: true }
                         Item { Layout.fillWidth: true }
-                        Button { text: root.tr("Сбросить", "Reset"); onClicked: root.resetViewer() }
+                        Button { text: root.tr("Сбросить", "Reset"); onClicked: { root.resetViewer(); root.resetViewRequested() } }
                     }
                     RowLayout {
                         Layout.fillWidth: true
