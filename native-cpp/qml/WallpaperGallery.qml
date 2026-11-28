@@ -111,6 +111,7 @@ Item {
                                 return matchesSearch && matchesCategory
                             })
                             delegate: Item {
+                                id: cardDelegate
                                 required property string modelData
                                 required property int index
                                 Layout.fillWidth: true
@@ -139,10 +140,16 @@ Item {
                                         Text { text: modelData; color: "#f1f5ff"; font.pixelSize: 17; font.bold: true }
                                         Text { text: root.tr("Тип сцены · 3D","Scene type · 3D"); color: "#91a4c1"; font.pixelSize: 10 }
                                         Item { Layout.fillHeight: true }
-                                        Rectangle {
-                                            Layout.fillWidth: true; height: 38; radius: 19
-                                            color: cardDelegate.hovered ? "#ffffff" : root.accent
-                                            Text { anchors.centerIn: parent; text: root.tr("Применить обои","Apply wallpaper"); color: cardDelegate.hovered ? "#172238" : "#091321"; font.pixelSize: 11; font.bold: true }
+                                        AnimatedActionButton {
+                                            Layout.fillWidth: true
+                                            height: 38
+                                            text: root.tr("Применить обои","Apply wallpaper")
+                                            accent: "#35105f"
+                                            onClicked: {
+                                                root.sceneChosen(modelData)
+                                                root.appliedName = modelData
+                                                successTimer.restart()
+                                            }
                                         }
                                     }
                                     MouseArea {
@@ -172,11 +179,10 @@ Item {
                                             Text { text: modelData; color: "#f3f6ff"; font.pixelSize: 17; font.bold: true }
                                             Text { Layout.fillWidth: true; text: root.description(modelData); color: "#aebdd2"; font.pixelSize: 11; wrapMode: Text.WordWrap }
                                             Item { Layout.fillHeight: true }
-                                            Button { Layout.fillWidth: true; text: root.tr("Применить","Apply"); onClicked: { root.sceneChosen(modelData); root.appliedName = modelData; successTimer.restart(); cardDelegate.flipped = false } }
+                                            AnimatedActionButton { Layout.fillWidth: true; height: 38; text: root.tr("Применить","Apply"); accent: "#35105f"; onClicked: { root.sceneChosen(modelData); root.appliedName = modelData; successTimer.restart(); cardDelegate.flipped = false } }
                                         }
                                     }
                                 }
-                                id: cardDelegate
                             }
                         }
                     }
