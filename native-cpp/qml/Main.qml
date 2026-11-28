@@ -55,13 +55,17 @@ ApplicationWindow {
         "Armchair": "qrc:/assets/models/poidester-armchair.gltf",
         "Coffee Table": "qrc:/assets/models/poidester-coffee-table.gltf",
         "Desk Lamp": "qrc:/assets/models/poidester-desk-lamp.gltf",
-        "Indoor Plant": "qrc:/assets/models/poidester-plant.gltf"
+        "Indoor Plant": "qrc:/assets/models/poidester-plant.gltf",
+        "Bookshelf": "qrc:/assets/models/poidester-bookshelf.gltf",
+        "Floor Speaker": "qrc:/assets/models/poidester-floor-speaker.gltf",
+        "Bar Stool": "qrc:/assets/models/poidester-bar-stool.gltf",
+        "Vase": "qrc:/assets/models/poidester-vase.gltf"
     })
     function isBuiltinModelScene(sceneName) { return builtinModelUrls[sceneName] !== undefined }
     function isModelAssetScene(sceneName) { return sceneName === "Imported Model" || isBuiltinModelScene(sceneName) }
     property var scenes: {
         featureFlags.mask
-        let items = ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa", "Armchair", "Coffee Table", "Desk Lamp", "Indoor Plant"]
+        let items = ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa", "Armchair", "Coffee Table", "Desk Lamp", "Indoor Plant", "Bookshelf", "Floor Speaker", "Bar Stool", "Vase"]
         if (appSettings.customModelUrl.length > 0) items.push("Imported Model")
         if (featureFlags.isEnabled("scene-planet")) items.push("Planet")
         if (featureFlags.isEnabled("scene-ocean")) items.push("Ocean")
