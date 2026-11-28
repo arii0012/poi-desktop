@@ -18,6 +18,8 @@ qt_add_executable(CodeWall3D
   src/SystemIntegration.cpp
   src/SystemMonitor.h
   src/SystemMonitor.cpp
+  src/NowPlaying.h
+  src/NowPlaying.cpp
   src/WallpaperManager.h
   src/WallpaperManager.cpp
   src/AudioReactive.h

@@ -12,17 +12,17 @@ The original Electron implementation remains available as a behavioral reference
 | Color Studio | C++ settings + QML | Partial: palette, metalness and roughness controls; full lighting editor remains |
 | Weather effects | Qt Quick overlays and scene environment | Partial: rain/snow overlays and fog/aurora toggles; volumetric effects and sun rays remain |
 | Audio-reactive rendering | Qt Multimedia audio input + radix-2 FFT | Partial: bass/mid/high bands from the default input or Windows WASAPI render-loopback endpoint drive the 3D preview; loopback still requires Windows runtime/device testing |
-| Now Playing metadata | Windows media session APIs | Pending |
+| Now Playing metadata | Windows process window-title polling | Partial: best-effort metadata from common music/browser window titles; full SMTC session metadata remains |
 | Display detection and selection | QGuiApplication + QScreen | Partial: connected screens, primary status, resolution and geometry |
 | Multi-monitor live wallpaper / WorkerW | Win32 WorkerW + per-display Qt Quick 3D windows | Partial: start selected/all displays and stop all are wired; WorkerW parenting requires real Windows desktop testing |
-| Auto-pause fullscreen apps and idle desktop | Win32 foreground-window and input-idle polling | Partial: fullscreen detection and 10-minute idle pause are wired; game-specific filtering and battery policy remain |
+| Auto-pause fullscreen apps and idle desktop | Win32 foreground-window and input-idle polling | Partial: fullscreen detection and 10-minute idle pause are wired; game-specific filtering remains |
 | Shader editor | Qt Quick 3D custom materials / shader tools | Pending |
 | Scene texture import | QFileDialog + Qt Quick 3D Texture | Partial: PNG/JPEG/BMP/WebP texture import, persistence and primary-material binding; HDR environment import remains |
 | Video export | Frame capture + encoder integration | Pending |
 | System tray and Windows autostart | QSystemTrayIcon + current-user Run registry key | Partial: tray show/exit, close-to-tray and current-user autostart setting exist |
 | Update checks and logs | Qt + Windows APIs | Pending |
 | RU/EN localization | Qt Linguist | Partial: language selector and primary navigation/page headings; full translation catalog remains |
-| Portable ZIP and per-user Windows installer | windeployqt + NSIS | Workflow packaging configured; successful full build and clean-machine install/uninstall test required |
+| Battery Eco profile | Win32 power status + Qt settings | Partial: automatically switches render quality to Eco on battery and restores the previous quality on AC; requires device test |\n| Portable ZIP and per-user Windows installer | windeployqt + NSIS | Workflow packaging configured; successful full build and clean-machine install/uninstall test required |
 
 ## Feature registry
 

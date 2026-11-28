@@ -20,6 +20,8 @@ ApplicationWindow {
     property bool interfaceVisible: true
     property int builtinPresetIndex: 0
     property bool autoPaused: false
+    property bool batteryMode: false
+    property string performanceBeforeBattery: ""
     property bool scenePaused: previewPaused || autoPaused
     property var presets: ["Cosmic Sphere", "Ocean Dusk", "Aurora Night", "Event Horizon", "Cyber Glitch", "Forest Planet", "Autumn Drift", "Golden Hour", "Minimal", "Neuro Tunnel", "Snow Calm", "Party Reactive"]
     property bool settingsOpen: false
@@ -63,22 +65,38 @@ ApplicationWindow {
         }
         root.activePage = "studio"
     }
+    function updateBatteryProfile() {
+        if (systemMonitor.onBattery && featureFlags.isEnabled("battery-profile")) {
+            if (!root.batteryMode)
+                root.performanceBeforeBattery = appSettings.performance
+            root.batteryMode = true
+            appSettings.performance = "eco"
+        } else if (root.batteryMode) {
+            root.batteryMode = false
+            if (root.performanceBeforeBattery.length > 0)
+                appSettings.performance = root.performanceBeforeBattery
+            root.performanceBeforeBattery = ""
+        }
+    }
     function updateAutoPause() {
         root.autoPaused =
             (featureFlags.isEnabled("fullscreen-pause") && systemMonitor.fullscreenAppActive) ||
             (featureFlags.isEnabled("auto-pause") && systemMonitor.idleSeconds >= 600)
     }
-    Component.onCompleted: root.updateAutoPause()
+    Component.onCompleted: { root.updateAutoPause(); root.updateBatteryProfile() }
     Connections {
         target: systemMonitor
         function onFullscreenAppActiveChanged() { root.updateAutoPause() }
         function onIdleSecondsChanged() { root.updateAutoPause() }
+        function onBatteryChanged() { root.updateBatteryProfile() }
     }
     Connections {
         target: featureFlags
         function onFeatureToggled(name, enabled) {
             if (name === "auto-pause" || name === "fullscreen-pause")
                 root.updateAutoPause()
+            if (name === "battery-profile")
+                root.updateBatteryProfile()
         }
     }
     Connections { target: wallpaperManager; function onOperationFailed(reason) { root.wallpaperError = reason } }
@@ -253,7 +271,7 @@ ApplicationWindow {
                     Text { text: "CODEWALL"; color: "#f2f6ff"; font.pixelSize: 14; font.bold: true; font.letterSpacing: 2 }
                     Text { text: "3D DESKTOP STUDIO"; color: "#7889a7"; font.pixelSize: 10; font.letterSpacing: 1.5 }
                     Item { Layout.fillWidth: true }
-                    Text { text: "●  ENGINE READY"; color: "#7eddb4"; font.pixelSize: 10; font.letterSpacing: 1 }
+                    Text { text: root.batteryMode ? root.tr("●  ЭКО-РЕЖИМ","●  BATTERY ECO") : "●  ENGINE READY"; color: root.batteryMode ? "#e5bd70" : "#7eddb4"; font.pixelSize: 10; font.letterSpacing: 1 }
                     Item { Layout.fillWidth: true }
                     Repeater {
                         model: [{t:"—",a:0},{t:windowController.maximized?"❐":"□",a:1},{t:"×",a:2}]
@@ -437,6 +455,7 @@ ApplicationWindow {
                                     font.pixelSize:10
                                 }
                                 Text { visible:root.activePage === "audio"; text:root.tr("Реакция сцены на звук","Audio-reactive scene"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Text { visible:root.activePage === "audio" && nowPlaying.playing && featureFlags.isEnabled("widget-music"); text:(nowPlaying.artist.length > 0 ? nowPlaying.artist + " — " : "") + nowPlaying.title; color:"#b8d7ff"; font.pixelSize:11; wrapMode:Text.WordWrap; Layout.fillWidth:true }
                                 HelpTip {
                                     visible:root.activePage === "audio"
                                     Layout.alignment:Qt.AlignRight
@@ -831,6 +850,8 @@ ApplicationWindow {
                         CheckBox { Layout.fillWidth:true; text:root.tr("Аудио-реакция","Audio reactive"); checked:featureFlags.isEnabled("audio-reactive"); onToggled:featureFlags.setEnabled("audio-reactive",checked); palette.windowText:"#e1eaf8" }
                         CheckBox { Layout.fillWidth:true; text:root.tr("Системный звук (WASAPI)","System audio (WASAPI)"); checked:featureFlags.isEnabled("audio-loopback"); onToggled:featureFlags.setEnabled("audio-loopback",checked); palette.windowText:"#e1eaf8" }
                         CheckBox { Layout.fillWidth:true; text:root.tr("Живые обои","Live wallpaper"); checked:featureFlags.isEnabled("live-wallpaper"); onToggled:featureFlags.setEnabled("live-wallpaper",checked); palette.windowText:"#e1eaf8" }
+                        CheckBox { Layout.fillWidth:true; text:root.tr("Эко-режим от батареи","Battery eco mode"); checked:featureFlags.isEnabled("battery-profile"); onToggled:featureFlags.setEnabled("battery-profile",checked); palette.windowText:"#e1eaf8" }
+                        CheckBox { Layout.fillWidth:true; text:root.tr("Сейчас играет","Now Playing"); checked:featureFlags.isEnabled("widget-music"); onToggled:featureFlags.setEnabled("widget-music",checked); palette.windowText:"#e1eaf8" }
                         CheckBox { Layout.fillWidth:true; text:root.tr("Авто-пауза при простое","Pause after idle"); checked:featureFlags.isEnabled("auto-pause"); onToggled:featureFlags.setEnabled("auto-pause",checked); palette.windowText:"#e1eaf8" }
                         CheckBox { Layout.fillWidth:true; text:root.tr("Пауза в полноэкранных приложениях","Pause for fullscreen apps"); checked:featureFlags.isEnabled("fullscreen-pause"); onToggled:featureFlags.setEnabled("fullscreen-pause",checked); palette.windowText:"#e1eaf8" }
                         CheckBox { Layout.fillWidth:true; text:root.tr("Частицы","Particles"); checked:featureFlags.isEnabled("scene-particles"); onToggled:featureFlags.setEnabled("scene-particles",checked); palette.windowText:"#e1eaf8" }
