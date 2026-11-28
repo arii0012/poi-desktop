@@ -26,9 +26,12 @@ int main(int argc, char *argv[]) {
     AudioReactive audioReactive;
     FeatureFlags featureFlags;
     QObject::connect(&featureFlags, &FeatureFlags::featureToggled, &audioReactive,
-                     [&audioReactive](const QString &name, bool enabled) {
-        if (name == QStringLiteral("audio-reactive") && !enabled)
+                     [&audioReactive, &wallpaperManager](const QString &name, bool enabled) {
+        if ((name == QStringLiteral("audio-reactive") ||
+             name == QStringLiteral("audio-loopback")) && !enabled)
             audioReactive.stop();
+        if (name == QStringLiteral("live-wallpaper") && !enabled)
+            wallpaperManager.stopAll();
     });
     engine.rootContext()->setContextProperty("windowController", &windowController);
     engine.rootContext()->setContextProperty("appSettings", &settings);

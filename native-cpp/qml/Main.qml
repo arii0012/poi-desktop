@@ -17,6 +17,7 @@ ApplicationWindow {
     property string activePage: "studio"
     property string activeScene: "PBR Sphere"
     property bool previewPaused: false
+    property bool interfaceVisible: true
     property var presets: ["Cosmic Sphere", "Ocean Dusk", "Aurora Night", "Event Horizon", "Cyber Glitch", "Forest Planet", "Autumn Drift", "Golden Hour", "Minimal", "Neuro Tunnel", "Snow Calm", "Party Reactive"]
     property bool settingsOpen: false
     property string wallpaperError: ""
@@ -24,6 +25,29 @@ ApplicationWindow {
     property var themes: ["Liquid Glass", "Midnight", "Aurora", "Neon Pulse", "Minimal"]
     function tr(ru, en) { return appSettings.language === "ru" ? ru : en }
     Connections { target: wallpaperManager; function onOperationFailed(reason) { root.wallpaperError = reason } }
+    Shortcut {
+        sequence: "Ctrl+H"
+        context: Qt.WindowShortcut
+        onActivated: {
+            root.interfaceVisible = !root.interfaceVisible
+            root.settingsOpen = false
+        }
+    }
+    Shortcut {
+        sequence: "Ctrl+Space"
+        context: Qt.WindowShortcut
+        onActivated: root.previewPaused = !root.previewPaused
+    }
+    Shortcut {
+        sequence: "Ctrl+S"
+        context: Qt.WindowShortcut
+        onActivated: appSettings.savePreset(
+            "Quick Save " + new Date().toLocaleTimeString(),
+            root.activeScene, appSettings.theme, appSettings.sceneColor,
+            appSettings.sceneMetalness, appSettings.sceneRoughness,
+            appSettings.weatherRain, appSettings.weatherSnow,
+            appSettings.weatherFog, appSettings.weatherAurora)
+    }
     // The selected visual theme is applied to the native Qt interface, not just stored.
     property color themeAccent: appSettings.theme === "aurora" ? "#42cfa8"
         : appSettings.theme === "neon" ? "#d66cff"
@@ -140,7 +164,7 @@ ApplicationWindow {
             }
         }
         ColumnLayout {
-            anchors.fill: parent; spacing: 0
+            anchors.fill: parent; spacing: 0; visible: root.interfaceVisible
             // Custom frameless title bar
             Rectangle {
                 Layout.fillWidth: true; Layout.preferredHeight: 58

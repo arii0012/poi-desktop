@@ -67,12 +67,14 @@ Item {
             View3D {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 150
+                camera: helpCamera
                 environment: SceneEnvironment {
                     backgroundMode: SceneEnvironment.Color
                     clearColor: "#0a1322"
                     antialiasingMode: SceneEnvironment.MSAA
                 }
                 PerspectiveCamera {
+                    id: helpCamera
                     position: Qt.vector3d(0, 0, 360)
                     clipFar: 1200
                 }

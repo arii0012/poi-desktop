@@ -2,6 +2,12 @@
 
 This folder contains the C++20 / Qt 6 native desktop rewrite. The original Electron implementation remains in the repository as a reference and is not required to build this edition.
 
+## Keyboard shortcuts
+
+- `Ctrl+H`: hide or restore the studio controls while leaving the 3D scene visible.
+- `Ctrl+Space`: pause or resume scene animation.
+- `Ctrl+S`: save the current scene as a timestamped quick preset.
+
 ## Requirements
 
 - Windows 10/11 x64
