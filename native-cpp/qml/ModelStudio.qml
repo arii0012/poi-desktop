@@ -15,6 +15,23 @@ Item {
     signal modelSelected(string modelName)
     signal resetViewRequested()
     function tr(ru, en) { return language === "ru" ? ru : en }
+    function modelLabel(name) {
+        if (language !== "ru") return name
+        const labels = {
+            "PBR Sphere": "PBR-сфера", "Cube": "Куб", "Torus": "Тор",
+            "Cylinder": "Цилиндр", "Cone": "Конус", "Sofa": "Диван",
+            "Armchair": "Кресло", "Coffee Table": "Журнальный столик",
+            "Desk Lamp": "Настольная лампа", "Indoor Plant": "Комнатное растение",
+            "Bookshelf": "Книжный стеллаж", "Floor Speaker": "Напольная колонка",
+            "Bar Stool": "Барный стул", "Vase": "Ваза",
+            "Imported Model": "Импортированная модель", "Planet": "Планета",
+            "Ocean": "Океан", "Black Hole": "Чёрная дыра",
+            "Neuro Tunnel": "Нейротуннель", "Asteroids": "Астероиды",
+            "Particles": "Частицы"
+        }
+        return labels[name] || name
+    }
+    property bool primitiveSelected: ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone"].indexOf(modelType) >= 0
     function setViewerValue(key, value) {
         var next = Object.assign({}, appSettings.modelViewerSettings)
         next[key] = value
@@ -57,6 +74,13 @@ Item {
                         Layout.fillWidth: true
                         model: root.models
                         currentIndex: Math.max(0, root.models.indexOf(root.modelType))
+                        displayText: root.modelLabel(root.modelType)
+                        delegate: ItemDelegate {
+                            required property var modelData
+                            width: parent ? parent.width : 200
+                            text: root.modelLabel(modelData)
+                            highlighted: ComboBox.highlightedIndex === index
+                        }
                         onActivated: function(index) { root.modelSelected(root.models[index]) }
                     }
                     Text { Layout.fillWidth: true; text: root.tr("Встроенная мебель, примитивы, планеты и процедурные сцены. Можно загрузить собственный GLB/glTF.", "Built-in furniture, primitives, planets and procedural scenes. You can also import your own GLB/glTF."); color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap }
@@ -124,7 +148,7 @@ Item {
                             elide: Text.ElideRight
                         }
                     }
-                    Button { text: root.tr("Импорт GLB…", "Import GLB…"); onClicked: { if (appSettings.importModel()) { appSettings.pixelModelMode = false; root.modelSelected("Imported Model") } } }
+                    Button { text: root.tr("Импорт GLB / glTF…", "Import GLB / glTF…"); onClicked: { if (appSettings.importModel()) { appSettings.pixelModelMode = false; root.modelSelected("Imported Model") } } }
                 }
             }
             Rectangle {
@@ -141,25 +165,25 @@ Item {
                     Slider { Layout.fillWidth: true; from: 0.55; to: 1.65; value: appSettings.modelScale; onMoved: appSettings.modelScale = value }
                     RowLayout {
                         Layout.fillWidth: true
-                        Text { text: root.tr("Металличность", "Metalness"); color: "#eaf1ff"; font.pixelSize: 10 }
+                        Text { visible: root.primitiveSelected; text: root.tr("Металличность", "Metalness"); color: "#eaf1ff"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: Math.round(appSettings.sceneMetalness * 100) + "%"; color: root.accent; font.pixelSize: 10 }
                     }
                     Slider { Layout.fillWidth: true; from: 0; to: 1; value: appSettings.sceneMetalness; onMoved: appSettings.sceneMetalness = value }
                     RowLayout {
                         Layout.fillWidth: true
-                        Text { text: root.tr("Шероховатость", "Roughness"); color: "#eaf1ff"; font.pixelSize: 10 }
+                        Text { visible: root.primitiveSelected; text: root.tr("Шероховатость", "Roughness"); color: "#eaf1ff"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: Math.round(appSettings.sceneRoughness * 100) + "%"; color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { Layout.fillWidth: true; from: 0.02; to: 1; value: appSettings.sceneRoughness; onMoved: appSettings.sceneRoughness = value }
+                    Slider { visible: root.primitiveSelected; Layout.fillWidth: true; from: 0.02; to: 1; value: appSettings.sceneRoughness; onMoved: appSettings.sceneRoughness = value }
                     RowLayout {
                         Layout.fillWidth: true
-                        Text { text: root.tr("Скорость вращения", "Rotation speed"); color: "#eaf1ff"; font.pixelSize: 10 }
+                        Text { visible: root.primitiveSelected; text: root.tr("Скорость вращения", "Rotation speed"); color: "#eaf1ff"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: appSettings.modelRotationSpeed.toFixed(2) + "×"; color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { Layout.fillWidth: true; from: 0.25; to: 2.5; value: appSettings.modelRotationSpeed; onMoved: appSettings.modelRotationSpeed = value }
+                    Slider { visible: root.primitiveSelected; Layout.fillWidth: true; from: 0.25; to: 2.5; value: appSettings.modelRotationSpeed; onMoved: appSettings.modelRotationSpeed = value }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { text: root.tr("Сила освещения", "Light intensity"); color: "#eaf1ff"; font.pixelSize: 10 }
