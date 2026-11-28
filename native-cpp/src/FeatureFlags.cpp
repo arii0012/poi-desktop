@@ -1,6 +1,7 @@
 #include "FeatureFlags.h"
 
 #include <QHash>
+#include <QVariant>
 
 namespace {
 constexpr quint64 DefaultMask =
@@ -30,7 +31,55 @@ const QHash<QString, quint64> &featureMap() {
         {"clipboard-fx", FeatureFlags::ClipboardFx},
         {"battery-profile", FeatureFlags::BatteryProfile},
         {"auto-pause", FeatureFlags::AutoPause},
-        {"desktop-widgets", FeatureFlags::DesktopWidgets}
+        {"desktop-widgets", FeatureFlags::DesktopWidgets},
+        {"weather-storm", FeatureFlags::WeatherStorm},
+        {"weather-clouds", FeatureFlags::WeatherClouds},
+        {"audio-loopback", FeatureFlags::AudioLoopback},
+        {"audio-microphone", FeatureFlags::AudioMicrophone},
+        {"wallpaper-restore", FeatureFlags::WallpaperRestore},
+        {"wallpaper-multi-monitor", FeatureFlags::WallpaperMultiMonitor},
+        {"scene-ocean", FeatureFlags::SceneOcean},
+        {"scene-planet", FeatureFlags::ScenePlanet},
+        {"scene-black-hole", FeatureFlags::SceneBlackHole},
+        {"scene-neuro-tunnel", FeatureFlags::SceneNeuroTunnel},
+        {"scene-asteroids", FeatureFlags::SceneAsteroids},
+        {"compute-particles", FeatureFlags::ComputeParticles},
+        {"gravity-cursor", FeatureFlags::GravityCursor},
+        {"window-gravity", FeatureFlags::WindowGravity},
+        {"xray-post-fx", FeatureFlags::XRayPostFx},
+        {"crt-post-fx", FeatureFlags::CrtPostFx},
+        {"ripple-post-fx", FeatureFlags::RipplePostFx},
+        {"bloom-post-fx", FeatureFlags::BloomPostFx},
+        {"kawase-blur", FeatureFlags::KawaseBlur},
+        {"god-rays", FeatureFlags::GodRays},
+        {"vignette", FeatureFlags::Vignette},
+        {"chromatic-aberration", FeatureFlags::ChromaticAberration},
+        {"custom-shader", FeatureFlags::CustomShader},
+        {"shader-cache", FeatureFlags::ShaderCache},
+        {"widget-clock", FeatureFlags::WidgetClock},
+        {"widget-calendar", FeatureFlags::WidgetCalendar},
+        {"widget-system-monitor", FeatureFlags::WidgetSystemMonitor},
+        {"widget-music", FeatureFlags::WidgetMusic},
+        {"widget-quote", FeatureFlags::WidgetQuote},
+        {"widget-pomodoro", FeatureFlags::WidgetPomodoro},
+        {"hardware-monitor", FeatureFlags::HardwareMonitor},
+        {"cpu-monitor", FeatureFlags::CpuMonitor},
+        {"gpu-monitor", FeatureFlags::GpuMonitor},
+        {"ram-monitor", FeatureFlags::RamMonitor},
+        {"network-monitor", FeatureFlags::NetworkMonitor},
+        {"disk-monitor", FeatureFlags::DiskMonitor},
+        {"game-detection", FeatureFlags::GameDetection},
+        {"fullscreen-pause", FeatureFlags::FullscreenPause},
+        {"lock-screen-pause", FeatureFlags::LockScreenPause},
+        {"color-studio", FeatureFlags::ColorStudio},
+        {"material-editor", FeatureFlags::MaterialEditor},
+        {"preset-manager", FeatureFlags::PresetManager},
+        {"undo-redo", FeatureFlags::UndoRedo},
+        {"video-capture", FeatureFlags::VideoCapture},
+        {"gif-capture", FeatureFlags::GifCapture},
+        {"safe-mode", FeatureFlags::SafeMode},
+        {"offline-mode", FeatureFlags::OfflineMode},
+        {"desktop-icon-mask", FeatureFlags::DesktopIconMask}
     };
     return map;
 }
@@ -70,10 +119,13 @@ void FeatureFlags::setEnabled(const QString &name, bool enabled) {
         m_mask &= ~bit;
 
     m_settings.setValue("features/mask", QVariant::fromValue<qulonglong>(m_mask));
+    m_settings.sync();
     emit maskChanged();
     emit featureToggled(name, enabled);
 }
 
 QStringList FeatureFlags::availableFeatures() const {
-    return featureMap().keys();
+    QStringList names = featureMap().keys();
+    names.sort();
+    return names;
 }
