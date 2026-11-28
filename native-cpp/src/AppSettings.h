@@ -18,6 +18,8 @@ class AppSettings final : public QObject {
     Q_PROPERTY(QString uiDensity READ uiDensity WRITE setUiDensity NOTIFY appearanceChanged)
     Q_PROPERTY(QString cardStyle READ cardStyle WRITE setCardStyle NOTIFY appearanceChanged)
     Q_PROPERTY(QString navigationStyle READ navigationStyle WRITE setNavigationStyle NOTIFY appearanceChanged)
+    Q_PROPERTY(bool pixelModelMode READ pixelModelMode WRITE setPixelModelMode NOTIFY appearanceChanged)
+    Q_PROPERTY(double modelScale READ modelScale WRITE setModelScale NOTIFY appearanceChanged)
     Q_PROPERTY(QString currentScene READ currentScene WRITE setCurrentScene NOTIFY currentSceneChanged)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
     Q_PROPERTY(QString performance READ performance WRITE setPerformance NOTIFY performanceChanged)
@@ -63,6 +65,10 @@ public:
     void setCardStyle(const QString &value);
     QString navigationStyle() const;
     void setNavigationStyle(const QString &value);
+    bool pixelModelMode() const;
+    void setPixelModelMode(bool value);
+    double modelScale() const;
+    void setModelScale(double value);
     QString currentScene() const;
     void setCurrentScene(const QString &value);
     QString language() const;
