@@ -8,6 +8,9 @@ Item {
     property color accent: "#78a8ff"
     property color surface: "#17243a"
     property color borderColor: "#344a69"
+    property real themeRadius: appSettings.theme === "liquid-glass" ? Math.max(22, appSettings.cornerRadius)
+        : appSettings.theme === "black-aura" ? Math.max(10, appSettings.cornerRadius * 0.78)
+        : appSettings.cornerRadius
     property string modelType: "PBR Sphere"
     property string importedStatus: "empty"
     property string importedError: ""
@@ -64,7 +67,7 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 128
-                radius: 20
+                radius: root.themeRadius
                 color: root.surface
                 border.color: root.borderColor
                 ColumnLayout {
@@ -89,7 +92,7 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 150
-                radius: 20
+                radius: root.themeRadius
                 color: root.surface
                 border.color: root.borderColor
                 ColumnLayout {
@@ -98,7 +101,7 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true; spacing: 10
                         Rectangle {
-                            Layout.fillWidth: true; Layout.preferredHeight: 74; radius: 14
+                            Layout.fillWidth: true; Layout.preferredHeight: 74; radius: Math.max(9, root.themeRadius * 0.62)
                             color: !appSettings.pixelModelMode ? Qt.rgba(root.accent.r,root.accent.g,root.accent.b,0.18) : "#101a2b"
                             border.color: !appSettings.pixelModelMode ? root.accent : "#30435e"
                             Column {
@@ -109,7 +112,7 @@ Item {
                             MouseArea { anchors.fill: parent; onClicked: appSettings.pixelModelMode = false }
                         }
                         Rectangle {
-                            Layout.fillWidth: true; Layout.preferredHeight: 74; radius: 14
+                            Layout.fillWidth: true; Layout.preferredHeight: 74; radius: Math.max(9, root.themeRadius * 0.62)
                             enabled: ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone"].indexOf(root.modelType) >= 0
                             opacity: enabled ? 1.0 : 0.42
                             color: appSettings.pixelModelMode ? Qt.rgba(root.accent.r,root.accent.g,root.accent.b,0.18) : "#101a2b"
@@ -128,7 +131,7 @@ Item {
 
             Rectangle {
                 Layout.fillWidth: true; Layout.preferredHeight: 94
-                radius: 18; color: root.surface; border.color: root.borderColor
+                radius: root.themeRadius; color: root.surface; border.color: root.borderColor
                 RowLayout {
                     anchors.fill: parent; anchors.margins: 14; spacing: 12
                     ColumnLayout {
@@ -153,7 +156,7 @@ Item {
             }
             Rectangle {
                 Layout.fillWidth: true; Layout.preferredHeight: 246
-                radius: 20; color: root.surface; border.color: root.borderColor
+                radius: root.themeRadius; color: root.surface; border.color: root.borderColor
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 16; spacing: 10
                     RowLayout {
@@ -198,7 +201,7 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 790
-                radius: 20; color: root.surface; border.color: root.borderColor
+                radius: root.themeRadius; color: root.surface; border.color: root.borderColor
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 16; spacing: 9
                     RowLayout {
