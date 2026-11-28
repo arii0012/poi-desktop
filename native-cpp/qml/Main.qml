@@ -50,8 +50,8 @@ ApplicationWindow {
             Model {
                 id: sphere
                 source: "#Sphere"; visible: root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean"
-                scale: root.activeScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : root.activeScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(1.35, 1.35, 1.35)
-                materials: PrincipledMaterial { baseColor: root.activeScene === "Ocean" ? "#167ebc" : root.activeScene === "Planet" ? "#368c64" : appSettings.sceneColor; baseColorMap: appSettings.sceneTextureUrl.length > 0 ? sceneTexture : null; metalness: appSettings.sceneMetalness; roughness: appSettings.sceneRoughness; emissiveFactor: Qt.vector3d(0.025,0.07,0.2) }
+                scale: (root.activeScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : root.activeScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(1.35, 1.35, 1.35)) * (1.0 + audioReactive.average * 0.18)
+                materials: PrincipledMaterial { baseColor: root.activeScene === "Ocean" ? "#167ebc" : root.activeScene === "Planet" ? "#368c64" : appSettings.sceneColor; baseColorMap: appSettings.sceneTextureUrl.length > 0 ? sceneTexture : null; metalness: appSettings.sceneMetalness; roughness: appSettings.sceneRoughness; emissiveFactor: Qt.vector3d(0.025 + audioReactive.bass*0.15,0.07 + audioReactive.mid*0.15,0.2 + audioReactive.high*0.3) }
                 NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000; loops: Animation.Infinite; running: !root.previewPaused }
             }
             Model {
@@ -175,7 +175,7 @@ ApplicationWindow {
                         anchors.fill: parent; anchors.margins: 16; spacing: 10
                         Text { text: root.tr("РАБОЧЕЕ ПРОСТРАНСТВО","WORKSPACE"); color: "#657895"; font.pixelSize: 10; font.bold: true; Layout.bottomMargin: 8 }
                         Repeater {
-                            model: [{name:root.tr("Обзор","Overview"),key:"studio",ico:"◈"},{name:root.tr("Сцены","Scenes"),key:"scenes",ico:"✧"},{name:root.tr("Цветовая студия","Color Studio"),key:"color",ico:"◉"},{name:root.tr("Пресеты","Presets"),key:"presets",ico:"▦"},{name:root.tr("Погода","Weather"),key:"weather",ico:"☼"},{name:root.tr("Редактор шейдеров","Shader Lab"),key:"shader",ico:"⌘"},{name:root.tr("Мониторы","Displays"),key:"displays",ico:"▣"}]
+                            model: [{name:root.tr("Обзор","Overview"),key:"studio",ico:"◈"},{name:root.tr("Сцены","Scenes"),key:"scenes",ico:"✧"},{name:root.tr("Цветовая студия","Color Studio"),key:"color",ico:"◉"},{name:root.tr("Пресеты","Presets"),key:"presets",ico:"▦"},{name:root.tr("Погода","Weather"),key:"weather",ico:"☼"},{name:root.tr("Аудио","Audio Reactive"),key:"audio",ico:"♫"},{name:root.tr("Редактор шейдеров","Shader Lab"),key:"shader",ico:"⌘"},{name:root.tr("Мониторы","Displays"),key:"displays",ico:"▣"}]
                             delegate: Rectangle {
                                 required property var modelData
                                 Layout.fillWidth: true; height: 44; radius: 12
@@ -327,6 +327,16 @@ ApplicationWindow {
                                     color:"#8294af"
                                     font.pixelSize:10
                                 }
+                                Text { visible:root.activePage === "audio"; text:root.tr("Реакция сцены на звук","Audio-reactive scene"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Text { visible:root.activePage === "audio"; text:root.tr("Используется входное аудиоустройство Windows. Для системного звука можно выбрать Stereo Mix, если он доступен.","Uses the Windows audio input device. Select Stereo Mix for system playback if your device provides it."); color:"#92a4bf"; font.pixelSize:10; wrapMode:Text.WordWrap; Layout.fillWidth:true }
+                                Button { visible:root.activePage === "audio"; Layout.fillWidth:true; text:audioReactive.active ? root.tr("Остановить анализ","Stop audio analysis") : root.tr("Начать анализ","Start audio analysis"); onClicked:audioReactive.active ? audioReactive.stop() : audioReactive.start() }
+                                Text { visible:root.activePage === "audio" && audioReactive.error.length > 0; text:audioReactive.error; color:"#ff9b9b"; font.pixelSize:10; wrapMode:Text.WordWrap; Layout.fillWidth:true }
+                                Text { visible:root.activePage === "audio"; text:"Bass  "+Math.round(audioReactive.bass*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
+                                ProgressBar { visible:root.activePage === "audio"; Layout.fillWidth:true; from:0; to:1; value:audioReactive.bass }
+                                Text { visible:root.activePage === "audio"; text:"Mid  "+Math.round(audioReactive.mid*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
+                                ProgressBar { visible:root.activePage === "audio"; Layout.fillWidth:true; from:0; to:1; value:audioReactive.mid }
+                                Text { visible:root.activePage === "audio"; text:"High  "+Math.round(audioReactive.high*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
+                                ProgressBar { visible:root.activePage === "audio"; Layout.fillWidth:true; from:0; to:1; value:audioReactive.high }
                                 Text { visible:root.activePage === "color"; text:root.tr("Основной цвет сцены","Scene base color"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
                                 Button {
                                     visible:root.activePage === "color"
