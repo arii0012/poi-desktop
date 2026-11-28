@@ -259,12 +259,12 @@ bool AppSettings::savePreset(const QString &name, const QString &scene, const QS
 
 bool AppSettings::exportPresets() {
     const QString fileName = QFileDialog::getSaveFileName(
-        nullptr, tr("Export presets"), QStringLiteral("CodeWall3D-presets.json"),
-        tr("CodeWall preset files (*.json)")
+        nullptr, tr("Export presets"), QStringLiteral("poidester-presets.json"),
+        tr("poidester preset files (*.json)")
     );
     if (fileName.isEmpty()) return false;
     QJsonObject root;
-    root.insert("format", QStringLiteral("CodeWall3D-Presets"));
+    root.insert("format", QStringLiteral("Poidester-Presets"));
     root.insert("version", 1);
     root.insert("presets", readPresetArray());
     QSaveFile file(fileName);
@@ -285,7 +285,8 @@ bool AppSettings::importPresets() {
     const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &parseError);
     if (parseError.error != QJsonParseError::NoError || !document.isObject()) return false;
     const QJsonObject root = document.object();
-    if (root.value("format").toString() != QStringLiteral("CodeWall3D-Presets") ||
+    const QString presetFormat = root.value("format").toString();
+    if ((presetFormat != QStringLiteral("Poidester-Presets") && presetFormat != QStringLiteral("CodeWall3D-Presets")) ||
         root.value("version").toInt(-1) != 1 || !root.value("presets").isArray()) return false;
     const QJsonArray imported = root.value("presets").toArray();
     if (imported.size() > 100) return false;
