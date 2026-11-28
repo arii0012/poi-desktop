@@ -8,6 +8,7 @@ Item {
     property color accent: "#78a8ff"
     property color surface: "#17243a"
     property color borderColor: "#344a69"
+    property int cornerRadius: 18
     property int frameRate: 0
     function tr(ru, en) { return language === "ru" ? ru : en }
     function effectOn(name) { return !!appSettings.backgroundEffects[name] }
@@ -32,7 +33,7 @@ Item {
                 }
                 Item { Layout.fillWidth: true }
                 Rectangle {
-                    width: 154; height: 142; radius: 20; color: "#101a2b"; border.color: root.borderColor
+                    width: 154; height: 142; radius: root.cornerRadius + 2; color: "#101a2b"; border.color: root.borderColor
                     Canvas {
                         id: dial
                         anchors.centerIn: parent
@@ -64,7 +65,7 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 72
-                radius: 16
+                radius: Math.max(10, root.cornerRadius * 0.88)
                 color: "#111d30"
                 border.color: root.borderColor
                 RowLayout {
@@ -112,7 +113,7 @@ Item {
                     delegate: Rectangle {
                         required property var modelData
                         Layout.fillWidth: true; Layout.preferredHeight: 86
-                        radius: 16
+                        radius: Math.max(10, root.cornerRadius * 0.88)
                         color: effectOn(modelData.id) ? Qt.rgba(root.accent.r,root.accent.g,root.accent.b,0.12) : "#111d30"
                         border.width: effectOn(modelData.id) ? 1.5 : 1
                         border.color: effectOn(modelData.id) ? root.accent : root.borderColor
@@ -131,7 +132,7 @@ Item {
             }
             Rectangle {
                 Layout.fillWidth: true; Layout.preferredHeight: 74
-                radius: 16; color: "#111d30"; border.color: root.borderColor
+                radius: Math.max(10, root.cornerRadius * 0.88); color: "#111d30"; border.color: root.borderColor
                 RowLayout {
                     anchors.fill: parent; anchors.margins: 14
                     Text { text: root.tr("Быстрые пресеты","Quick mixes"); color: "#eaf1ff"; font.pixelSize: 12; font.bold: true }
