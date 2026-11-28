@@ -1,23 +1,42 @@
-# CodeWall 3D — Native C++ edition
+# CodeWall 3D — Native Windows edition
 
-This folder is the isolated native rewrite. The existing Electron application remains untouched while the C++ port is developed and verified.
+This folder contains the C++20 / Qt 6 native desktop rewrite. The original Electron implementation remains in the repository as a reference and is not required to build this edition.
 
-## Stack
-- C++20 / Qt 6.6+
-- Qt Quick + QML for the interface
-- Qt Quick 3D for the native 3D viewport
-- CMake for reproducible builds
-- QSettings for persistent user preferences
+## Requirements
 
-## Build on Windows
-Install Qt 6.6 or newer with **MSVC 2022 64-bit** (or MinGW 64-bit), including Qt Quick, Qt Quick Controls, Qt Quick 3D and Qt Shader Tools. Then:
+- Windows 10/11 x64
+- Qt 6.8.3 MSVC 2022 x64 with Quick, Quick Controls, Quick 3D, Widgets and Multimedia
+- Visual Studio 2022 C++ build tools
+- CMake 3.24 or newer
+
+## Build from a Developer PowerShell
+
+From the repository root:
 
 ```powershell
-cmake -S native-cpp -B native-cpp/build -DCMAKE_PREFIX_PATH="C:/Qt/6.8.3/msvc2022_64"
-cmake --build native-cpp/build --config Release
+cmake -S native-cpp -B native-cpp/build -DCMAKE_PREFIX_PATH="$env:QT_ROOT"
+cmake --build native-cpp/build --config Release --parallel
+windeployqt --qmldir native-cpp/qml --release native-cpp/build/Release/CodeWall3D.exe
 ```
 
-## Current port status
-The first native foundation provides a frameless rounded desktop window, native minimize/maximize/close actions, a Qt Quick 3D preview, navigation shell, scene selector, performance selector, and persistent theme/language/performance settings.
+Set `QT_ROOT` to the Qt MSVC installation, for example `C:\Qt\6.8.3\msvc2022_64`.
 
-The remaining Electron features are being ported incrementally; this is not yet a feature-complete replacement. See [PORTING.md](PORTING.md).
+## GitHub Actions packages
+
+The `Native C++ Windows build` workflow builds the x64 application, deploys Qt runtime dependencies and publishes:
+
+- `CodeWall3D-Native-Windows-x64.zip` — portable application
+- `CodeWall3D-Setup-x64.exe` — per-user Windows installer
+
+Download them from the Artifacts section of a successful workflow run.
+
+## Current native features
+
+- Frameless Qt Quick desktop UI, themes, RU/EN selector and window controls
+- Qt Quick 3D preview scenes and weather overlays
+- Persistent scene settings, custom JSON presets and image texture import
+- Audio input analysis (bass / mid / high) driving the 3D preview
+- Display enumeration and Windows WorkerW wallpaper hosting controls
+- System tray, close-to-tray behavior and current-user Windows autostart
+
+Some advanced Electron features are still being ported. See [PORTING.md](PORTING.md) for the feature-by-feature status. WorkerW behavior, audio device behavior, and installer startup/uninstall flows still require real-device smoke testing; a successful CI build alone does not certify those runtime behaviors.
