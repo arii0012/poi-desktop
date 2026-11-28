@@ -68,6 +68,6 @@ This is useful when reporting startup, QML or graphics-backend problems.
 - Battery-aware Eco rendering profile and best-effort Now Playing metadata for common Windows music/browser titles
 - Display enumeration and Windows WorkerW wallpaper hosting controls
 - Persistent scene selection shared between the studio and live wallpaper; expanded Neuro Tunnel and Asteroids 3D scenes
-- System tray, close-to-tray behavior and current-user Windows autostart\n- Ten selectable interface themes with animated palette transitions\n- Desktop widget dashboard with clock, calendar, rotating thoughts, system status, Now Playing and a Pomodoro timer
+- System tray, close-to-tray behavior and current-user Windows autostart\n- Ten selectable interface themes with animated palette transitions\n- Desktop widget dashboard with live clock/calendar, rotating thoughts, system status, Now Playing, FPS meter and a 25/5-minute Pomodoro timer with progress
 
 Some advanced Electron features are still being ported. See [PORTING.md](PORTING.md) for the feature-by-feature status. WorkerW behavior, audio device behavior, recording, and installer startup/uninstall flows still require real-device smoke testing; a successful CI build alone does not certify those runtime behaviors.
