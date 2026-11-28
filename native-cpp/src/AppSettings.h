@@ -10,6 +10,9 @@
 class AppSettings final : public QObject {
     Q_OBJECT
     Q_PROPERTY(QString theme READ theme WRITE setTheme NOTIFY themeChanged)
+    Q_PROPERTY(QColor accentColor READ accentColor WRITE setAccentColor NOTIFY appearanceChanged)
+    Q_PROPERTY(double surfaceOpacity READ surfaceOpacity WRITE setSurfaceOpacity NOTIFY appearanceChanged)
+    Q_PROPERTY(int cornerRadius READ cornerRadius WRITE setCornerRadius NOTIFY appearanceChanged)
     Q_PROPERTY(QString currentScene READ currentScene WRITE setCurrentScene NOTIFY currentSceneChanged)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
     Q_PROPERTY(QString performance READ performance WRITE setPerformance NOTIFY performanceChanged)
@@ -37,6 +40,12 @@ public:
     explicit AppSettings(QObject *parent = nullptr);
     QString theme() const;
     void setTheme(const QString &value);
+    QColor accentColor() const;
+    void setAccentColor(const QColor &value);
+    double surfaceOpacity() const;
+    void setSurfaceOpacity(double value);
+    int cornerRadius() const;
+    void setCornerRadius(int value);
     QString currentScene() const;
     void setCurrentScene(const QString &value);
     QString language() const;
@@ -90,6 +99,7 @@ public:
     Q_INVOKABLE void clearSceneTexture();
 signals:
     void themeChanged();
+    void appearanceChanged();
     void currentSceneChanged();
     void languageChanged();
     void performanceChanged();
