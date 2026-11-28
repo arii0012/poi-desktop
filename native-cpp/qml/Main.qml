@@ -486,7 +486,12 @@ ApplicationWindow {
             }
         }
         ColumnLayout {
-            anchors.fill: parent; spacing: 0; visible: root.interfaceVisible && !productivityManager.minimalMode
+            anchors.left:parent.left; anchors.top:parent.top
+            width:parent.width / appSettings.interfaceScale
+            height:parent.height / appSettings.interfaceScale
+            scale:appSettings.interfaceScale
+            transformOrigin:Item.TopLeft
+            spacing: 0; visible: root.interfaceVisible && !productivityManager.minimalMode
             // Custom frameless title bar
             Rectangle {
                 Layout.fillWidth: true; Layout.preferredHeight: 58
@@ -1280,6 +1285,9 @@ ApplicationWindow {
                     Text { text:root.tr("СКРУГЛЕНИЕ УГЛОВ","CORNER ROUNDNESS"); color:"#cbd8eb"; font.pixelSize:11; font.bold:true }
                     Slider { Layout.fillWidth:true; from:8; to:30; stepSize:1; value:appSettings.cornerRadius; onMoved:appSettings.cornerRadius=Math.round(value) }
                     Text { text:appSettings.cornerRadius+" px"; color:root.themeAccent; font.pixelSize:10 }
+                    Text { text:root.tr("МАСШТАБ ИНТЕРФЕЙСА","INTERFACE SCALE"); color:"#cbd8eb"; font.pixelSize:11; font.bold:true }
+                    Slider { Layout.fillWidth:true; from:0.85; to:1.15; stepSize:0.01; value:appSettings.interfaceScale; onMoved:appSettings.interfaceScale=value }
+                    Text { text:Math.round(appSettings.interfaceScale*100)+"%"; color:root.themeAccent; font.pixelSize:10 }
                     Text { text:root.tr("Язык интерфейса","Interface language"); color:"#cbd8eb"; font.pixelSize:12 }
                     CheckBox {
                         visible:Qt.platform.os === "windows"
