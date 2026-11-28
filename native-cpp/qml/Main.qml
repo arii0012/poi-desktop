@@ -280,11 +280,38 @@ ApplicationWindow {
                                     text:root.tr("Обновить список экранов","Refresh displays")
                                     onClicked:displayManager.refresh()
                                 }
+                                Button {
+                                    visible:root.activePage === "displays"
+                                    Layout.fillWidth:true
+                                    text:root.tr("Запустить обои на выбранном экране","Start wallpaper on selected display")
+                                    onClicked:wallpaperManager.startSelected()
+                                }
+                                Button {
+                                    visible:root.activePage === "displays"
+                                    Layout.fillWidth:true
+                                    text:root.tr("Запустить на всех экранах","Start on all displays")
+                                    onClicked:wallpaperManager.startAll()
+                                }
+                                Button {
+                                    visible:root.activePage === "displays"
+                                    Layout.fillWidth:true
+                                    enabled:wallpaperManager.running
+                                    text:root.tr("Остановить живые обои","Stop live wallpapers")
+                                    onClicked:wallpaperManager.stopAll()
+                                }
                                 Text {
                                     visible:root.activePage === "displays"
                                     Layout.fillWidth:true
                                     wrapMode:Text.WordWrap
-                                    text:root.tr("Выбор целевого экрана подготовлен. Размещение живых обоев на рабочем столе Windows будет подключено отдельным этапом.","Target display selection is ready. Windows desktop wallpaper hosting will be integrated in a separate step.")
+                                    text:root.tr("Активных обоев: ","Active wallpapers: ")+wallpaperManager.activeWallpaperCount
+                                    color:root.themeAccent
+                                    font.pixelSize:11
+                                }
+                                Text {
+                                    visible:root.activePage === "displays"
+                                    Layout.fillWidth:true
+                                    wrapMode:Text.WordWrap
+                                    text:root.tr("Живые 3D-обои размещаются в слое рабочего стола Windows. Для завершения работы используйте кнопку остановки.","Live 3D wallpapers are hosted in the Windows desktop layer. Use Stop live wallpapers to remove them.")
                                     color:"#8294af"
                                     font.pixelSize:10
                                 }
