@@ -19,7 +19,7 @@ QString startupValueName() {
 }
 
 SystemIntegration::SystemIntegration(QObject *parent)
-    : QObject(parent), m_tray(QIcon(), this) {
+    : QObject(parent), m_tray(QIcon()) {
     auto *showAction = m_trayMenu.addAction(tr("Open CodeWall 3D"));
     connect(showAction, &QAction::triggered, this, &SystemIntegration::showMainWindow);
 
