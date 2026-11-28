@@ -574,26 +574,37 @@ ApplicationWindow {
                     ColumnLayout {
                         anchors.fill: parent; anchors.margins: 16; spacing: 10
                         Text { text: root.tr("РАБОЧЕЕ ПРОСТРАНСТВО","WORKSPACE"); color: "#657895"; font.pixelSize: 10; font.bold: true; Layout.bottomMargin: 8 }
-                        Repeater {
-                            model: [{name:root.tr("Обзор","Overview"),key:"studio",ico:"◈"},{name:root.tr("Каталог обоев","Wallpaper gallery"),key:"gallery",ico:"▧"},{name:root.tr("Предпросмотр ПК","PC desktop preview"),key:"desktop",ico:"▣"},{name:root.tr("Фоны и эффекты","Background effects"),key:"effects",ico:"✺"},{name:root.tr("Сцены","Scenes"),key:"scenes",ico:"✧"},{name:root.tr("Цветовая студия","Color Studio"),key:"color",ico:"◉"},{name:root.tr("Пресеты","Presets"),key:"presets",ico:"▦"},{name:root.tr("Погода","Weather"),key:"weather",ico:"☼"},{name:root.tr("Аудио","Audio Reactive"),key:"audio",ico:"♫"},{name:root.tr("Редактор шейдеров","Shader Lab"),key:"shader",ico:"⌘"},{name:root.tr("Мониторы","Displays"),key:"displays",ico:"▣"},{name:root.tr("Виджеты","Widgets"),key:"widgets",ico:"▦"},{name:root.tr("Макет виджетов","Widget layout"),key:"widget-layout",ico:"▤"}, {name:root.tr("Внешний вид","Appearance"),key:"appearance",ico:"◐"}, {name:root.tr("Уведомления","Notifications"),key:"notifications",ico:"◉"}, {name:root.tr("Продуктивность","Productivity"),key:"productivity",ico:"✦"}]
-                            delegate: Rectangle {
-                                required property var modelData
-                                Layout.fillWidth: true; height: appSettings.uiDensity === "compact" ? 38 : appSettings.uiDensity === "spacious" ? 50 : 44; radius: 12
-                                color: root.activePage===modelData.key?Qt.rgba(root.themeAccent.r,root.themeAccent.g,root.themeAccent.b,0.22):"transparent"
-                                Row { anchors.fill: parent; anchors.leftMargin: 13; spacing: 12
-                                    Text { text: modelData.ico; color: root.activePage===modelData.key?root.themeAccent:"#8293ad"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 17 }
-                                    Text { text: modelData.name; color: root.activePage===modelData.key?"#f1f6ff":"#9aa9c0"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 13 }
-                                    Rectangle {
-                                        visible: modelData.key === "notifications" && notificationManager.unreadCount > 0
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: unreadBadge.implicitWidth + 10; height: 18; radius: 8; color: "#d45d82"
-                                        Text { id: unreadBadge; anchors.centerIn: parent; text: notificationManager.unreadCount > 99 ? "99+" : notificationManager.unreadCount; color: "#ffffff"; font.pixelSize: 9; font.bold: true }
+                        ScrollView {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            clip: true
+                            ScrollBar.vertical.policy: ScrollBar.AsNeeded
+                            ColumnLayout {
+                                width: parent.width
+                                spacing: 7
+                            Repeater {
+                                model: [{name:root.tr("Обзор","Overview"),key:"studio",ico:"◈"},{name:root.tr("Каталог обоев","Wallpaper gallery"),key:"gallery",ico:"▧"},{name:root.tr("Предпросмотр ПК","PC desktop preview"),key:"desktop",ico:"▣"},{name:root.tr("Фоны и эффекты","Background effects"),key:"effects",ico:"✺"},{name:root.tr("Сцены","Scenes"),key:"scenes",ico:"✧"},{name:root.tr("Цветовая студия","Color Studio"),key:"color",ico:"◉"},{name:root.tr("Пресеты","Presets"),key:"presets",ico:"▦"},{name:root.tr("Погода","Weather"),key:"weather",ico:"☼"},{name:root.tr("Аудио","Audio Reactive"),key:"audio",ico:"♫"},{name:root.tr("Редактор шейдеров","Shader Lab"),key:"shader",ico:"⌘"},{name:root.tr("Мониторы","Displays"),key:"displays",ico:"▣"},{name:root.tr("Виджеты","Widgets"),key:"widgets",ico:"▦"},{name:root.tr("Макет виджетов","Widget layout"),key:"widget-layout",ico:"▤"}, {name:root.tr("Внешний вид","Appearance"),key:"appearance",ico:"◐"}, {name:root.tr("Уведомления","Notifications"),key:"notifications",ico:"◉"}, {name:root.tr("Продуктивность","Productivity"),key:"productivity",ico:"✦"}]
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    Layout.fillWidth: true; height: appSettings.uiDensity === "compact" ? 38 : appSettings.uiDensity === "spacious" ? 50 : 44; radius: 12
+                                    color: root.activePage===modelData.key?Qt.rgba(root.themeAccent.r,root.themeAccent.g,root.themeAccent.b,0.22):"transparent"
+                                    Row { anchors.fill: parent; anchors.leftMargin: 13; spacing: 12
+                                        Text { text: modelData.ico; color: root.activePage===modelData.key?root.themeAccent:"#8293ad"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 17 }
+                                        Text { text: modelData.name; color: root.activePage===modelData.key?"#f1f6ff":"#9aa9c0"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 13 }
+                                        Rectangle {
+                                            visible: modelData.key === "notifications" && notificationManager.unreadCount > 0
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: unreadBadge.implicitWidth + 10; height: 18; radius: 8; color: "#d45d82"
+                                            Text { id: unreadBadge; anchors.centerIn: parent; text: notificationManager.unreadCount > 99 ? "99+" : notificationManager.unreadCount; color: "#ffffff"; font.pixelSize: 9; font.bold: true }
+                                        }
                                     }
+                                    MouseArea { anchors.fill: parent; onClicked: root.activePage=modelData.key }
                                 }
-                                MouseArea { anchors.fill: parent; onClicked: root.activePage=modelData.key }
+                            }
+    
                             }
                         }
-                        Item { Layout.fillHeight: true }
+                        Item { Layout.preferredHeight: 4 }
                         Rectangle { Layout.fillWidth: true; height: 1; color: "#26344a" }
                         Rectangle { Layout.fillWidth: true; height: 48; radius: 12; color: "#1c2a40"
                             Row { anchors.centerIn: parent; spacing: 9; Text { text:"⚙"; color:"#a8c9ff" } Text { text:root.tr("Настройки интерфейса","Interface settings"); color:"#d7e4f7"; font.pixelSize:12 } }
