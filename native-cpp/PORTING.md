@@ -11,7 +11,7 @@ The original Electron implementation is retained as a behavioral reference. Port
 | 12 built-in presets and user presets | C++ preset repository + JSON | Partial: custom presets save/load/delete scene, theme, color and material settings in JSON; full visual preset parity pending |
 | Color Studio and lighting controls | C++ view model + QML | Partial: persisted base-color palette plus live metalness/roughness sliders; full HSV/light-direction editor pending |
 | Weather, aurora, rain, snow, fog, rays | Native particle/material systems | Partial: animated rain/snow overlays and fog/aurora atmosphere toggles are wired and persisted; volumetric effects and sun rays pending |
-| Audio-reactive rendering / Now Playing | Windows Core Audio + media session APIs | Pending |
+| Audio-reactive rendering | Qt Multimedia audio input + radix-2 FFT | Partial: bass/mid/high bands from the default Windows input device drive the 3D sphere; system playback requires Stereo Mix or another loopback input |\n| Now Playing metadata | Windows media session APIs | Pending |
 | Multi-monitor detection and target selection | QGuiApplication + QScreen + QML | Partial: enumerates connected displays, primary status, resolution and geometry; live wallpaper hosting / WorkerW pending |
 | Multi-monitor live wallpaper / WorkerW | Win32 WorkerW host + per-display Qt Quick 3D windows | Partial: start selected/all displays and stop all; Windows desktop parenting is implemented but needs interactive testing on real Windows desktop configurations |
 | Auto-pause games, idle and battery behavior | Win32 process/power notifications | Pending |
