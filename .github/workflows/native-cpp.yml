@@ -42,12 +42,12 @@ jobs:
           if ($process.HasExited) {
             throw "poidester exited during startup (exit code $($process.ExitCode)). Check the QML diagnostics in the application log."
           }
-          $log = Join-Path $env:LOCALAPPDATA "Poidester\poidester\logs\Poidester.log"
-          if (!(Test-Path $log)) {
+          $logFile = Get-ChildItem -Path $env:LOCALAPPDATA -Filter "Poidester.log" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (!$logFile) {
             Stop-Process -Id $process.Id -Force
-            throw "Startup log was not created: $log"
+            throw "Poidester.log was not created under LOCALAPPDATA."
           }
-          $contents = Get-Content $log -Raw
+          $contents = Get-Content $logFile.FullName -Raw
           if ($contents -notmatch "poidester startup complete; main window visible: True") {
             Stop-Process -Id $process.Id -Force
             throw "The main window did not report a successful visible startup. Log: $contents"
