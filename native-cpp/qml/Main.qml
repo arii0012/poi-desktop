@@ -914,6 +914,7 @@ ApplicationWindow {
                                 accent: root.themeAccent
                                 panel: root.themeCard
                                 borderColor: root.themeBorder
+                                cornerRadius: appSettings.cornerRadius
                                 scenes: root.scenes
                                 selectedScene: root.activeScene
                                 onSceneChosen: function(scene) {
@@ -929,6 +930,7 @@ ApplicationWindow {
                                 accent: root.themeAccent
                                 surface: root.themeCard
                                 borderColor: root.themeBorder
+                                cornerRadius: appSettings.cornerRadius
                                 frameRate: root.previewFps
                             }
                             DesktopPreview {
@@ -948,6 +950,7 @@ ApplicationWindow {
                                 borderColor: root.themeBorder
                                 textColor: "#f2f6ff"
                                 mutedColor: "#91a3bd"
+                                cornerRadius: appSettings.cornerRadius
                                 monitorData: systemMonitor
                                 frameRate: root.previewFps
                                 musicData: nowPlaying
@@ -1007,6 +1010,7 @@ ApplicationWindow {
                                 accent: root.themeAccent
                                 surface: root.themeCard
                                 borderColor: root.themeBorder
+                                cornerRadius: appSettings.cornerRadius
                             }
                         }
                         Rectangle {
