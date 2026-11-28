@@ -53,7 +53,7 @@ This is useful when reporting startup, QML or graphics-backend problems.
 
 ## Current native features
 
-- Frameless Qt Quick desktop UI, themes, RU/EN selector and window controls
+- Frameless Qt Quick desktop UI with seven selectable palettes (Liquid Glass, Midnight, Aurora, Neon Pulse, Minimal, Sunset Ember, Arctic), animated theme selection, RU/EN selector and window controls
 - Qt Quick 3D preview scenes and weather overlays
 - Persistent scene settings, custom JSON preset import/export and image texture import
 - Audio input and Windows WASAPI playback-loopback analysis (bass / mid / high) driving the 3D preview
