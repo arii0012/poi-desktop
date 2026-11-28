@@ -463,11 +463,8 @@ ApplicationWindow {
                     } else if (status === RuntimeLoader.Error) {
                         root.importedModelStatus = "error"
                         root.importedModelError = errorString
-                    } else if (status === RuntimeLoader.Loading) {
-                        root.importedModelStatus = "loading"
-                        root.importedModelError = ""
                     } else {
-                        root.importedModelStatus = "empty"
+                        root.importedModelStatus = appSettings.customModelUrl.length > 0 ? "loading" : "empty"
                         root.importedModelError = ""
                     }
                 }
