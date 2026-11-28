@@ -7,7 +7,12 @@ Item {
     property string language: "ru"
     property color accent: "#78a8ff"
     property bool editMode: false
+    property bool orbitMode: false
+    property real orbitPhase: 0
     property string selectedPath: ""
+    property string selectedName: ""
+    property string shortcutStatus: ""
+    Timer { interval: 34; repeat: true; running: root.visible && root.orbitMode; onTriggered: root.orbitPhase = (root.orbitPhase + 0.8) % 360 }
     function tr(ru,en) { return language === "ru" ? ru : en }
     function initials(name) {
         const words = name.trim().split(/\s+/)
@@ -27,6 +32,7 @@ Item {
                     Text { text: root.tr("Дважды нажми на ярлык, чтобы открыть приложение. Список берётся из меню «Пуск».","Double-click a shortcut to launch it. Apps are discovered from the Windows Start Menu."); color: "#9badc8"; font.pixelSize: 10 }
                 }
                 Item { Layout.fillWidth: true }
+                Button { text: root.orbitMode ? root.tr("Сетка","Grid") : root.tr("Орбита 3D","3D orbit"); onClicked: root.orbitMode = !root.orbitMode }
                 Button { text: root.editMode ? root.tr("Готово","Done") : root.tr("Настроить значки","Configure icons"); onClicked: root.editMode = !root.editMode }
             }
             Item {
@@ -52,6 +58,7 @@ Item {
                             id: appGrid
                             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: taskbar.top
                             anchors.margins: 16; anchors.topMargin: 56; cellWidth: 94; cellHeight: 90; clip: true
+                            visible: !root.orbitMode
                             model: root.editMode ? systemIntegration.allDesktopApplications : systemIntegration.desktopApplications
                             delegate: Item {
                                 required property var modelData
@@ -66,15 +73,43 @@ Item {
                                 Text { anchors.top: parent.top; anchors.topMargin: 54; anchors.horizontalCenter: parent.horizontalCenter; width: parent.width-5; text: modelData.name; color: "#eef4ff"; font.pixelSize: 9; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight }
                                 MouseArea {
                                     anchors.fill: parent; hoverEnabled: true
-                                    onEntered: root.selectedPath = modelData.path
+                                    onEntered: { root.selectedPath = modelData.path; root.selectedName = modelData.name }
                                     onClicked: {
                                         if (root.editMode) systemIntegration.setDesktopApplicationVisible(modelData.path, !modelData.visible)
-                                        else root.selectedPath = modelData.path
+                                        else { root.selectedPath = modelData.path; root.selectedName = modelData.name }
                                     }
                                     onDoubleClicked: if (!root.editMode) systemIntegration.launchDesktopApplication(modelData.path)
                                 }
                             }
-                            Text {
+                            Repeater {
+                            model: root.orbitMode ? (root.editMode ? systemIntegration.allDesktopApplications : systemIntegration.desktopApplications).slice(0,8) : []
+                            delegate: Item {
+                                required property var modelData
+                                required property int index
+                                width: 58; height: 66
+                                x: screen.width/2 + Math.cos((root.orbitPhase + index*45) * Math.PI/180) * screen.width*0.31 - width/2
+                                y: screen.height/2 + Math.sin((root.orbitPhase + index*45) * Math.PI/180) * screen.height*0.27 - height/2
+                                z: Math.round(y)
+                                scale: 0.82 + (Math.sin((root.orbitPhase + index*45) * Math.PI/180)+1)*0.12
+                                Rectangle {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    width: 42; height: 42; radius: 14
+                                    color: modelData.visible === false ? "#354052" : Qt.rgba(root.accent.r,root.accent.g,root.accent.b,0.28)
+                                    border.color: root.accent
+                                    Text { anchors.centerIn: parent; text: root.initials(modelData.name); color: "#f3f7ff"; font.pixelSize: 12; font.bold: true }
+                                }
+                                Text { anchors.top: parent.top; anchors.topMargin: 45; anchors.horizontalCenter: parent.horizontalCenter; width: parent.width; text: modelData.name; color: "#f0f5ff"; font.pixelSize: 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        if (root.editMode) systemIntegration.setDesktopApplicationVisible(modelData.path, !modelData.visible)
+                                        else { root.selectedPath = modelData.path; root.selectedName = modelData.name }
+                                    }
+                                    onDoubleClicked: if (!root.editMode) systemIntegration.launchDesktopApplication(modelData.path)
+                                }
+                            }
+                        }
+                        Text {
                                 anchors.centerIn: parent; visible: appGrid.count === 0; width: parent.width*0.7
                                 text: root.tr("Ярлыки не найдены. Добавь программы в меню «Пуск» или проверь настройки.","No Start Menu shortcuts found. Add shortcuts to Start Menu or check Windows settings.")
                                 color: "#d0dbee"; font.pixelSize: 12; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
@@ -99,7 +134,13 @@ Item {
             }
             RowLayout {
                 Layout.fillWidth: true
-                Text { text: root.editMode ? root.tr("Нажимай на значки, чтобы скрыть или вернуть их на рабочий стол.","Click icons to hide or restore them on the desktop.") : root.tr("Это интерактивный макет ПК, а не отдельный виртуальный компьютер.","This is an interactive PC desktop mock-up, not a separate virtual machine."); color: "#91a4c0"; font.pixelSize: 10; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                ColumnLayout {
+                    Layout.fillWidth: true; spacing: 3
+                    Text { text: root.editMode ? root.tr("Нажимай на значки, чтобы скрыть или вернуть их в макет.","Click icons to hide or restore them in this preview.") : root.tr("Двойной щелчок запускает ярлык. Добавление на настоящий рабочий стол — только по кнопке ниже.","Double-click launches a shortcut. Adding it to the real desktop requires the button below."); color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap }
+                    Text { visible: root.shortcutStatus.length > 0; text: root.shortcutStatus; color: "#8ce0b4"; font.pixelSize: 9 }
+                }
+                Button { visible: root.selectedPath.length > 0 && !root.editMode; text: root.tr("Добавить на рабочий стол","Add to Windows desktop"); onClicked: root.shortcutStatus = systemIntegration.addDesktopShortcut(root.selectedPath) ? root.tr("Ярлык создан на рабочем столе Windows.","Shortcut created on the Windows desktop.") : root.tr("Не удалось создать ярлык или он уже существует.","Could not create shortcut or it already exists.") }
+                Button { visible: root.selectedPath.length > 0 && !root.editMode; text: root.tr("Убрать","Remove"); onClicked: root.shortcutStatus = systemIntegration.removeDesktopShortcut(root.selectedPath) ? root.tr("Ярлык CodeWall удалён.","CodeWall shortcut removed.") : root.tr("Нет ярлыка, созданного CodeWall.","No CodeWall-created shortcut found.") }
                 Text { text: root.tr("Ярлыков: ","Shortcuts: ") + systemIntegration.desktopApplications.length; color: root.accent; font.pixelSize: 10; font.bold: true }
             }
         }
