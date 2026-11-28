@@ -4,6 +4,7 @@
 #include <QAudioFormat>
 #include <QByteArray>
 #include <QVector>
+#include <QString>
 
 class QAudioSource;
 class QIODevice;
