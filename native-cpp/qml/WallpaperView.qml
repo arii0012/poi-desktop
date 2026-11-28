@@ -17,7 +17,8 @@ Window {
         environment: ExtendedSceneEnvironment {
             backgroundMode: SceneEnvironment.Color
             clearColor: "#070b18"
-            antialiasingMode: appSettings.performance === "eco" ? SceneEnvironment.NoAA : SceneEnvironment.MSAA
+            lightProbe: appSettings.environmentMapUrl.length > 0 ? wallpaperEnvironmentTexture : null
+            antialiasingMode: appSettings.performance === "eco" ? SceneEnvironment.NoAA : appSettings.performance === "ultra" ? SceneEnvironment.MSAA : SceneEnvironment.SSAA
             glowEnabled: appSettings.postGlowEnabled && appSettings.performance !== "eco"
             glowBloom: 0.32
             glowIntensity: appSettings.postGlowIntensity
@@ -30,6 +31,8 @@ Window {
             adjustmentSaturation: 1.18
             adjustmentContrast: 1.06
         }
+        Texture { id: wallpaperEnvironmentTexture; source: appSettings.environmentMapUrl }
+        Texture { id: wallpaperSceneTexture; source: appSettings.sceneTextureUrl }
         PerspectiveCamera {
             id: camera
             position: Qt.vector3d(0, 0, 520)
@@ -44,9 +47,10 @@ Window {
             visible: appSettings.currentScene === "PBR Sphere" || appSettings.currentScene === "Planet" || appSettings.currentScene === "Ocean"
             scale: appSettings.currentScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : appSettings.currentScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(2.1, 2.1, 2.1)
             materials: PrincipledMaterial {
-                baseColor: appSettings.currentScene === "Ocean" ? "#167ebc" : appSettings.currentScene === "Planet" ? "#368c64" : "#527fe8"
-                metalness: 0.45
-                roughness: 0.24
+                baseColor: appSettings.currentScene === "Ocean" ? "#167ebc" : appSettings.currentScene === "Planet" ? "#368c64" : appSettings.sceneColor
+                baseColorMap: featureFlags.isEnabled("scene-texture") && appSettings.sceneTextureUrl.length > 0 ? wallpaperSceneTexture : null
+                metalness: appSettings.sceneMetalness
+                roughness: appSettings.sceneRoughness
             }
             NumberAnimation on eulerRotation.y {
                 from: 0
