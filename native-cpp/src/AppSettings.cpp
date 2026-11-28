@@ -212,9 +212,37 @@ bool AppSettings::importModel() {
         tr("3D models (*.glb *.gltf)"));
     if (fileName.isEmpty()) return false;
     const QFileInfo info(fileName);
-    if ((info.suffix().compare(QStringLiteral("glb"), Qt::CaseInsensitive) != 0 && info.suffix().compare(QStringLiteral("gltf"), Qt::CaseInsensitive) != 0) || !info.isFile())
+    const QString suffix = info.suffix().toLower();
+    if ((suffix != QStringLiteral("glb") && suffix != QStringLiteral("gltf")) ||
+        !info.isFile() || info.size() < 20 || info.size() > 512LL * 1024 * 1024)
         return false;
-    const QString url = QUrl::fromLocalFile(info.absoluteFilePath()).toString();
+
+    QFile modelFile(info.absoluteFilePath());
+    if (!modelFile.open(QIODevice::ReadOnly))
+        return false;
+    if (suffix == QStringLiteral("glb")) {
+        const QByteArray header = modelFile.read(12);
+        if (header.size() != 12 || header.left(4) != QByteArrayLiteral("glTF"))
+            return false;
+        const auto readU32 = [&header](int offset) {
+            const auto *p = reinterpret_cast<const uchar *>(header.constData() + offset);
+            return quint32(p[0]) | (quint32(p[1]) << 8) | (quint32(p[2]) << 16) | (quint32(p[3]) << 24);
+        };
+        if (readU32(4) != 2 || readU32(8) != quint32(info.size()))
+            return false;
+    } else {
+        if (info.size() > 64LL * 1024 * 1024)
+            return false;
+        QJsonParseError parseError;
+        const QJsonDocument document = QJsonDocument::fromJson(modelFile.readAll(), &parseError);
+        if (parseError.error != QJsonParseError::NoError || !document.isObject() ||
+            document.object().value(QStringLiteral("asset")).toObject().value(QStringLiteral("version")).toString() != QStringLiteral("2.0"))
+            return false;
+    }
+    const QString canonicalPath = info.canonicalFilePath();
+    if (canonicalPath.isEmpty())
+        return false;
+    const QString url = QUrl::fromLocalFile(canonicalPath).toString();
     if (url == customModelUrl()) return true;
     m_settings.setValue("models/customModelUrl", url);
     emit appearanceChanged();
