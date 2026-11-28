@@ -66,4 +66,4 @@ if(_qt_core_dll)
 endif()
 install(TARGETS poidester RUNTIME DESTINATION bin)
 
-qt_add_resources(poidester poidester_branding PREFIX "/" FILES assets/poidester-avatar.svg assets/models/poidester-sofa.gltf assets/models/poidester-armchair.gltf assets/models/poidester-coffee-table.gltf assets/models/poidester-desk-lamp.gltf assets/models/poidester-plant.gltf)
+qt_add_resources(poidester poidester_branding PREFIX "/" FILES assets/poidester-avatar.svg assets/models/poidester-sofa.gltf assets/models/poidester-armchair.gltf assets/models/poidester-coffee-table.gltf assets/models/poidester-desk-lamp.gltf assets/models/poidester-plant.gltf assets/models/poidester-bookshelf.gltf assets/models/poidester-floor-speaker.gltf assets/models/poidester-bar-stool.gltf assets/models/poidester-vase.gltf)
