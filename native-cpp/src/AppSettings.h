@@ -63,6 +63,7 @@ public:
     QColor sceneColor() const;
     void setSceneColor(const QColor &value);
     QVariantList userPresets() const;
+    Q_INVOKABLE bool chooseAccentColor();
     Q_INVOKABLE bool savePreset(const QString &name, const QString &scene, const QString &theme, const QColor &color, double metalness, double roughness, bool rain, bool snow, bool fog, bool aurora);
     Q_INVOKABLE void removePreset(int index);
     Q_INVOKABLE bool exportPresets();
