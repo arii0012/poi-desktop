@@ -57,7 +57,7 @@ Item {
                     Column {
                         anchors.centerIn: parent; spacing: 0
                         Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.frameRate; color: "#f4f7ff"; font.pixelSize: 24; font.bold: true }
-                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: "FPS"; color: "#90a3c0"; font.pixelSize: 9; font.bold: true; letterSpacing: 1.2 }
+                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: "FPS"; color: "#90a3c0"; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.2 }
                     }
                     Text { anchors.bottom: parent.bottom; anchors.bottomMargin: 8; anchors.horizontalCenter: parent.horizontalCenter; text: root.tr("Частота кадров","Frame rate"); color: "#7f93b2"; font.pixelSize: 9 }
                 }
