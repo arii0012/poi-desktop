@@ -1,4 +1,10 @@
 #include "AppSettings.h"
+#include <QDir>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QStandardPaths>
 AppSettings::AppSettings(QObject *parent) : QObject(parent), m_settings("CodeWall", "CodeWall3D") {}
 QString AppSettings::theme() const { return m_settings.value("interface/theme", "liquid").toString(); }
 void AppSettings::setTheme(const QString &v) { if (v == theme()) return; m_settings.setValue("interface/theme", v); emit themeChanged(); }
@@ -18,3 +24,55 @@ void AppSettings::setWeatherAurora(bool v) { if (v == weatherAurora()) return; m
 
 QColor AppSettings::sceneColor() const { return m_settings.value("scene/color", QColor("#477be9")).value<QColor>(); }
 void AppSettings::setSceneColor(const QColor &v) { if (v == sceneColor()) return; m_settings.setValue("scene/color", v); emit sceneColorChanged(); }
+
+
+namespace {
+QString presetStorePath() {
+    const QString directory = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QDir().mkpath(directory);
+    return directory + "/presets.json";
+}
+QJsonArray readPresetArray() {
+    QFile file(presetStorePath());
+    if (!file.open(QIODevice::ReadOnly)) return {};
+    const QJsonDocument document = QJsonDocument::fromJson(file.readAll());
+    return document.isArray() ? document.array() : QJsonArray{};
+}
+bool writePresetArray(const QJsonArray &presets) {
+    QFile file(presetStorePath());
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
+    return file.write(QJsonDocument(presets).toJson(QJsonDocument::Indented)) >= 0;
+}
+}
+
+QVariantList AppSettings::userPresets() const {
+    QVariantList result;
+    const QJsonArray presets = readPresetArray();
+    for (const QJsonValue &value : presets) {
+        if (value.isObject()) result.append(value.toObject().toVariantMap());
+    }
+    return result;
+}
+
+bool AppSettings::savePreset(const QString &name, const QString &scene, const QString &theme, const QColor &color) {
+    const QString cleanName = name.trimmed();
+    if (cleanName.isEmpty() || cleanName.size() > 48 || scene.isEmpty() || !color.isValid()) return false;
+    QJsonArray presets = readPresetArray();
+    if (presets.size() >= 100) return false;
+    QJsonObject preset;
+    preset.insert("name", cleanName);
+    preset.insert("scene", scene);
+    preset.insert("theme", theme);
+    preset.insert("color", color.name(QColor::HexArgb));
+    presets.append(preset);
+    if (!writePresetArray(presets)) return false;
+    emit userPresetsChanged();
+    return true;
+}
+
+void AppSettings::removePreset(int index) {
+    QJsonArray presets = readPresetArray();
+    if (index < 0 || index >= presets.size()) return;
+    presets.removeAt(index);
+    if (writePresetArray(presets)) emit userPresetsChanged();
+}
