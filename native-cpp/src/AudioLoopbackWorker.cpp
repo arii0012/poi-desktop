@@ -100,8 +100,11 @@ void AudioLoopbackWorker::run() {
             if (FAILED(hr)) { emit captureFailed(tr("Could not read the WASAPI buffer.")); m_stop = true; break; }
             std::vector<float> mono(frames, 0.0f);
             if (!(flags & AUDCLNT_BUFFERFLAGS_SILENT) && !buffer) {
-                capture->ReleaseBuffer(frames);
-                emit captureFailed(tr("WASAPI returned an empty buffer for a non-silent packet."));
+                const HRESULT releaseResult = capture->ReleaseBuffer(frames);
+                if (FAILED(releaseResult))
+                    emit captureFailed(tr("Could not release the invalid WASAPI capture buffer."));
+                else
+                    emit captureFailed(tr("WASAPI returned an empty buffer for a non-silent packet."));
                 m_stop = true;
                 break;
             }
