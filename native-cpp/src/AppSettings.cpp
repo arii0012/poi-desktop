@@ -8,6 +8,7 @@
 #include <QStandardPaths>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QJsonValue>
 #include <QUrl>
 AppSettings::AppSettings(QObject *parent) : QObject(parent), m_settings("CodeWall", "CodeWall3D") {
     m_historyTimer.setSingleShot(true);
@@ -98,6 +99,65 @@ bool AppSettings::savePreset(const QString &name, const QString &scene, const QS
     preset.insert("aurora", aurora);
     presets.append(preset);
     if (!writePresetArray(presets)) return false;
+    emit userPresetsChanged();
+    return true;
+}
+
+
+bool AppSettings::exportPresets() {
+    const QString fileName = QFileDialog::getSaveFileName(
+        nullptr, tr("Export presets"), QStringLiteral("CodeWall3D-presets.json"),
+        tr("CodeWall preset files (*.json)")
+    );
+    if (fileName.isEmpty()) return false;
+    QJsonObject root;
+    root.insert("format", QStringLiteral("CodeWall3D-Presets"));
+    root.insert("version", 1);
+    root.insert("presets", readPresetArray());
+    QSaveFile file(fileName);
+    if (!file.open(QIODevice::WriteOnly)) return false;
+    const QByteArray data = QJsonDocument(root).toJson(QJsonDocument::Indented);
+    if (file.write(data) != data.size()) { file.cancelWriting(); return false; }
+    return file.commit();
+}
+
+bool AppSettings::importPresets() {
+    const QString fileName = QFileDialog::getOpenFileName(
+        nullptr, tr("Import presets"), QString(), tr("CodeWall preset files (*.json)")
+    );
+    if (fileName.isEmpty()) return false;
+    QFile file(fileName);
+    if (!file.open(QIODevice::ReadOnly) || file.size() > 2 * 1024 * 1024) return false;
+    QJsonParseError parseError;
+    const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &parseError);
+    if (parseError.error != QJsonParseError::NoError || !document.isObject()) return false;
+    const QJsonObject root = document.object();
+    if (root.value("format").toString() != QStringLiteral("CodeWall3D-Presets") ||
+        root.value("version").toInt(-1) != 1 || !root.value("presets").isArray()) return false;
+    const QJsonArray imported = root.value("presets").toArray();
+    if (imported.size() > 100) return false;
+    QJsonArray validated;
+    for (const QJsonValue &entry : imported) {
+        if (!entry.isObject()) return false;
+        const QJsonObject p = entry.toObject();
+        const QString name = p.value("name").toString().trimmed();
+        const QString scene = p.value("scene").toString();
+        const QString theme = p.value("theme").toString();
+        const QColor color(p.value("color").toString());
+        const QJsonValue metal = p.value("metalness");
+        const QJsonValue rough = p.value("roughness");
+        if (name.isEmpty() || name.size() > 48 || scene.isEmpty() || scene.size() > 64 ||
+            theme.isEmpty() || theme.size() > 64 || !color.isValid() ||
+            !metal.isDouble() || !rough.isDouble() ||
+            !p.value("rain").isBool() || !p.value("snow").isBool() ||
+            !p.value("fog").isBool() || !p.value("aurora").isBool()) return false;
+        const double metalness = metal.toDouble();
+        const double roughness = rough.toDouble();
+        if (!qIsFinite(metalness) || !qIsFinite(roughness) ||
+            metalness < 0.0 || metalness > 1.0 || roughness < 0.02 || roughness > 1.0) return false;
+        validated.append(p);
+    }
+    if (!writePresetArray(validated)) return false;
     emit userPresetsChanged();
     return true;
 }

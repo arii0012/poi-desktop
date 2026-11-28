@@ -25,6 +25,7 @@ ApplicationWindow {
     property bool scenePaused: previewPaused || autoPaused
     property var presets: ["Cosmic Sphere", "Ocean Dusk", "Aurora Night", "Event Horizon", "Cyber Glitch", "Forest Planet", "Autumn Drift", "Golden Hour", "Minimal", "Neuro Tunnel", "Snow Calm", "Party Reactive"]
     property bool settingsOpen: false
+    property string presetIoMessage: ""
     property string wallpaperError: ""
     property var scenes: ["PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel"]
     property var themes: ["Liquid Glass", "Midnight", "Aurora", "Neon Pulse", "Minimal"]
@@ -682,6 +683,32 @@ ApplicationWindow {
                                         if (appSettings.savePreset(customPresetName.text, root.activeScene, appSettings.theme, appSettings.sceneColor, appSettings.sceneMetalness, appSettings.sceneRoughness, appSettings.weatherRain, appSettings.weatherSnow, appSettings.weatherFog, appSettings.weatherAurora))
                                             customPresetName.clear();
                                     }
+                                }
+                                RowLayout {
+                                    visible:root.activePage === "presets"
+                                    Layout.fillWidth:true
+                                    Button {
+                                        Layout.fillWidth:true
+                                        text:"Import JSON"
+                                        onClicked: root.presetIoMessage = appSettings.importPresets()
+                                            ? root.tr("Пресеты импортированы","Presets imported")
+                                            : root.tr("Импорт отменён или файл некорректен","Import cancelled or file invalid")
+                                    }
+                                    Button {
+                                        Layout.fillWidth:true
+                                        text:"Export JSON"
+                                        onClicked: root.presetIoMessage = appSettings.exportPresets()
+                                            ? root.tr("Пресеты экспортированы","Presets exported")
+                                            : root.tr("Экспорт отменён или не удался","Export cancelled or failed")
+                                    }
+                                }
+                                Text {
+                                    visible:root.activePage === "presets" && root.presetIoMessage.length > 0
+                                    Layout.fillWidth:true
+                                    text:root.presetIoMessage
+                                    color:"#8fb6e8"
+                                    font.pixelSize:10
+                                    wrapMode:Text.WordWrap
                                 }
                                 Repeater {
                                     visible:root.activePage !== "weather" && root.activePage !== "color"
