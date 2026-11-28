@@ -220,7 +220,7 @@ bool AppSettings::importModel() {
 
 
 QString AppSettings::currentScene() const {
-    static const QStringList allowed{"PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Imported Model", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
+    static const QStringList allowed{"PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa", "Imported Model", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
     const QString stored = m_settings.value("scene/current", "PBR Sphere").toString();
     return allowed.contains(stored) ? stored : QStringLiteral("PBR Sphere");
 }
