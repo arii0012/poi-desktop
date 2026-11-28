@@ -73,7 +73,12 @@ Item {
                         {id:"gradient",title:"Moving gradient",ru:"Движущийся градиент",desc:"Мягкая цветовая подложка медленно меняется.",icon:"◒"},
                         {id:"stars",title:"Shooting stars",ru:"Падающие звёзды",desc:"Светящиеся следы пересекают пространство.",icon:"✦"},
                         {id:"zigzag",title:"Zigzag waves",ru:"Волны-зигзаги",desc:"Тонкие волны создают глубину и движение.",icon:"〰"},
-                        {id:"cursorGlow",title:"Glow cursor",ru:"Свечение курсора",desc:"Мягкое свечение следует за указателем.",icon:"◎"}
+                        {id:"cursorGlow",title:"Glow cursor",ru:"Свечение курсора",desc:"Мягкое свечение следует за указателем.",icon:"◎"},
+                        {id:"plasma",title:"Plasma wave",ru:"Плазменные волны",desc:"Несколько ярких слоёв плазмы с плавным движением.",icon:"≋"},
+                        {id:"flux",title:"Flux lines",ru:"Потоки энергии",desc:"Тонкие световые нити образуют динамические потоки.",icon:"〰"},
+                        {id:"liquid",title:"Liquid ether",ru:"Жидкий эфир",desc:"Мягкие цветные световые облака движутся по экрану.",icon:"◉"},
+                        {id:"dotfield",title:"Luminous dot field",ru:"Световое поле точек",desc:"Пульсирующие точки реагируют на положение курсора.",icon:"⠿"},
+                        {id:"rings",title:"Magic rings",ru:"Магические кольца",desc:"Объёмные орбитальные кольца медленно вращаются.",icon:"◎"}
                     ]
                     delegate: Rectangle {
                         required property var modelData
@@ -88,7 +93,7 @@ Item {
                             ColumnLayout {
                                 Layout.fillWidth: true; spacing: 3
                                 Text { text: root.language === "ru" ? modelData.ru : modelData.title; color: "#eff4ff"; font.pixelSize: 12; font.bold: true }
-                                Text { text: modelData.desc; color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                                Text { text: root.language === "ru" ? modelData.desc : modelData.desc; color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                             }
                             Switch { checked: effectOn(modelData.id); onToggled: setEnabled(modelData.id, checked) }
                         }
@@ -106,21 +111,21 @@ Item {
                         text: root.tr("Космос","Cosmic")
                         onClicked: {
                             setEnabled("stars",true); setEnabled("beam",true); setEnabled("gradient",true)
-                            setEnabled("grid",false); setEnabled("boids",false); setEnabled("zigzag",false); setEnabled("cursorGlow",true)
+                            setEnabled("grid",false); setEnabled("boids",false); setEnabled("zigzag",false); setEnabled("cursorGlow",true); setEnabled("plasma",false); setEnabled("flux",false); setEnabled("liquid",true); setEnabled("dotfield",false); setEnabled("rings",true)
                         }
                     }
                     Button {
                         text: root.tr("Техно","Tech")
                         onClicked: {
                             setEnabled("grid",true); setEnabled("beam",true); setEnabled("zigzag",true)
-                            setEnabled("boids",true); setEnabled("stars",false); setEnabled("gradient",true); setEnabled("cursorGlow",true)
+                            setEnabled("boids",true); setEnabled("stars",false); setEnabled("gradient",true); setEnabled("cursorGlow",true); setEnabled("plasma",true); setEnabled("flux",true); setEnabled("liquid",false); setEnabled("dotfield",true); setEnabled("rings",false)
                         }
                     }
                     Button {
                         text: root.tr("Очистить","Clear")
                         onClicked: {
                             setEnabled("boids",false); setEnabled("beam",false); setEnabled("grid",false)
-                            setEnabled("gradient",false); setEnabled("stars",false); setEnabled("zigzag",false); setEnabled("cursorGlow",false)
+                            setEnabled("gradient",false); setEnabled("stars",false); setEnabled("zigzag",false); setEnabled("cursorGlow",false); setEnabled("plasma",false); setEnabled("flux",false); setEnabled("liquid",false); setEnabled("dotfield",false); setEnabled("rings",false)
                         }
                     }
                 }
