@@ -141,7 +141,13 @@ ApplicationWindow {
                 root.activeScene = "PBR Sphere"
         }
     }
-    Connections { target: wallpaperManager; function onOperationFailed(reason) { root.wallpaperError = reason } }
+    Connections {
+        target: wallpaperManager
+        function onOperationFailed(reason) {
+            root.wallpaperError = reason
+            notificationManager.addNotification("error", root.tr("Ошибка операции с обоями", "Wallpaper operation failed"), reason)
+        }
+    }
     FrameAnimation { id: renderFrameMeter; running: root.visible && root.visibility !== Window.Minimized }
     Shortcut {
         sequence: "Ctrl+H"
@@ -551,7 +557,7 @@ ApplicationWindow {
                         anchors.fill: parent; anchors.margins: 16; spacing: 10
                         Text { text: root.tr("РАБОЧЕЕ ПРОСТРАНСТВО","WORKSPACE"); color: "#657895"; font.pixelSize: 10; font.bold: true; Layout.bottomMargin: 8 }
                         Repeater {
-                            model: [{name:root.tr("Обзор","Overview"),key:"studio",ico:"◈"},{name:root.tr("Каталог обоев","Wallpaper gallery"),key:"gallery",ico:"▧"},{name:root.tr("Предпросмотр ПК","PC desktop preview"),key:"desktop",ico:"▣"},{name:root.tr("Фоны и эффекты","Background effects"),key:"effects",ico:"✺"},{name:root.tr("Сцены","Scenes"),key:"scenes",ico:"✧"},{name:root.tr("Цветовая студия","Color Studio"),key:"color",ico:"◉"},{name:root.tr("Пресеты","Presets"),key:"presets",ico:"▦"},{name:root.tr("Погода","Weather"),key:"weather",ico:"☼"},{name:root.tr("Аудио","Audio Reactive"),key:"audio",ico:"♫"},{name:root.tr("Редактор шейдеров","Shader Lab"),key:"shader",ico:"⌘"},{name:root.tr("Мониторы","Displays"),key:"displays",ico:"▣"},{name:root.tr("Виджеты","Widgets"),key:"widgets",ico:"▦"},{name:root.tr("Макет виджетов","Widget layout"),key:"widget-layout",ico:"▤"}, {name:root.tr("Внешний вид","Appearance"),key:"appearance",ico:"◐"}, {name:root.tr("Продуктивность","Productivity"),key:"productivity",ico:"✦"}]
+                            model: [{name:root.tr("Обзор","Overview"),key:"studio",ico:"◈"},{name:root.tr("Каталог обоев","Wallpaper gallery"),key:"gallery",ico:"▧"},{name:root.tr("Предпросмотр ПК","PC desktop preview"),key:"desktop",ico:"▣"},{name:root.tr("Фоны и эффекты","Background effects"),key:"effects",ico:"✺"},{name:root.tr("Сцены","Scenes"),key:"scenes",ico:"✧"},{name:root.tr("Цветовая студия","Color Studio"),key:"color",ico:"◉"},{name:root.tr("Пресеты","Presets"),key:"presets",ico:"▦"},{name:root.tr("Погода","Weather"),key:"weather",ico:"☼"},{name:root.tr("Аудио","Audio Reactive"),key:"audio",ico:"♫"},{name:root.tr("Редактор шейдеров","Shader Lab"),key:"shader",ico:"⌘"},{name:root.tr("Мониторы","Displays"),key:"displays",ico:"▣"},{name:root.tr("Виджеты","Widgets"),key:"widgets",ico:"▦"},{name:root.tr("Макет виджетов","Widget layout"),key:"widget-layout",ico:"▤"}, {name:root.tr("Внешний вид","Appearance"),key:"appearance",ico:"◐"}, {name:root.tr("Уведомления","Notifications"),key:"notifications",ico:"◉"}, {name:root.tr("Продуктивность","Productivity"),key:"productivity",ico:"✦"}]
                             delegate: Rectangle {
                                 required property var modelData
                                 Layout.fillWidth: true; height: appSettings.uiDensity === "compact" ? 38 : appSettings.uiDensity === "spacious" ? 50 : 44; radius: 12
@@ -559,6 +565,7 @@ ApplicationWindow {
                                 Row { anchors.fill: parent; anchors.leftMargin: 13; spacing: 12
                                     Text { text: modelData.ico; color: root.activePage===modelData.key?root.themeAccent:"#8293ad"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 17 }
                                     Text { text: modelData.name; color: root.activePage===modelData.key?"#f1f6ff":"#9aa9c0"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 13 }
+                                    Text { visible: modelData.key === "notifications" && notificationManager.unreadCount > 0; text: notificationManager.unreadCount > 99 ? "99+" : notificationManager.unreadCount; color: "#ffffff"; font.pixelSize: 9; font.bold: true; anchors.verticalCenter: parent.verticalCenter; leftPadding: 5; rightPadding: 5; height: 18; verticalAlignment: Text.AlignVCenter; background: Rectangle { radius: 8; color: "#d45d82" } }
                                 }
                                 MouseArea { anchors.fill: parent; onClicked: root.activePage=modelData.key }
                             }
@@ -578,7 +585,7 @@ ApplicationWindow {
                     RowLayout {
                         Layout.fillWidth: true
                         ColumnLayout { spacing: 4
-                            Text { text: root.activePage==="studio"?root.tr("Новый взгляд на рабочий стол","Your desktop, reimagined"):root.activePage==="gallery"?root.tr("Каталог живых обоев","Live wallpaper gallery"):root.activePage==="desktop"?root.tr("Предпросмотр рабочего стола ПК","PC desktop preview"):root.activePage==="effects"?root.tr("Фоны и эффекты","Background effects"):root.activePage==="color"?root.tr("Цветовая студия","Color Studio"):root.activePage==="presets"?root.tr("Пресеты","Presets"):root.activePage==="weather"?root.tr("Погода","Weather"):root.activePage==="shader"?root.tr("Редактор шейдеров","Shader Lab"):root.activePage==="displays"?root.tr("Мониторы","Displays"):root.activePage==="widgets"?root.tr("Виджеты рабочего стола","Desktop widgets"):root.activePage==="widget-layout"?root.tr("Редактор макета виджетов","Widget layout editor"):root.activePage==="appearance"?root.tr("Студия внешнего вида","Appearance studio"):root.activePage==="productivity"?root.tr("Твоё пространство","Your workspace"):root.tr("Сцены","Scenes"); color:"#f2f6ff"; font.pixelSize:25; font.bold:true }
+                            Text { text: root.activePage==="studio"?root.tr("Новый взгляд на рабочий стол","Your desktop, reimagined"):root.activePage==="gallery"?root.tr("Каталог живых обоев","Live wallpaper gallery"):root.activePage==="desktop"?root.tr("Предпросмотр рабочего стола ПК","PC desktop preview"):root.activePage==="effects"?root.tr("Фоны и эффекты","Background effects"):root.activePage==="color"?root.tr("Цветовая студия","Color Studio"):root.activePage==="presets"?root.tr("Пресеты","Presets"):root.activePage==="weather"?root.tr("Погода","Weather"):root.activePage==="shader"?root.tr("Редактор шейдеров","Shader Lab"):root.activePage==="displays"?root.tr("Мониторы","Displays"):root.activePage==="widgets"?root.tr("Виджеты рабочего стола","Desktop widgets"):root.activePage==="widget-layout"?root.tr("Редактор макета виджетов","Widget layout editor"):root.activePage==="appearance"?root.tr("Студия внешнего вида","Appearance studio"):root.activePage==="notifications"?root.tr("Центр уведомлений","Notification center"):root.activePage==="productivity"?root.tr("Твоё пространство","Your workspace"):root.tr("Сцены","Scenes"); color:"#f2f6ff"; font.pixelSize:25; font.bold:true }
                             Text { text:root.tr("Создавайте 3D-сцены и живые обои","Create immersive scenes and live wallpapers"); color:"#8393ad"; font.pixelSize:12 }
                         }
                         Item { Layout.fillWidth:true }
@@ -595,7 +602,7 @@ ApplicationWindow {
                                 ? Qt.rgba(root.themeSurface.r,root.themeSurface.g,root.themeSurface.b,0.20)
                                 : root.themePanel
                             opacity:1.0; border.color:root.themeBorder
-                            ColumnLayout { anchors.fill:parent; anchors.margins:18; spacing:14; visible:root.activePage !== "widgets" && root.activePage !== "gallery" && root.activePage !== "effects" && root.activePage !== "desktop" && root.activePage !== "widget-layout" && root.activePage !== "appearance"
+                            ColumnLayout { anchors.fill:parent; anchors.margins:18; spacing:14; visible:root.activePage !== "widgets" && root.activePage !== "gallery" && root.activePage !== "effects" && root.activePage !== "desktop" && root.activePage !== "widget-layout" && root.activePage !== "appearance" && root.activePage !== "notifications"
                                 RowLayout { Layout.fillWidth:true
                                     Text { text:root.tr("ПРЕДПРОСМОТР","LIVE PREVIEW"); color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.5 }
                                     Item { Layout.fillWidth:true }
@@ -694,9 +701,18 @@ ApplicationWindow {
                                 surface: root.themeCard
                                 borderColor: root.themeBorder
                             }
+                            NotificationCenter {
+                                anchors.fill: parent
+                                anchors.margins: 16
+                                visible: root.activePage === "notifications"
+                                language: appSettings.language
+                                accent: root.themeAccent
+                                surface: root.themeCard
+                                borderColor: root.themeBorder
+                            }
                         }
                         Rectangle {
-                            Layout.preferredWidth:(root.activePage === "productivity" || root.activePage === "widget-layout" || root.activePage === "appearance") ? 0 : 268; Layout.fillHeight:true; visible:root.activePage !== "productivity" && root.activePage !== "gallery" && root.activePage !== "effects" && root.activePage !== "desktop" && root.activePage !== "widget-layout" && root.activePage !== "appearance"; radius:appSettings.cornerRadius; color:root.themePanel; opacity:1.0; border.color:root.themeBorder
+                            Layout.preferredWidth:(root.activePage === "productivity" || root.activePage === "widget-layout" || root.activePage === "appearance" || root.activePage === "notifications") ? 0 : 268; Layout.fillHeight:true; visible:root.activePage !== "productivity" && root.activePage !== "gallery" && root.activePage !== "effects" && root.activePage !== "desktop" && root.activePage !== "widget-layout" && root.activePage !== "appearance" && root.activePage !== "notifications"; radius:appSettings.cornerRadius; color:root.themePanel; opacity:1.0; border.color:root.themeBorder
                             ColumnLayout { anchors.fill:parent; anchors.margins:17; spacing:13
                                 Text { text:root.activePage === "weather" ? "WEATHER EFFECTS" : root.activePage === "widgets" ? "DESKTOP WIDGETS" : root.activePage === "gallery" ? "WALLPAPER GALLERY" : root.activePage === "desktop" ? "PC DESKTOP" : root.activePage === "effects" ? "AMBIENT EFFECTS" : "SCENE SETTINGS"; color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.2 }
                                 Text { visible:root.activePage !== "weather" && root.activePage !== "displays" && root.activePage !== "widgets"; text:root.tr("Выберите сцену","Choose a scene"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
