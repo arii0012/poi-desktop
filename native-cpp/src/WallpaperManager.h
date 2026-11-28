@@ -16,6 +16,7 @@ class WallpaperManager final : public QObject {
 
 public:
     explicit WallpaperManager(DisplayManager *displays, QQmlEngine *engine, QObject *parent = nullptr);
+    ~WallpaperManager() override;
     bool running() const;
     int activeWallpaperCount() const;
 
