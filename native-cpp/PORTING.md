@@ -10,7 +10,7 @@ The original Electron implementation remains available as a behavioral reference
 | Detailed planet/ocean/black-hole/neuro-tunnel scenes | Qt Quick 3D + custom materials | Partial: basic scene variants exist; detailed geometry and materials remain |
 | Built-in and user presets | QML + JSON storage | Partial: user presets save/load/delete scene, theme, color and material settings; material/weather undo-redo history is implemented |
 | Color Studio | C++ settings + QML | Partial: palette, metalness and roughness controls; full lighting editor remains |
-| Weather effects | Qt Quick overlays and scene environment | Partial: rain/snow overlays and fog/aurora toggles; volumetric effects and sun rays remain |
+| Weather effects | Qt Quick overlays and scene environment | Partial: rain/snow overlays and fog/aurora are now shared by studio preview and live wallpaper; volumetric effects and sun rays remain |
 | Audio-reactive rendering | Qt Multimedia audio input + radix-2 FFT | Partial: bass/mid/high bands from the default input or Windows WASAPI render-loopback endpoint drive the 3D preview; loopback still requires Windows runtime/device testing |
 | Now Playing metadata | Windows process window-title polling | Partial: best-effort metadata from common music/browser window titles; full SMTC session metadata remains |
 | Display detection and selection | QGuiApplication + QScreen | Partial: connected screens, primary status, resolution and geometry |

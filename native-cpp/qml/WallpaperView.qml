@@ -126,6 +126,69 @@ Window {
         }
     }
 
+
+    Rectangle {
+        anchors.fill: parent
+        z: 1
+        visible: appSettings.weatherFog && featureFlags.isEnabled("weather-fog")
+        color: "#9bb6cf"
+        opacity: 0.10
+    }
+    Rectangle {
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: parent.width * 0.9
+        height: parent.height * 0.48
+        z: 1
+        visible: appSettings.weatherAurora && featureFlags.isEnabled("weather-aurora")
+        opacity: 0.28
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#183e58" }
+            GradientStop { position: 0.45; color: "#236e64" }
+            GradientStop { position: 1.0; color: "#10172b" }
+        }
+    }
+    Repeater {
+        model: appSettings.weatherRain && featureFlags.isEnabled("weather-rain") ? 34 : 0
+        delegate: Rectangle {
+            required property int index
+            z: 1
+            width: 2
+            height: 24 + (index % 5) * 5
+            radius: 1
+            x: (index * 79 + 23) % Math.max(1, wallpaper.width)
+            color: "#a9d8ff"
+            opacity: 0.42
+            NumberAnimation on y {
+                from: -70
+                to: wallpaper.height + 70
+                duration: 850 + (index % 8) * 115
+                loops: Animation.Infinite
+                running: !wallpaper.paused
+            }
+        }
+    }
+    Repeater {
+        model: appSettings.weatherSnow && featureFlags.isEnabled("weather-snow") ? 30 : 0
+        delegate: Rectangle {
+            required property int index
+            z: 1
+            width: 4 + (index % 4) * 2
+            height: width
+            radius: width / 2
+            x: (index * 97 + 31) % Math.max(1, wallpaper.width)
+            color: "#e5f4ff"
+            opacity: 0.72
+            NumberAnimation on y {
+                from: -35
+                to: wallpaper.height + 35
+                duration: 4200 + (index % 7) * 550
+                loops: Animation.Infinite
+                running: !wallpaper.paused
+            }
+        }
+    }
+
     Item {
         anchors.fill: parent
         z: 2
