@@ -13,6 +13,8 @@ import { ShaderEditor } from './components/ShaderEditor';
 import { QuickHub } from './components/QuickHub';
 import { BuiltInPresets } from './components/BuiltInPresets';
 import { DimOverlay } from './components/DimOverlay';
+import { WindowTitlebar } from './components/WindowTitlebar';
+import { InterfaceSettings, type InterfaceTheme } from './components/InterfaceSettings';
 import { useAudioReactive } from './hooks/useAudioReactive';
 import { usePresets } from './hooks/usePresets';
 import { useWeather, defaultWeatherSettings } from './hooks/useWeather';
@@ -43,16 +45,23 @@ const initialState: EngineState = {
   weatherIntensity: { precip: 0.7, aurora: 0.85, wind: 0.5, rays: 0.6 },
 };
 
-type Panel = 'presets' | 'monitors' | 'weather' | 'shader' | 'hub' | 'builtin' | null;
+type Panel = 'presets' | 'monitors' | 'weather' | 'shader' | 'hub' | 'builtin' | 'interface' | null;
 
 const MONITOR_PRESETS_KEY = 'codewall_monitor_presets';
 
 export default function App() {
-  const isWallpaper = typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).has('wallpaper');
+  // Only dedicated wallpaper windows use wallpaper mode; unrelated query keys must not hide the UI.
+  const wallpaperParam = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('wallpaper')
+    : null;
+  const isWallpaper = wallpaperParam === '1' || wallpaperParam === 'true';
 
   const [state, setState] = useState<EngineState>(initialState);
   const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('codewall_lang') as Lang) || 'ru');
+  const [interfaceTheme, setInterfaceTheme] = useState<InterfaceTheme>(() => {
+    const saved = localStorage.getItem('codewall_interface_theme') as InterfaceTheme | null;
+    return saved && ['liquid', 'midnight', 'aurora', 'neon', 'minimal'].includes(saved) ? saved : 'liquid';
+  });
   const [helpId, setHelpId] = useState<string | null>(null);
   const [showColorStudio, setShowColorStudio] = useState(!isWallpaper);
   const [showWelcome, setShowWelcome] = useState(false);
@@ -89,6 +98,11 @@ export default function App() {
   useEffect(() => {
     if (!isWallpaper && !localStorage.getItem('codewall_welcomed')) setShowWelcome(true);
   }, [isWallpaper]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = interfaceTheme;
+    localStorage.setItem('codewall_interface_theme', interfaceTheme);
+  }, [interfaceTheme]);
 
   useEffect(() => {
     if (audioError) setToast({ msg: 'Audio', sub: audioError });
@@ -201,10 +215,13 @@ export default function App() {
     ? weather
     : { temp: 0, weatherCode: clockIsDay ? 0 : 1, isDay: clockIsDay, wind: 0, humidity: 50, description: clockIsDay ? 'Day' : 'Night' };
 
-  const showUI = !isWallpaper && !showWelcome;
+  // Keep the studio mounted while the first-run welcome card is shown.
+  // Hiding the entire UI here caused the app to appear briefly and then vanish.
+  const showUI = !isWallpaper;
 
   return (
-    <div style={{ width: '100%', height: '100%', position: 'relative' }}>
+    <div className="app-root" style={{ width: '100%', height: '100%', position: 'relative' }}>
+      {!isWallpaper && <WindowTitlebar />}
       {!paused && (
         <SceneCanvas
           state={state}
@@ -261,6 +278,7 @@ export default function App() {
           recordProgress={progress}
           onOpenBuiltin={() => setPanel('builtin')}
           onOpenHub={() => setPanel('hub')}
+          onOpenInterfaceSettings={() => setPanel('interface')}
           onToggleLang={() => {
             const next = lang === 'ru' ? 'en' : 'ru';
             setLang(next);
@@ -295,6 +313,14 @@ export default function App() {
       {toast && <SuccessToast message={toast.msg} sub={toast.sub} onDone={() => setToast(null)} />}
 
       {panel === 'hub' && <QuickHub lang={lang} onPick={applyBuiltin} onClose={() => setPanel(null)} />}
+      {panel === 'interface' && (
+        <InterfaceSettings
+          theme={interfaceTheme}
+          lang={lang}
+          onSelect={setInterfaceTheme}
+          onClose={() => setPanel(null)}
+        />
+      )}
       {panel === 'builtin' && <BuiltInPresets lang={lang} onPick={applyBuiltin} onClose={() => setPanel(null)} />}
 
       {panel === 'presets' && (

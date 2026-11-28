@@ -1,0 +1,556 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import QtQuick3D
+
+ApplicationWindow {
+    id: root
+    width: 1440; height: 900; minimumWidth: 1050; minimumHeight: 680
+    visible: true; color: root.themeWindow; title: "CodeWall 3D"
+    onClosing: function(close) {
+        if (systemIntegration.trayAvailable) {
+            close.accepted = false;
+            hide();
+        }
+    }
+    flags: Qt.Window | Qt.FramelessWindowHint
+    property string activePage: "studio"
+    property string activeScene: "PBR Sphere"
+    property bool previewPaused: false
+    property var presets: ["Cosmic Sphere", "Ocean Dusk", "Aurora Night", "Event Horizon", "Cyber Glitch", "Forest Planet", "Autumn Drift", "Golden Hour", "Minimal", "Neuro Tunnel", "Snow Calm", "Party Reactive"]
+    property bool settingsOpen: false
+    property string wallpaperError: ""
+    property var scenes: ["PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel"]
+    property var themes: ["Liquid Glass", "Midnight", "Aurora", "Neon Pulse", "Minimal"]
+    function tr(ru, en) { return appSettings.language === "ru" ? ru : en }
+    Connections { target: wallpaperManager; function onOperationFailed(reason) { root.wallpaperError = reason } }
+    // The selected visual theme is applied to the native Qt interface, not just stored.
+    property color themeAccent: appSettings.theme === "aurora" ? "#42cfa8"
+        : appSettings.theme === "neon" ? "#d66cff"
+        : appSettings.theme === "minimal" ? "#aebbd0"
+        : appSettings.theme === "midnight" ? "#58b8e8" : "#6e9fff"
+    property color themeSelection: Qt.darker(themeAccent, 2.0)
+    property color themeSurface: appSettings.theme === "minimal" ? "#151b25" : "#111b2c"
+    property color themeWindow: appSettings.theme === "aurora" ? "#081711"
+        : appSettings.theme === "neon" ? "#160b20"
+        : appSettings.theme === "minimal" ? "#10141b"
+        : appSettings.theme === "midnight" ? "#07121d" : "#0a0e18"
+
+    Rectangle {
+        anchors.fill: parent; radius: 20; color: root.themeWindow
+        border.color: "#28364d"; border.width: 1; clip: true
+        // Native Qt Quick 3D viewport remains behind all interactive controls.
+        View3D {
+            anchors.fill: parent
+            camera: camera
+            environment: SceneEnvironment { backgroundMode: SceneEnvironment.Color; clearColor: "#0a1020"; antialiasingMode: appSettings.performance === "eco" ? SceneEnvironment.NoAA : appSettings.performance === "ultra" ? SceneEnvironment.MSAA : SceneEnvironment.SSAA }
+            PerspectiveCamera { id: camera; position: Qt.vector3d(0, 0, 520); clipFar: 3000 }
+            Texture { id: sceneTexture; source: appSettings.sceneTextureUrl }
+            DirectionalLight { eulerRotation.x: -35; eulerRotation.y: -25; brightness: 1.5 }
+            PointLight { position: Qt.vector3d(-180, 160, 180); color: "#6b9cff"; brightness: 45 }
+            Model {
+                id: sphere
+                source: "#Sphere"; visible: root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean"
+                scale: (root.activeScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : root.activeScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(1.35, 1.35, 1.35)) * (1.0 + audioReactive.average * 0.18)
+                materials: PrincipledMaterial { baseColor: root.activeScene === "Ocean" ? "#167ebc" : root.activeScene === "Planet" ? "#368c64" : appSettings.sceneColor; baseColorMap: appSettings.sceneTextureUrl.length > 0 ? sceneTexture : null; metalness: appSettings.sceneMetalness; roughness: appSettings.sceneRoughness; emissiveFactor: Qt.vector3d(0.025 + audioReactive.bass*0.15,0.07 + audioReactive.mid*0.15,0.2 + audioReactive.high*0.3) }
+                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000; loops: Animation.Infinite; running: !root.previewPaused }
+            }
+            Model {
+                source: "#Sphere"; visible: root.activeScene === "PBR Sphere"; scale: Qt.vector3d(1.58,1.58,1.58)
+                materials: PrincipledMaterial { lighting: PrincipledMaterial.NoLighting; baseColor: "#294f9b"; opacity: 0.12; cullMode: PrincipledMaterial.NoCulling }
+            }
+            Model {
+                visible: root.activeScene === "Black Hole"
+                source: "#Sphere"; scale: Qt.vector3d(1.45,1.45,1.45)
+                materials: PrincipledMaterial { baseColor: "#02030a"; metalness: 1; roughness: 0.02 }
+            }
+            Model {
+                visible: root.activeScene === "Black Hole"
+                source: "#Sphere"; scale: Qt.vector3d(1.9,0.10,1.9); eulerRotation.x: 18
+                materials: PrincipledMaterial { baseColor: "#d16bff"; emissiveFactor: Qt.vector3d(0.8,0.08,1.0); metalness: 0.7; roughness: 0.18 }
+                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 9000; loops: Animation.Infinite; running: !root.previewPaused }
+            }
+            Repeater3D {
+                model: root.activeScene === "Particles" ? 28 : 0
+                delegate: Model {
+                    required property int index
+                    source: "#Sphere"
+                    position: Qt.vector3d(Math.sin(index*2.4)*190, Math.cos(index*1.7)*130, Math.cos(index*2.1)*90)
+                    scale: Qt.vector3d(0.10,0.10,0.10)
+                    materials: PrincipledMaterial { baseColor: "#7cbcff"; emissiveFactor: Qt.vector3d(0.2,0.4,0.9) }
+                }
+            }
+        }
+        Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0; color: "#171e35"; } GradientStop { position: 1; color: "#070a12"; } } opacity: 0.30 }
+        Rectangle {
+            anchors.fill: parent
+            visible: appSettings.weatherFog
+            color: "#9bb6cf"
+            opacity: 0.10
+        }
+        Rectangle {
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width * 0.9
+            height: parent.height * 0.48
+            visible: appSettings.weatherAurora
+            opacity: 0.28
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#183e58" }
+                GradientStop { position: 0.45; color: "#236e64" }
+                GradientStop { position: 1.0; color: "#10172b" }
+            }
+        }
+        Repeater {
+            model: appSettings.weatherRain ? 34 : 0
+            delegate: Rectangle {
+                required property int index
+                width: 2
+                height: 24 + (index % 5) * 5
+                radius: 1
+                x: (index * 79 + 23) % Math.max(1, root.width)
+                color: "#a9d8ff"
+                opacity: 0.42
+                NumberAnimation on y {
+                    from: -70
+                    to: root.height + 70
+                    duration: 850 + (index % 8) * 115
+                    loops: Animation.Infinite
+                    running: !root.previewPaused
+                }
+            }
+        }
+        Repeater {
+            model: appSettings.weatherSnow ? 30 : 0
+            delegate: Rectangle {
+                required property int index
+                width: 4 + (index % 4) * 2
+                height: width
+                radius: width / 2
+                x: (index * 97 + 31) % Math.max(1, root.width)
+                color: "#e5f4ff"
+                opacity: 0.72
+                NumberAnimation on y {
+                    from: -35
+                    to: root.height + 35
+                    duration: 4200 + (index % 7) * 550
+                    loops: Animation.Infinite
+                    running: !root.previewPaused
+                }
+            }
+        }
+        ColumnLayout {
+            anchors.fill: parent; spacing: 0
+            // Custom frameless title bar
+            Rectangle {
+                Layout.fillWidth: true; Layout.preferredHeight: 58
+                color: root.themeSurface; opacity: 0.96
+                RowLayout {
+                    anchors.fill: parent; anchors.leftMargin: 22; anchors.rightMargin: 12; spacing: 12
+                    Rectangle { width: 28; height: 28; radius: 9; gradient: Gradient { GradientStop { position: 0; color: "#72b7ff" } GradientStop { position: 1; color: "#7c5cff" } }
+                        Text { anchors.centerIn: parent; text: "C"; color: "white"; font.bold: true; font.pixelSize: 16 } }
+                    Text { text: "CODEWALL"; color: "#f2f6ff"; font.pixelSize: 14; font.bold: true; font.letterSpacing: 2 }
+                    Text { text: "3D DESKTOP STUDIO"; color: "#7889a7"; font.pixelSize: 10; font.letterSpacing: 1.5 }
+                    Item { Layout.fillWidth: true }
+                    Text { text: "●  ENGINE READY"; color: "#7eddb4"; font.pixelSize: 10; font.letterSpacing: 1 }
+                    Item { Layout.fillWidth: true }
+                    Repeater {
+                        model: [{t:"—",a:0},{t:windowController.maximized?"❐":"□",a:1},{t:"×",a:2}]
+                        delegate: Rectangle {
+                            required property var modelData
+                            width: 38; height: 34; radius: 9
+                            color: ctl.containsMouse ? (modelData.a===2?"#b83e55":"#29364d") : "transparent"
+                            Text { anchors.centerIn: parent; text: modelData.t; color: "#dce6f7"; font.pixelSize: 17 }
+                            MouseArea { id: ctl; anchors.fill: parent; hoverEnabled: true; onClicked: modelData.a===0?windowController.minimize():modelData.a===1?windowController.toggleMaximize():windowController.close() }
+                        }
+                    }
+                }
+                MouseArea { anchors.fill: parent; anchors.rightMargin: 150; onPressed: windowController.startSystemMove(); }
+            }
+            RowLayout {
+                Layout.fillWidth: true; Layout.fillHeight: true; spacing: 0
+                // Left navigation
+                Rectangle {
+                    Layout.preferredWidth: 214; Layout.fillHeight: true; color: "#111827"; opacity: 0.92
+                    ColumnLayout {
+                        anchors.fill: parent; anchors.margins: 16; spacing: 10
+                        Text { text: root.tr("РАБОЧЕЕ ПРОСТРАНСТВО","WORKSPACE"); color: "#657895"; font.pixelSize: 10; font.bold: true; Layout.bottomMargin: 8 }
+                        Repeater {
+                            model: [{name:root.tr("Обзор","Overview"),key:"studio",ico:"◈"},{name:root.tr("Сцены","Scenes"),key:"scenes",ico:"✧"},{name:root.tr("Цветовая студия","Color Studio"),key:"color",ico:"◉"},{name:root.tr("Пресеты","Presets"),key:"presets",ico:"▦"},{name:root.tr("Погода","Weather"),key:"weather",ico:"☼"},{name:root.tr("Аудио","Audio Reactive"),key:"audio",ico:"♫"},{name:root.tr("Редактор шейдеров","Shader Lab"),key:"shader",ico:"⌘"},{name:root.tr("Мониторы","Displays"),key:"displays",ico:"▣"}]
+                            delegate: Rectangle {
+                                required property var modelData
+                                Layout.fillWidth: true; height: 44; radius: 12
+                                color: root.activePage===modelData.key?"#263957":"transparent"
+                                Row { anchors.fill: parent; anchors.leftMargin: 13; spacing: 12
+                                    Text { text: modelData.ico; color: root.activePage===modelData.key?"#83baff":"#8293ad"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 17 }
+                                    Text { text: modelData.name; color: root.activePage===modelData.key?"#f1f6ff":"#9aa9c0"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 13 }
+                                }
+                                MouseArea { anchors.fill: parent; onClicked: root.activePage=modelData.key }
+                            }
+                        }
+                        Item { Layout.fillHeight: true }
+                        Rectangle { Layout.fillWidth: true; height: 1; color: "#26344a" }
+                        Rectangle { Layout.fillWidth: true; height: 48; radius: 12; color: "#1c2a40"
+                            Row { anchors.centerIn: parent; spacing: 9; Text { text:"⚙"; color:"#a8c9ff" } Text { text:root.tr("Настройки интерфейса","Interface settings"); color:"#d7e4f7"; font.pixelSize:12 } }
+                            MouseArea { anchors.fill: parent; onClicked: root.settingsOpen=true }
+                        }
+                        Text { text: "CODEWALL 3D  •  NATIVE"; color: "#586982"; font.pixelSize: 9; Layout.alignment: Qt.AlignHCenter }
+                    }
+                }
+                // Main content
+                ColumnLayout {
+                    Layout.fillWidth: true; Layout.fillHeight: true; Layout.margins: 22; spacing: 18
+                    RowLayout {
+                        Layout.fillWidth: true
+                        ColumnLayout { spacing: 4
+                            Text { text: root.activePage==="studio"?root.tr("Новый взгляд на рабочий стол","Your desktop, reimagined"):root.activePage==="color"?root.tr("Цветовая студия","Color Studio"):root.activePage==="presets"?root.tr("Пресеты","Presets"):root.activePage==="weather"?root.tr("Погода","Weather"):root.activePage==="shader"?root.tr("Редактор шейдеров","Shader Lab"):root.activePage==="displays"?root.tr("Мониторы","Displays"):root.tr("Сцены","Scenes"); color:"#f2f6ff"; font.pixelSize:25; font.bold:true }
+                            Text { text:root.tr("Создавайте 3D-сцены и живые обои","Create immersive scenes and live wallpapers"); color:"#8393ad"; font.pixelSize:12 }
+                        }
+                        Item { Layout.fillWidth:true }
+                        Rectangle { width:126; height:40; radius:12; color:root.themeAccent
+                            Text { anchors.centerIn:parent; text:root.tr("＋  Новая сцена","＋  New scene"); color:"white"; font.bold:true; font.pixelSize:12 }
+                            MouseArea { anchors.fill:parent; onClicked: root.activePage="scenes" }
+                        }
+                    }
+                    RowLayout {
+                        Layout.fillWidth:true; Layout.fillHeight:true; spacing:16
+                        Rectangle {
+                            Layout.fillWidth:true; Layout.fillHeight:true; radius:18; color:"#101a2b"; opacity:0.91; border.color:"#2a3d5a"
+                            ColumnLayout { anchors.fill:parent; anchors.margins:18; spacing:14
+                                RowLayout { Layout.fillWidth:true
+                                    Text { text:root.tr("ПРЕДПРОСМОТР","LIVE PREVIEW"); color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.5 }
+                                    Item { Layout.fillWidth:true }
+                                    Text { text:"●  60 FPS"; color:"#7eddb4"; font.pixelSize:10 }
+                                }
+                                Item { Layout.fillWidth:true; Layout.fillHeight:true }
+                                ColumnLayout { Layout.alignment:Qt.AlignHCenter; spacing:5
+                                    Text { text:root.activeScene; color:"#f1f5ff"; font.pixelSize:19; font.bold:true; Layout.alignment:Qt.AlignHCenter }
+                                    Text { text:root.tr("Предпросмотр 3D-сцены в реальном времени","Real-time 3D scene preview"); color:"#8192ad"; font.pixelSize:11; Layout.alignment:Qt.AlignHCenter }
+                                }
+                                RowLayout { Layout.alignment:Qt.AlignHCenter
+                                    Rectangle { width:112;height:36;radius:10;color:root.themeAccent;Text{anchors.centerIn:parent;text:root.previewPaused?"▶  Resume":"Ⅱ  Pause";color:"white";font.pixelSize:11} MouseArea{anchors.fill:parent;onClicked:root.previewPaused=!root.previewPaused} }
+                                    Rectangle { width:112;height:36;radius:10;color:"#1d2b40";Text{anchors.centerIn:parent;text:"⛶  Fullscreen";color:"#d5e2f5";font.pixelSize:11} MouseArea{anchors.fill:parent;onClicked:root.visibility=root.visibility===Window.FullScreen?Window.Windowed:Window.FullScreen} }
+                                }
+                            }
+                        }
+                        Rectangle {
+                            Layout.preferredWidth:268; Layout.fillHeight:true; radius:18; color:"#111b2c"; opacity:0.96; border.color:"#2b3d58"
+                            ColumnLayout { anchors.fill:parent; anchors.margins:17; spacing:13
+                                Text { text:root.activePage === "weather" ? "WEATHER EFFECTS" : "SCENE SETTINGS"; color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.2 }
+                                Text { visible:root.activePage !== "weather" && root.activePage !== "displays"; text:root.tr("Выберите сцену","Choose a scene"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Text { visible:root.activePage === "weather"; text:root.tr("Атмосфера","Atmosphere"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Text { visible:root.activePage === "displays"; text:root.tr("Подключённые дисплеи","Connected displays"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Text { visible:root.activePage === "displays"; text:root.tr("Найдено экранов: ","Detected screens: ")+displayManager.screenCount; color:"#9bb1d1"; font.pixelSize:11 }
+                                ComboBox {
+                                    visible:root.activePage === "displays"
+                                    Layout.fillWidth:true
+                                    model:displayManager.screens
+                                    textRole:"name"
+                                    currentIndex:displayManager.activeScreenIndex
+                                    onActivated:displayManager.activeScreenIndex=currentIndex
+                                }
+                                Rectangle {
+                                    visible:root.activePage === "displays" && displayManager.screenCount > 0
+                                    Layout.fillWidth:true
+                                    height:94
+                                    radius:11
+                                    color:"#1a2940"
+                                    Column {
+                                        anchors.fill:parent
+                                        anchors.margins:11
+                                        spacing:6
+                                        Text {
+                                            text: displayManager.screens.length > displayManager.activeScreenIndex ? displayManager.screens[displayManager.activeScreenIndex].resolution : "—"
+                                            color:"#f0f5ff"
+                                            font.pixelSize:16
+                                            font.bold:true
+                                        }
+                                        Text {
+                                            text: displayManager.screens.length > displayManager.activeScreenIndex ? displayManager.screens[displayManager.activeScreenIndex].geometry : ""
+                                            color:"#a8bad4"
+                                            font.pixelSize:10
+                                        }
+                                        Text {
+                                            text: displayManager.screens.length > displayManager.activeScreenIndex && displayManager.screens[displayManager.activeScreenIndex].primary ? root.tr("Основной дисплей","Primary display") : root.tr("Дополнительный дисплей","Secondary display")
+                                            color:root.themeAccent
+                                            font.pixelSize:10
+                                        }
+                                    }
+                                }
+                                Button {
+                                    visible:root.activePage === "displays"
+                                    Layout.fillWidth:true
+                                    text:root.tr("Обновить список экранов","Refresh displays")
+                                    onClicked:displayManager.refresh()
+                                }
+                                Button {
+                                    visible:root.activePage === "displays"
+                                    Layout.fillWidth:true
+                                    enabled:Qt.platform.os === "windows"
+                                    text:root.tr("Запустить обои на выбранном экране","Start wallpaper on selected display")
+                                    onClicked:{ root.wallpaperError=""; wallpaperManager.startSelected() }
+                                }
+                                Button {
+                                    visible:root.activePage === "displays"
+                                    Layout.fillWidth:true
+                                    enabled:Qt.platform.os === "windows"
+                                    text:root.tr("Запустить на всех экранах","Start on all displays")
+                                    onClicked:{ root.wallpaperError=""; wallpaperManager.startAll() }
+                                }
+                                Button {
+                                    visible:root.activePage === "displays"
+                                    Layout.fillWidth:true
+                                    enabled:wallpaperManager.running
+                                    text:root.tr("Остановить живые обои","Stop live wallpapers")
+                                    onClicked:wallpaperManager.stopAll()
+                                }
+                                Text {
+                                    visible:root.activePage === "displays" && wallpaperError.length > 0
+                                    Layout.fillWidth:true
+                                    wrapMode:Text.WordWrap
+                                    text:wallpaperError
+                                    color:"#ff9b9b"
+                                    font.pixelSize:10
+                                }
+                                Text {
+                                    visible:root.activePage === "displays"
+                                    Layout.fillWidth:true
+                                    wrapMode:Text.WordWrap
+                                    text:root.tr("Активных обоев: ","Active wallpapers: ")+wallpaperManager.activeWallpaperCount
+                                    color:root.themeAccent
+                                    font.pixelSize:11
+                                }
+                                Text {
+                                    visible:root.activePage === "displays"
+                                    Layout.fillWidth:true
+                                    wrapMode:Text.WordWrap
+                                    text:root.tr("Живые 3D-обои размещаются в слое рабочего стола Windows. Для завершения работы используйте кнопку остановки.","Live 3D wallpapers are hosted in the Windows desktop layer. Use Stop live wallpapers to remove them.")
+                                    color:"#8294af"
+                                    font.pixelSize:10
+                                }
+                                Text { visible:root.activePage === "audio"; text:root.tr("Реакция сцены на звук","Audio-reactive scene"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Text { visible:root.activePage === "audio"; text:root.tr("Используется входное аудиоустройство Windows. Для системного звука можно выбрать Stereo Mix, если он доступен.","Uses the Windows audio input device. Select Stereo Mix for system playback if your device provides it."); color:"#92a4bf"; font.pixelSize:10; wrapMode:Text.WordWrap; Layout.fillWidth:true }
+                                Button { visible:root.activePage === "audio"; Layout.fillWidth:true; text:audioReactive.active ? root.tr("Остановить анализ","Stop audio analysis") : root.tr("Начать анализ","Start audio analysis"); onClicked:audioReactive.active ? audioReactive.stop() : audioReactive.start() }
+                                Text { visible:root.activePage === "audio" && audioReactive.error.length > 0; text:audioReactive.error; color:"#ff9b9b"; font.pixelSize:10; wrapMode:Text.WordWrap; Layout.fillWidth:true }
+                                Text { visible:root.activePage === "audio"; text:"Bass  "+Math.round(audioReactive.bass*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
+                                ProgressBar { visible:root.activePage === "audio"; Layout.fillWidth:true; from:0; to:1; value:audioReactive.bass }
+                                Text { visible:root.activePage === "audio"; text:"Mid  "+Math.round(audioReactive.mid*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
+                                ProgressBar { visible:root.activePage === "audio"; Layout.fillWidth:true; from:0; to:1; value:audioReactive.mid }
+                                Text { visible:root.activePage === "audio"; text:"High  "+Math.round(audioReactive.high*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
+                                ProgressBar { visible:root.activePage === "audio"; Layout.fillWidth:true; from:0; to:1; value:audioReactive.high }
+                                Text { visible:root.activePage === "color"; text:root.tr("Основной цвет сцены","Scene base color"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Button {
+                                    visible:root.activePage === "color"
+                                    Layout.fillWidth:true
+                                    text:appSettings.sceneTextureUrl.length > 0 ? root.tr("Заменить текстуру","Replace texture") : root.tr("Импортировать текстуру","Import texture")
+                                    onClicked:appSettings.importSceneTexture()
+                                }
+                                Button {
+                                    visible:root.activePage === "color" && appSettings.sceneTextureUrl.length > 0
+                                    Layout.fillWidth:true
+                                    text:root.tr("Убрать текстуру","Remove texture")
+                                    onClicked:appSettings.clearSceneTexture()
+                                }
+                                Text { visible:root.activePage === "color"; text:"Metalness  "+Math.round(appSettings.sceneMetalness*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
+                                Slider { visible:root.activePage === "color"; Layout.fillWidth:true; from:0; to:1; value:appSettings.sceneMetalness; onMoved:appSettings.sceneMetalness=value }
+                                Text { visible:root.activePage === "color"; text:"Roughness  "+Math.round(appSettings.sceneRoughness*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
+                                Slider { visible:root.activePage === "color"; Layout.fillWidth:true; from:0.02; to:1; value:appSettings.sceneRoughness; onMoved:appSettings.sceneRoughness=value }
+                                Repeater {
+                                    visible:root.activePage === "color"
+                                    model:["#477be9","#42cfa8","#d66cff","#ff9f68","#e7c75a","#e9edf5","#3b8f79","#c15d79"]
+                                    delegate: Rectangle {
+                                        required property string modelData
+                                        Layout.fillWidth:true
+                                        height:34
+                                        radius:9
+                                        color:"#1b2940"
+                                        border.color:appSettings.sceneColor === modelData ? "#ffffff" : "#31445f"
+                                        border.width:appSettings.sceneColor === modelData ? 2 : 1
+                                        Row {
+                                            anchors.fill:parent
+                                            anchors.leftMargin:10
+                                            spacing:10
+                                            Rectangle { width:18; height:18; radius:9; color:modelData; anchors.verticalCenter:parent.verticalCenter }
+                                            Text { text:modelData; color:"#dce8f8"; font.pixelSize:11; anchors.verticalCenter:parent.verticalCenter }
+                                        }
+                                        MouseArea { anchors.fill:parent; onClicked:appSettings.sceneColor=modelData }
+                                    }
+                                }
+                                CheckBox {
+                                    visible:root.activePage === "weather"
+                                    text:"Rain"
+                                    checked:appSettings.weatherRain
+                                    onToggled:appSettings.weatherRain=checked
+                                    palette.windowText:"#dce8f8"
+                                }
+                                CheckBox {
+                                    visible:root.activePage === "weather"
+                                    text:"Snow"
+                                    checked:appSettings.weatherSnow
+                                    onToggled:appSettings.weatherSnow=checked
+                                    palette.windowText:"#dce8f8"
+                                }
+                                CheckBox {
+                                    visible:root.activePage === "weather"
+                                    text:"Fog"
+                                    checked:appSettings.weatherFog
+                                    onToggled:appSettings.weatherFog=checked
+                                    palette.windowText:"#dce8f8"
+                                }
+                                CheckBox {
+                                    visible:root.activePage === "weather"
+                                    text:"Aurora glow"
+                                    checked:appSettings.weatherAurora
+                                    onToggled:appSettings.weatherAurora=checked
+                                    palette.windowText:"#dce8f8"
+                                }
+                                TextField {
+                                    id: customPresetName
+                                    visible:root.activePage === "presets"
+                                    Layout.fillWidth:true
+                                    placeholderText:"Name your preset"
+                                    color:"#eaf1ff"
+                                    placeholderTextColor:"#8192ad"
+                                }
+                                Button {
+                                    visible:root.activePage === "presets"
+                                    Layout.fillWidth:true
+                                    text:"Save current preset"
+                                    onClicked: {
+                                        if (appSettings.savePreset(customPresetName.text, root.activeScene, appSettings.theme, appSettings.sceneColor, appSettings.sceneMetalness, appSettings.sceneRoughness, appSettings.weatherRain, appSettings.weatherSnow, appSettings.weatherFog, appSettings.weatherAurora))
+                                            customPresetName.clear();
+                                    }
+                                }
+                                Repeater {
+                                    visible:root.activePage !== "weather" && root.activePage !== "color"
+                                    model: root.activePage === "presets" ? root.presets : root.scenes
+                                    delegate: Rectangle {
+                                        required property string modelData
+                                        required property int index
+                                        Layout.fillWidth:true; height:37; radius:10
+                                        color:root.activeScene===modelData?root.themeSelection:"#19263a"
+                                        Text { anchors.left:parent.left; anchors.leftMargin:11; anchors.verticalCenter:parent.verticalCenter; text:modelData; color:"#dce8f8"; font.pixelSize:11 }
+                                        MouseArea {
+                                            anchors.fill:parent
+                                            onClicked: {
+                                                if (root.activePage === "presets") {
+                                                    root.activeScene = index === 1 ? "Ocean" : index === 3 ? "Black Hole" : index === 4 || index === 9 || index === 11 ? "Particles" : index === 5 ? "Planet" : "PBR Sphere";
+                                                    if (index === 2 || index === 5) appSettings.theme = "aurora";
+                                                    else if (index === 4 || index === 9 || index === 11) appSettings.theme = "neon";
+                                                    else if (index === 8) appSettings.theme = "minimal";
+                                                    else appSettings.theme = "liquid";
+                                                    root.activePage = "studio";
+                                                } else {
+                                                    root.activeScene=modelData;
+                                                    root.activePage="scenes";
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                Repeater {
+                                    visible:root.activePage === "presets"
+                                    model:appSettings.userPresets
+                                    delegate: RowLayout {
+                                        required property var modelData
+                                        required property int index
+                                        Layout.fillWidth:true
+                                        spacing:5
+                                        Rectangle {
+                                            Layout.fillWidth:true
+                                            height:36
+                                            radius:9
+                                            color:"#20334d"
+                                            Text { anchors.left:parent.left; anchors.leftMargin:10; anchors.verticalCenter:parent.verticalCenter; text:modelData.name; color:"#e2edff"; font.pixelSize:11; elide:Text.ElideRight; width:parent.width-18 }
+                                            MouseArea {
+                                                anchors.fill:parent
+                                                onClicked: {
+                                                    root.activeScene=modelData.scene;
+                                                    appSettings.theme=modelData.theme;
+                                                    appSettings.sceneColor=modelData.color;
+                                                    appSettings.sceneMetalness=modelData.metalness;
+                                                    appSettings.sceneRoughness=modelData.roughness;
+                                                    appSettings.weatherRain=!!modelData.rain;
+                                                    appSettings.weatherSnow=!!modelData.snow;
+                                                    appSettings.weatherFog=!!modelData.fog;
+                                                    appSettings.weatherAurora=!!modelData.aurora;
+                                                    root.activePage="studio";
+                                                }
+                                            }
+                                        }
+                                        Button {
+                                            text:"×"
+                                            implicitWidth:34
+                                            onClicked:appSettings.removePreset(index)
+                                        }
+                                    }
+                                }
+                                Item { Layout.fillHeight:true }
+                                Text { text:root.tr("КАЧЕСТВО РЕНДЕРА","RENDER QUALITY"); color:"#8294af"; font.pixelSize:10; font.bold:true }
+                                ComboBox { Layout.fillWidth:true; model:["Eco","Balanced","Ultra"]; currentIndex:appSettings.performance==="eco"?0:appSettings.performance==="ultra"?2:1; onActivated:appSettings.performance=currentIndex===0?"eco":currentIndex===2?"ultra":"balanced" }
+                            }
+                        }
+                    }
+                    RowLayout { Layout.fillWidth:true
+                        Text { text:"●  Renderer: Qt Quick 3D"; color:"#7387a5"; font.pixelSize:10 }
+                        Item { Layout.fillWidth:true }
+                        Text { text:"Theme: "+appSettings.theme; color:"#7387a5"; font.pixelSize:10 }
+                    }
+                }
+            }
+        }
+        // Settings modal
+        Rectangle {
+            anchors.fill:parent; visible:root.settingsOpen; color:"#99040a14"; z:20
+            MouseArea { anchors.fill:parent; onClicked:root.settingsOpen=false }
+            Rectangle {
+                width:520; height:640; anchors.centerIn:parent; radius:22; color:"#172338"; border.color:"#3b5275"
+                MouseArea { anchors.fill:parent; onClicked:function(mouse){mouse.accepted=true} }
+                ColumnLayout { anchors.fill:parent; anchors.margins:26; spacing:16
+                    RowLayout { Layout.fillWidth:true
+                        Text { text:root.tr("Внешний вид интерфейса","Interface appearance"); color:"#f0f5ff"; font.pixelSize:21; font.bold:true }
+                        Item { Layout.fillWidth:true }
+                        Text { text:"×"; color:"#aebed5"; font.pixelSize:22; MouseArea{anchors.fill:parent;onClicked:root.settingsOpen=false} }
+                    }
+                    Text { text:root.tr("Выберите оформление CodeWall","Choose the visual language for CodeWall"); color:"#92a4bf"; font.pixelSize:12 }
+                    Text { text:root.tr("Язык интерфейса","Interface language"); color:"#cbd8eb"; font.pixelSize:12 }
+                    CheckBox {
+                        visible:Qt.platform.os === "windows"
+                        Layout.fillWidth:true
+                        text:root.tr("Запускать вместе с Windows","Start with Windows")
+                        checked:systemIntegration.autoStartEnabled
+                        onToggled:systemIntegration.setAutoStartEnabled(checked)
+                        palette.windowText:"#e1eaf8"
+                    }
+                    Text {
+                        visible:systemIntegration.trayAvailable
+                        text:root.tr("При закрытии окно будет сворачиваться в системный трей. Для выхода используйте меню значка CodeWall.","Closing the window hides it to the system tray. Use the CodeWall tray menu to exit.")
+                        color:"#92a4bf"
+                        font.pixelSize:11
+                        wrapMode:Text.WordWrap
+                        Layout.fillWidth:true
+                    }
+                    ComboBox { Layout.fillWidth:true; model:["Русский","English"]; currentIndex:appSettings.language === "ru" ? 0 : 1; onActivated:appSettings.language=currentIndex===0?"ru":"en" }
+                    Repeater {
+                        model:root.themes
+                        delegate: Rectangle {
+                            required property string modelData
+                            Layout.fillWidth:true; height:48; radius:12
+                            color:appSettings.theme===modelData.toLowerCase().split(" ")[0]?"#2c4d78":"#202f45"
+                            Row { anchors.fill:parent; anchors.leftMargin:14; spacing:12
+                                Text { text:"◈"; color:"#91bdff"; anchors.verticalCenter:parent.verticalCenter }
+                                Text { text:modelData; color:"#e5edfb"; anchors.verticalCenter:parent.verticalCenter; font.pixelSize:13 }
+                            }
+                            MouseArea { anchors.fill:parent; onClicked:appSettings.theme=modelData.toLowerCase().split(" ")[0] }
+                        }
+                    }
+                    Item { Layout.fillHeight:true }
+                    Rectangle { Layout.fillWidth:true; height:42; radius:12; color:"#315b9a"
+                        Text { anchors.centerIn:parent; text:root.tr("Готово","Done"); color:"white"; font.bold:true }
+                        MouseArea { anchors.fill:parent; onClicked:root.settingsOpen=false }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -30,8 +30,12 @@ function createWindow() {
     height: Math.min(920, height),
     minWidth: 960,
     minHeight: 640,
+    frame: false,
+    // Use an opaque native window: transparent Electron windows can render blank on some Windows GPU/driver combinations.
+    hasShadow: true,
+    autoHideMenuBar: true,
     backgroundColor: '#0a0c14',
-    show: false,
+    show: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -40,12 +44,24 @@ function createWindow() {
     },
   });
 
+  mainWindow.setMenuBarVisibility(false);
   if (isDev) mainWindow.loadURL('http://localhost:5173');
   else mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
 
+  mainWindow.on('maximize', () => mainWindow?.webContents.send('window-maximized', true));
+  mainWindow.on('unmaximize', () => mainWindow?.webContents.send('window-maximized', false));
+
   mainWindow.once('ready-to-show', () => {
-    mainWindow.show();
+    if (mainWindow && !mainWindow.isVisible()) mainWindow.show();
+    mainWindow?.focus();
     log('main window ready');
+  });
+
+  mainWindow.webContents.on('did-fail-load', (_event, code, description, validatedURL) => {
+    log(`renderer load failed: ${code} ${description} (${validatedURL})`);
+  });
+  mainWindow.webContents.on('render-process-gone', (_event, details) => {
+    log(`renderer process gone: ${JSON.stringify(details)}`);
   });
 
   mainWindow.on('close', (e) => {
@@ -78,6 +94,7 @@ function createTray() {
 }
 
 app.whenReady().then(() => {
+  Menu.setApplicationMenu(null);
   createWindow();
   createTray();
 
@@ -206,4 +223,32 @@ ipcMain.handle('open-texture-dialog', async () => {
   const ext = path.extname(filePaths[0]).toLowerCase();
   const mime = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
   return { ok: true, dataUrl: `data:${mime};base64,${buf.toString('base64')}`, path: filePaths[0] };
+});
+
+
+ipcMain.handle('window-minimize', () => {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.minimize();
+  return true;
+});
+ipcMain.handle('window-toggle-maximize', () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return false;
+  if (mainWindow.isMaximized()) mainWindow.unmaximize();
+  else mainWindow.maximize();
+  return mainWindow.isMaximized();
+});
+ipcMain.handle('window-close', () => {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.close();
+  return true;
+});
+
+
+// Open only explicitly requested external http(s) links in the user's default browser.
+const { shell } = require('electron');
+ipcMain.handle('open-external', async (_event, target) => {
+  if (typeof target !== 'string') return false;
+  let parsed;
+  try { parsed = new URL(target); } catch { return false; }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+  await shell.openExternal(parsed.toString());
+  return true;
 });

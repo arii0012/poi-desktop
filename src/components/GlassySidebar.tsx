@@ -22,6 +22,7 @@ interface Props {
   recordProgress?: number;
   onOpenBuiltin?: () => void;
   onOpenHub?: () => void;
+  onOpenInterfaceSettings?: () => void;
   onToggleLang?: () => void;
   lang?: Lang;
   autostart?: boolean;
@@ -55,10 +56,11 @@ export function GlassySidebar({
   onHelp, onOpenColorStudio, onSetWallpaper, settingWallpaper,
   onOpenPresets, onOpenMonitors, onOpenWeather, onOpenShader,
   onExportVideo, recording, recordProgress,
-  onOpenBuiltin, onOpenHub, onToggleLang, lang = 'en',
+  onOpenBuiltin, onOpenHub, onOpenInterfaceSettings, onToggleLang, lang = 'en',
   autostart, onToggleAutostart, onCheckUpdates, onImportTexture,
 }: Props) {
   const [open, setOpen] = useState(true);
+  const [altushkaButtonVisible, setAltushkaButtonVisible] = useState(true);
   const L = (k: Parameters<typeof t>[1]) => t(lang, k);
 
   return (
@@ -137,6 +139,9 @@ export function GlassySidebar({
         {open && (
           <div className="sidebar-footer">
             <button className="set-wallpaper-btn" onClick={onSetWallpaper}>{L('wallpaper')}</button>
+            <button className="set-wallpaper-btn appearance-btn" onClick={onOpenInterfaceSettings}>
+              <span>◈</span> {lang === 'ru' ? 'Внешний вид' : 'Appearance'}
+            </button>
             {onExportVideo && (
               <button className="set-wallpaper-btn" style={{ marginTop: 8, background: recording ? '#333' : 'linear-gradient(135deg,#2ecc71,#27ae60)' }} onClick={onExportVideo} disabled={recording}>
                 {recording ? `${Math.round((recordProgress || 0) * 100)}%` : L('exportWebm')}
@@ -153,6 +158,19 @@ export function GlassySidebar({
             <button className="set-wallpaper-btn" style={{ marginTop: 8, background: '#2a3348' }} onClick={onToggleLang}>
               {L('language')}: {lang.toUpperCase()}
             </button>
+            {altushkaButtonVisible && (
+              <button
+                className="set-wallpaper-btn altushka-prank-btn"
+                style={{ marginTop: 8 }}
+                onClick={() => {
+                  setAltushkaButtonVisible(false);
+                  (window as any).codewall?.openExternal?.('https://www.google.com/search?q=%D0%94%D0%B0%D0%B9%D0%B2%D0%B8%D0%BD%D1%87%D0%B8%D0%BA');
+                }}
+                title={lang === 'ru' ? 'Одноразовая шуточная кнопка' : 'One-time joke button'}
+              >
+                💘 {lang === 'ru' ? 'Найти альтушку' : 'Find an alt girl'}
+              </button>
+            )}
             <div className="hint">Ctrl+H hub · Ctrl+←/→ presets</div>
           </div>
         )}

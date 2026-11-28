@@ -1,0 +1,49 @@
+name: Native C++ Windows build
+on:
+  push:
+    branches: [native-cpp-port]
+    paths: ["native-cpp/**", ".github/workflows/native-cpp.yml"]
+  pull_request:
+    paths: ["native-cpp/**", ".github/workflows/native-cpp.yml"]
+  workflow_dispatch:
+concurrency:
+  group: native-cpp-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          modules: "qtquick3d qtshadertools qtmultimedia"
+          cache: true
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Configure
+        run: cmake -S native-cpp -B native-cpp/build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build native-cpp/build --config Release --parallel
+      - name: Deploy Qt runtime
+        run: windeployqt --qmldir native-cpp/qml --release native-cpp/build/Release/CodeWall3D.exe
+      - name: Package portable application
+        shell: pwsh
+        run: Compress-Archive -Path native-cpp/build/Release/* -DestinationPath native-cpp/CodeWall3D-Native-Windows-x64.zip -Force
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          Push-Location native-cpp
+          & "C:\Program Files (x86)\NSIS\makensis.exe" /V2 installer.nsi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+      - name: Upload Windows packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodeWall3D-Native-Windows-x64
+          path: |
+            native-cpp/CodeWall3D-Native-Windows-x64.zip
+            native-cpp/CodeWall3D-Setup-x64.exe
+          if-no-files-found: error

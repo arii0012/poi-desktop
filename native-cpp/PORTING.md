@@ -1,0 +1,34 @@
+# Native rewrite checklist
+
+The original Electron implementation remains available as a behavioral reference. The native edition is developed separately in this directory.
+
+| Existing capability | Native target | Status |
+|---|---|---|
+| Frameless rounded window and window controls | QQuickWindow + Qt Quick | Implemented in source; CI/runtime acceptance still required |
+| Main navigation, rounded panels and five themes | Qt Quick Controls + QML | Partial: native shell and theme switching exist |
+| PBR preview and basic scene modes | Qt Quick 3D | Partial: sphere, ocean-style surface, planet, black-hole and particle previews |
+| Detailed planet/ocean/black-hole/neuro-tunnel scenes | Qt Quick 3D + custom materials | Partial: basic scene variants exist; detailed geometry and materials remain |
+| Built-in and user presets | QML + JSON storage | Partial: user presets save/load/delete scene, theme, color and material settings |
+| Color Studio | C++ settings + QML | Partial: palette, metalness and roughness controls; full lighting editor remains |
+| Weather effects | Qt Quick overlays and scene environment | Partial: rain/snow overlays and fog/aurora toggles; volumetric effects and sun rays remain |
+| Audio-reactive rendering | Qt Multimedia audio input + radix-2 FFT | Partial: bass/mid/high bands from the default input device drive the 3D preview; system playback requires an available loopback input such as Stereo Mix |
+| Now Playing metadata | Windows media session APIs | Pending |
+| Display detection and selection | QGuiApplication + QScreen | Partial: connected screens, primary status, resolution and geometry |
+| Multi-monitor live wallpaper / WorkerW | Win32 WorkerW + per-display Qt Quick 3D windows | Partial: start selected/all displays and stop all are wired; WorkerW parenting requires real Windows desktop testing |
+| Auto-pause games, idle and battery behavior | Win32 process/power notifications | Pending |
+| Shader editor | Qt Quick 3D custom materials / shader tools | Pending |
+| Scene texture import | QFileDialog + Qt Quick 3D Texture | Partial: PNG/JPEG/BMP/WebP texture import, persistence and primary-material binding; HDR environment import remains |
+| Video export | Frame capture + encoder integration | Pending |
+| System tray and Windows autostart | QSystemTrayIcon + current-user Run registry key | Partial: tray show/exit, close-to-tray and current-user autostart setting exist |
+| Update checks and logs | Qt + Windows APIs | Pending |
+| RU/EN localization | Qt Linguist | Partial: language selector and primary navigation/page headings; full translation catalog remains |
+| Portable ZIP and per-user Windows installer | windeployqt + NSIS | Workflow packaging configured; successful full build and clean-machine install/uninstall test required |
+
+## Acceptance gates
+
+1. Clean Windows x64 configure and Release build.
+2. Launch test: no blank/black window; titlebar controls work.
+3. Scene rendering and UI remain responsive together.
+4. Feature-by-feature parity tests against the Electron reference.
+5. Portable package and installer tested on a clean Windows environment.
+6. Only after all gates pass, mark the native edition complete.

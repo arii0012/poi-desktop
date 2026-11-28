@@ -41,3 +41,159 @@ body {
   background: rgba(120, 150, 220, 0.35);
   border-radius: 3px;
 }
+
+
+/* Application interface themes. The 5 presets are switched from Appearance settings. */
+:root[data-theme="liquid"] {
+  --bg:#0a0c14; --glass:rgba(18,22,40,.72); --glass-border:rgba(160,190,255,.22);
+  --accent:#69aaff; --accent-soft:rgba(77,140,255,.28); --text:#e8eefc; --text-dim:#8a9bb8; --radius:20px; --blur:26px;
+}
+:root[data-theme="midnight"] {
+  --bg:#080d12; --glass:rgba(15,22,29,.96); --glass-border:rgba(91,133,145,.25);
+  --accent:#42d6c5; --accent-soft:rgba(66,214,197,.16); --text:#e3f0ef; --text-dim:#8ba5a5; --radius:13px; --blur:12px;
+}
+:root[data-theme="aurora"] {
+  --bg:#100d20; --glass:rgba(29,20,51,.82); --glass-border:rgba(177,145,255,.3);
+  --accent:#a78bfa; --accent-soft:rgba(167,139,250,.22); --text:#f0eaff; --text-dim:#b0a2ce; --radius:22px; --blur:30px;
+}
+:root[data-theme="neon"] {
+  --bg:#090710; --glass:rgba(18,12,28,.94); --glass-border:rgba(255,79,216,.34);
+  --accent:#ff4fd8; --accent-soft:rgba(255,79,216,.2); --text:#fff0fc; --text-dim:#b79ab8; --radius:12px; --blur:16px;
+}
+:root[data-theme="minimal"] {
+  --bg:#11151b; --glass:rgba(29,35,43,.98); --glass-border:rgba(190,202,218,.16);
+  --accent:#a9b5c5; --accent-soft:rgba(169,181,197,.16); --text:#f1f4f8; --text-dim:#a1adbb; --radius:10px; --blur:0px;
+}
+:root[data-theme="midnight"] .glass,
+:root[data-theme="minimal"] .glass {
+  box-shadow:0 12px 34px rgba(0,0,0,.32);
+}
+:root[data-theme="aurora"] .glass {
+  box-shadow:0 12px 42px rgba(101,65,171,.22), inset 0 1px rgba(255,255,255,.08);
+}
+:root[data-theme="neon"] .glass {
+  box-shadow:0 0 0 1px rgba(255,79,216,.07), 0 12px 34px rgba(0,0,0,.48), 0 0 24px rgba(255,79,216,.08);
+}
+:root[data-theme="minimal"] .glass {
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+:root[data-theme="midnight"] .set-wallpaper-btn,
+:root[data-theme="aurora"] .set-wallpaper-btn,
+:root[data-theme="neon"] .set-wallpaper-btn,
+:root[data-theme="minimal"] .set-wallpaper-btn {
+  background:var(--accent);
+  box-shadow:none;
+  color:#071018;
+}
+:root[data-theme="neon"] .set-wallpaper-btn { color:#180b1a; }
+:root[data-theme="aurora"] .set-wallpaper-btn { color:#160f27; }
+:root[data-theme="midnight"] .nav-item.active { background:rgba(66,214,197,.14); }
+:root[data-theme="aurora"] .nav-item.active { background:rgba(167,139,250,.2); }
+:root[data-theme="neon"] .nav-item.active { background:rgba(255,79,216,.16); }
+:root[data-theme="minimal"] .nav-item.active { background:rgba(169,181,197,.13); }
+
+
+/* Unified desktop shell and polished theme surfaces */
+html, body, #root { width:100%; height:100%; margin:0; overflow:hidden; }
+body { background:var(--bg); font-family:'Segoe UI',system-ui,-apple-system,sans-serif; }
+.app-root { overflow:hidden; isolation:isolate; border-radius:14px; background:var(--bg); }
+button, input, select, textarea { font:inherit; }
+button { -webkit-tap-highlight-color:transparent; }
+.glass {
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius);
+  backdrop-filter:blur(var(--blur)) saturate(155%);
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(155%);
+  box-shadow:0 16px 46px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.075);
+}
+.btn-primary, .btn-primary.sm {
+  background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 58%,#8d7cff));
+  color:#fff;
+  border-radius:calc(var(--radius) * .62);
+}
+.btn-ghost, .btn-ghost.sm, .panel-x, .interface-close {
+  border-radius:calc(var(--radius) * .58);
+  border-color:var(--glass-border);
+  color:var(--text);
+}
+:root[data-theme="liquid"] .glass {
+  background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.025)),var(--glass);
+  box-shadow:0 18px 54px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.16),inset 0 -1px rgba(255,255,255,.035);
+}
+:root[data-theme="liquid"] .nav-item.active { background:linear-gradient(100deg,rgba(105,170,255,.25),rgba(105,170,255,.07)); }
+:root[data-theme="midnight"] .glass { box-shadow:0 16px 42px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.035); }
+:root[data-theme="aurora"] .glass { background:linear-gradient(135deg,rgba(167,139,250,.10),rgba(66,214,197,.055)),var(--glass); }
+:root[data-theme="neon"] .glass { box-shadow:0 0 0 1px rgba(255,79,216,.06),0 12px 40px rgba(0,0,0,.48),0 0 28px var(--accent-soft); }
+:root[data-theme="minimal"] .glass { box-shadow:0 10px 28px rgba(0,0,0,.24); }
+:root[data-theme="midnight"] .btn-primary, :root[data-theme="aurora"] .btn-primary,
+:root[data-theme="neon"] .btn-primary, :root[data-theme="minimal"] .btn-primary { background:var(--accent); color:#10131a; box-shadow:0 6px 20px var(--accent-soft); }
+:root[data-theme="neon"] .btn-primary { color:#210d20; }
+:root[data-theme="aurora"] .btn-primary { color:#171026; }
+:root[data-theme="minimal"] .btn-primary { color:#111820; }
+
+
+/* Consistent rounded geometry across every theme and floating surface. */
+:root {
+  --window-radius: 18px;
+  --surface-radius: calc(var(--radius) + 2px);
+  --control-radius: 11px;
+  --small-radius: 8px;
+}
+:root[data-theme="liquid"] { --window-radius:20px; --surface-radius:22px; --control-radius:13px; --small-radius:9px; }
+:root[data-theme="midnight"] { --window-radius:16px; --surface-radius:15px; --control-radius:9px; --small-radius:7px; }
+:root[data-theme="aurora"] { --window-radius:22px; --surface-radius:24px; --control-radius:14px; --small-radius:10px; }
+:root[data-theme="neon"] { --window-radius:16px; --surface-radius:14px; --control-radius:9px; --small-radius:7px; }
+:root[data-theme="minimal"] { --window-radius:14px; --surface-radius:12px; --control-radius:8px; --small-radius:6px; }
+
+html, body, #root { background: #0a0c14; }
+.app-root {
+  border-radius: var(--window-radius);
+  border: 1px solid var(--glass-border);
+  overflow: hidden;
+  box-shadow: 0 18px 60px rgba(0,0,0,.34), inset 0 1px rgba(255,255,255,.09);
+}
+.glass, .sidebar-inner, .color-studio, .widget, .help-card, .panel,
+.interface-dialog, .welcome-card, .success-toast {
+  border-radius: var(--surface-radius);
+}
+.sidebar-inner { overflow: hidden; }
+.sidebar-toggle { border-radius: var(--control-radius); }
+.nav-item, .nav-btn, .help-btn, .perf-badge, .badge,
+.set-wallpaper-btn, .appearance-btn, .btn-primary, .btn-ghost,
+.btn-primary.sm, .btn-ghost.sm, .panel-x, .interface-close,
+.interface-footer button, .help-close, .window-control {
+  border-radius: var(--control-radius);
+}
+.panel-input, .shader-code, .monitor-card, .weather-card,
+.preset-item, .preset-actions button, .chip, .tag,
+.interface-theme-card, .interface-preview, .preview-sidebar,
+.preview-panel, .welcome-dots .dot, .studio-canvas {
+  border-radius: var(--small-radius);
+}
+button, input, select, textarea {
+  border-radius: var(--control-radius);
+}
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.panel, .help-card, .interface-dialog, .welcome-card, .success-toast {
+  border: 1px solid var(--glass-border);
+  overflow: hidden;
+}
+.window-titlebar { border-radius: calc(var(--window-radius) - 1px) calc(var(--window-radius) - 1px) 0 0; }
+:root[data-theme="liquid"] .app-root { box-shadow:0 20px 70px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.18); }
+:root[data-theme="aurora"] .app-root { box-shadow:0 20px 70px rgba(30,10,60,.42),inset 0 1px rgba(255,255,255,.12); }
+:root[data-theme="neon"] .app-root { box-shadow:0 0 0 1px rgba(255,79,216,.10),0 18px 60px rgba(0,0,0,.5); }
+:root[data-theme="minimal"] .app-root { box-shadow:0 12px 40px rgba(0,0,0,.28); }
+
+
+/* Explicit desktop layer ordering: WebGL background must never cover React controls. */
+.app-root { position: relative; isolation: isolate; }
+.sidebar { z-index: 100 !important; }
+.color-studio { z-index: 90 !important; }
+.overlay-widgets { z-index: 80 !important; }
+.window-titlebar { z-index: 5000 !important; }
+.welcome-root { z-index: 6000 !important; }
