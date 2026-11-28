@@ -25,11 +25,15 @@
 namespace {
 QFile g_logFile;
 QMutex g_logMutex;
+QtMessageHandler g_defaultMessageHandler = nullptr;
 
 void writeLog(QtMsgType type, const QMessageLogContext &, const QString &message) {
     QMutexLocker locker(&g_logMutex);
-    if (!g_logFile.isOpen())
+    if (!g_logFile.isOpen()) {
+        if (g_defaultMessageHandler)
+            g_defaultMessageHandler(type, context, message);
         return;
+    }
 
     const char *level = "INFO";
     switch (type) {
@@ -62,7 +66,7 @@ int main(int argc, char *argv[]) {
     }
     g_logFile.setFileName(logPath);
     g_logFile.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text);
-    qInstallMessageHandler(writeLog);
+    g_defaultMessageHandler = qInstallMessageHandler(writeLog);
     qInfo().noquote() << "CodeWall 3D starting; log file:" << logPath;
 
     WindowController windowController;

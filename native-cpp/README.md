@@ -45,8 +45,10 @@ Download them from the Artifacts section of a successful workflow run.
 ## Diagnostics
 
 Qt, QML and application diagnostic messages are written to
-`%LOCALAPPDATA%/CodeWall/CodeWall3D/logs/CodeWall3D.log` on Windows.
+`logs/CodeWall3D.log` inside Qt's application-local data directory
+(the exact parent directory is selected by Windows/Qt for the current user).
 The active log is rotated to `CodeWall3D.log.1` when it exceeds 2 MiB.
+If the log file cannot be opened, messages fall back to Qt's default message handler.
 This is useful when reporting startup, QML or graphics-backend problems.
 
 ## Current native features
