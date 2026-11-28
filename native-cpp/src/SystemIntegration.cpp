@@ -1,0 +1,99 @@
+#include "SystemIntegration.h"
+
+#include <QApplication>
+#include <QAction>
+#include <QCoreApplication>
+#include <QDir>
+#include <QIcon>
+#include <QQuickWindow>
+#include <QSettings>
+#include <QStyle>
+
+namespace {
+QString startupRegistryPath() {
+    return QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run");
+}
+QString startupValueName() {
+    return QStringLiteral("CodeWall3D");
+}
+}
+
+SystemIntegration::SystemIntegration(QObject *parent)
+    : QObject(parent), m_tray(QIcon(), this) {
+    auto *showAction = m_trayMenu.addAction(tr("Open CodeWall 3D"));
+    connect(showAction, &QAction::triggered, this, &SystemIntegration::showMainWindow);
+
+    m_trayMenu.addSeparator();
+    auto *quitAction = m_trayMenu.addAction(tr("Exit"));
+    connect(quitAction, &QAction::triggered, this, &SystemIntegration::quitApplication);
+
+    m_tray.setContextMenu(&m_trayMenu);
+    m_tray.setToolTip(QStringLiteral("CodeWall 3D"));
+    m_tray.setIcon(QApplication::style()->standardIcon(QStyle::SP_ComputerIcon));
+    connect(&m_tray, &QSystemTrayIcon::activated, this,
+            [this](QSystemTrayIcon::ActivationReason reason) {
+        if (reason == QSystemTrayIcon::Trigger || reason == QSystemTrayIcon::DoubleClick)
+            showMainWindow();
+    });
+    updateTrayAvailability();
+}
+
+bool SystemIntegration::trayAvailable() const {
+    return m_trayAvailable;
+}
+
+bool SystemIntegration::autoStartEnabled() const {
+#ifdef Q_OS_WIN
+    QSettings startup(startupRegistryPath(), QSettings::NativeFormat);
+    return startup.contains(startupValueName());
+#else
+    return false;
+#endif
+}
+
+void SystemIntegration::setMainWindow(QQuickWindow *window) {
+    m_window = window;
+    if (m_window && m_trayAvailable)
+        m_tray.show();
+}
+
+void SystemIntegration::setAutoStartEnabled(bool enabled) {
+#ifdef Q_OS_WIN
+    QSettings startup(startupRegistryPath(), QSettings::NativeFormat);
+    if (enabled) {
+        const QString executable = QDir::toNativeSeparators(QCoreApplication::applicationFilePath());
+        startup.setValue(startupValueName(), QStringLiteral("\"%1\"").arg(executable));
+    } else {
+        startup.remove(startupValueName());
+    }
+    startup.sync();
+    emit autoStartChanged();
+#else
+    Q_UNUSED(enabled);
+#endif
+}
+
+void SystemIntegration::showMainWindow() {
+    if (!m_window)
+        return;
+    m_window->show();
+    m_window->raise();
+    m_window->requestActivate();
+}
+
+void SystemIntegration::quitApplication() {
+    m_tray.hide();
+    QCoreApplication::quit();
+}
+
+void SystemIntegration::updateTrayAvailability() {
+    const bool available = QSystemTrayIcon::isSystemTrayAvailable();
+    if (m_trayAvailable == available)
+        return;
+    m_trayAvailable = available;
+    if (m_trayAvailable && m_window)
+        m_tray.show();
+    else
+        m_tray.hide();
+    emit trayAvailableChanged();
+}
