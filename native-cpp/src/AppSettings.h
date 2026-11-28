@@ -36,7 +36,7 @@ public:
     QColor sceneColor() const;
     void setSceneColor(const QColor &value);
     QVariantList userPresets() const;
-    Q_INVOKABLE bool savePreset(const QString &name, const QString &scene, const QString &theme, const QColor &color);
+    Q_INVOKABLE bool savePreset(const QString &name, const QString &scene, const QString &theme, const QColor &color, double metalness, double roughness);
     Q_INVOKABLE void removePreset(int index);
     double sceneMetalness() const;
     void setSceneMetalness(double value);
