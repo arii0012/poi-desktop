@@ -2,7 +2,7 @@ import QtQuick
 
 Item {
     id: root
-    property string text: "CODEWALL"
+    property string text: "POIDESTER"
     property int fontSize: 14
     property bool hovered: false
     property real pointerX: 0
