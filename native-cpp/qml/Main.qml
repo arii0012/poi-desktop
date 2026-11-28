@@ -267,13 +267,13 @@ ApplicationWindow {
     // The selected visual theme is applied to the native Qt interface, not just stored.
     property color themeAccent: appSettings.accentColor
     property color themeSelection: Qt.darker(themeAccent, 2.0)
-    property color themeSurface: appSettings.theme === "minimal" ? "#151b25"
+    property color themeSurface: appSettings.theme === "black-aura" ? "#090a0f" : appSettings.theme === "minimal" ? "#151b25"
         : appSettings.theme === "sunset" ? "#2a171c"
         : appSettings.theme === "arctic" ? "#142536"
         : appSettings.theme === "graphite" ? "#1b241b"
         : appSettings.theme === "rose" ? "#291b2a"
         : appSettings.theme === "oceanic" ? "#102a32" : "#111b2c"
-    property color themeWindow: appSettings.theme === "aurora" ? "#081711"
+    property color themeWindow: appSettings.theme === "black-aura" ? "#030408" : appSettings.theme === "liquid-glass" ? "#0a1422" : appSettings.theme === "aurora" ? "#081711"
         : appSettings.theme === "neon" ? "#160b20"
         : appSettings.theme === "minimal" ? "#10141b"
         : appSettings.theme === "midnight" ? "#07121d"
@@ -284,11 +284,11 @@ ApplicationWindow {
         : appSettings.theme === "oceanic" ? "#07171e" : "#0a0e18"
 
     property color themeSurfaceGlass: Qt.rgba(themeSurface.r, themeSurface.g, themeSurface.b, appSettings.surfaceOpacity)
-    property color themePanel: appSettings.cardStyle === "solid" ? Qt.lighter(themeSurface, 1.14) : appSettings.cardStyle === "outline" ? Qt.rgba(themeSurface.r, themeSurface.g, themeSurface.b, 0.12) : Qt.rgba(Qt.lighter(themeSurface, 1.10).r, Qt.lighter(themeSurface, 1.10).g, Qt.lighter(themeSurface, 1.10).b, appSettings.surfaceOpacity)
-    property color themeCard: appSettings.cardStyle === "solid" ? Qt.lighter(themeSurface, 1.22) : appSettings.cardStyle === "outline" ? Qt.rgba(Qt.lighter(themeSurface, 1.22).r, Qt.lighter(themeSurface, 1.22).g, Qt.lighter(themeSurface, 1.22).b, 0.10) : Qt.rgba(Qt.lighter(themeSurface, 1.22).r, Qt.lighter(themeSurface, 1.22).g, Qt.lighter(themeSurface, 1.22).b, appSettings.surfaceOpacity)
-    property color themeBorder: Qt.rgba(themeAccent.r, themeAccent.g, themeAccent.b, appSettings.cardStyle === "outline" ? 0.82 : appSettings.cardStyle === "solid" ? 0.24 : 0.42)
+    property color themePanel: appSettings.theme === "black-aura" ? Qt.rgba(0.045,0.05,0.075,0.94) : appSettings.cardStyle === "solid" ? Qt.lighter(themeSurface, 1.14) : appSettings.cardStyle === "outline" ? Qt.rgba(themeSurface.r, themeSurface.g, themeSurface.b, 0.12) : Qt.rgba(Qt.lighter(themeSurface, 1.10).r, Qt.lighter(themeSurface, 1.10).g, Qt.lighter(themeSurface, 1.10).b, appSettings.surfaceOpacity)
+    property color themeCard: appSettings.theme === "black-aura" ? Qt.rgba(0.075,0.08,0.12,0.96) : appSettings.cardStyle === "solid" ? Qt.lighter(themeSurface, 1.22) : appSettings.cardStyle === "outline" ? Qt.rgba(Qt.lighter(themeSurface, 1.22).r, Qt.lighter(themeSurface, 1.22).g, Qt.lighter(themeSurface, 1.22).b, 0.10) : Qt.rgba(Qt.lighter(themeSurface, 1.22).r, Qt.lighter(themeSurface, 1.22).g, Qt.lighter(themeSurface, 1.22).b, appSettings.surfaceOpacity)
+    property color themeBorder: appSettings.theme === "black-aura" ? Qt.rgba(0.48,0.36,0.88,0.54) : Qt.rgba(themeAccent.r, themeAccent.g, themeAccent.b, appSettings.cardStyle === "outline" ? 0.82 : appSettings.cardStyle === "solid" ? 0.24 : 0.42)
     function accentForTheme(id) {
-        return id === "sunset" ? "#ff9a68" : id === "arctic" ? "#8bdcff"
+        return id === "black-aura" ? "#9b78ff" : id === "liquid-glass" ? "#70d9ff" : id === "sunset" ? "#ff9a68" : id === "arctic" ? "#8bdcff"
             : id === "graphite" ? "#b7e36a" : id === "rose" ? "#f08bb4"
             : id === "oceanic" ? "#5fd7d0" : id === "aurora" ? "#42cfa8"
             : id === "neon" ? "#e17cff" : id === "minimal" ? "#c4d2e6"
@@ -577,7 +577,7 @@ ApplicationWindow {
                 color: root.themeSurfaceGlass; opacity: 1.0
                 RowLayout {
                     anchors.fill: parent; anchors.leftMargin: 22; anchors.rightMargin: 12; spacing: 12
-                    Image { Layout.preferredWidth: 32; Layout.preferredHeight: 32; source: "qrc:/assets/poidester-avatar.svg"; fillMode: Image.PreserveAspectFit; smooth: true }
+                    ElectricLogo { Layout.preferredWidth: 36; Layout.preferredHeight: 36; accent: root.themeAccent; glowColor: "#62e5ff" }
                     HoverGradientText { Layout.preferredWidth: 108; Layout.preferredHeight: 26; text: "POIDESTER"; fontSize: 14; maxScale: 1.28 }
                     Text { text: "3D DESKTOP STUDIO"; color: "#7889a7"; font.pixelSize: 10; font.letterSpacing: 1.5 }
                     Item { Layout.fillWidth: true }
@@ -640,7 +640,7 @@ ApplicationWindow {
                             Row { anchors.centerIn: parent; spacing: 9; Text { text:"⚙"; color:"#a8c9ff" } Text { text:root.tr("Настройки интерфейса","Interface settings"); color:"#d7e4f7"; font.pixelSize:12 } }
                             MouseArea { anchors.fill: parent; onClicked: root.settingsOpen=true }
                         }
-                        Text { text: "CODEWALL 3D  •  NATIVE"; color: "#586982"; font.pixelSize: 9; Layout.alignment: Qt.AlignHCenter }
+                        Text { text: "POIDESTER  •  NATIVE"; color: "#586982"; font.pixelSize: 9; Layout.alignment: Qt.AlignHCenter }
                     }
                 }
                 // Main content
@@ -879,7 +879,7 @@ ApplicationWindow {
                                 }
                                 Text { visible:root.activePage === "widgets"; text:root.tr("ВИДЖЕТЫ И МОДУЛИ","WIDGETS & MODULES"); color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.1 }
                                 Text { visible:root.activePage === "widgets"; text:root.tr("Включай нужные карточки. Данные обновляются автоматически.","Enable the cards you need. Live data refreshes automatically."); color:"#92a4bf"; font.pixelSize:11; wrapMode:Text.WordWrap; Layout.fillWidth:true }
-                                CheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Часы и время","Clock"); checked:featureFlags.isEnabled("widget-clock"); onToggled:featureFlags.setEnabled("widget-clock",checked); palette.windowText:"#e1eaf8" }
+                                CheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Часы и время","Clock"); checked:featureFlags.isEnabled("widget-clock"); onToggled:featureFlags.setEnabled("widget-clock",checked); palette.windowText: "#e1eaf8" }
                                 CheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Календарь","Calendar"); checked:featureFlags.isEnabled("widget-calendar"); onToggled:featureFlags.setEnabled("widget-calendar",checked); palette.windowText:"#e1eaf8" }
                                 CheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Состояние системы","System status"); checked:featureFlags.isEnabled("widget-system-monitor"); onToggled:featureFlags.setEnabled("widget-system-monitor",checked); palette.windowText:"#e1eaf8" }
                                 CheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Сейчас играет","Now playing"); checked:featureFlags.isEnabled("widget-music"); onToggled:featureFlags.setEnabled("widget-music",checked); palette.windowText:"#e1eaf8" }
@@ -1512,7 +1512,7 @@ ApplicationWindow {
                         delegate: Rectangle {
                             required property string modelData
                             Layout.fillWidth:true; height:48; radius:12
-                            property string themeId: modelData === "Rose Quartz" ? "rose" : modelData === "Graphite Lime" ? "graphite" : modelData === "Oceanic" ? "oceanic" : modelData.toLowerCase().split(" ")[0]
+                            property string themeId: modelData === "Black Aura" ? "black-aura" : modelData === "Liquid Glass" ? "liquid-glass" : modelData === "Rose Quartz" ? "rose" : modelData === "Graphite Lime" ? "graphite" : modelData === "Oceanic" ? "oceanic" : modelData.toLowerCase().split(" ")[0]
                             property bool selected: appSettings.theme === themeId
                             color: selected ? Qt.darker(root.themeAccent, 3.0) : root.themeSurfaceGlass
                             border.width: selected ? 1 : 0
@@ -1521,7 +1521,7 @@ ApplicationWindow {
                             Row { anchors.fill:parent; anchors.leftMargin:14; anchors.rightMargin:12; spacing:12
                                 Rectangle {
                                     width:22; height:22; radius:11; anchors.verticalCenter:parent.verticalCenter
-                                    color: themeId === "sunset" ? "#ff9a68"
+                                    color: themeId === "black-aura" ? "#9b78ff" : themeId === "liquid-glass" ? "#70d9ff" : themeId === "sunset" ? "#ff9a68"
                                         : themeId === "arctic" ? "#8bdcff"
                                         : themeId === "graphite" ? "#b7e36a"
                                         : themeId === "rose" ? "#f08bb4"
