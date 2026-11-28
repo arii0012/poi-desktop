@@ -355,6 +355,65 @@ ApplicationWindow {
                                 Slider { visible:root.activePage === "color"; Layout.fillWidth:true; from:0; to:1; value:appSettings.sceneMetalness; onMoved:appSettings.sceneMetalness=value }
                                 Text { visible:root.activePage === "color"; text:"Roughness  "+Math.round(appSettings.sceneRoughness*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
                                 Slider { visible:root.activePage === "color"; Layout.fillWidth:true; from:0.02; to:1; value:appSettings.sceneRoughness; onMoved:appSettings.sceneRoughness=value }
+                                Text {
+                                    visible:root.activePage === "shader"
+                                    text:root.tr("ПРОФИЛИ МАТЕРИАЛОВ PBR","PBR MATERIAL PROFILES")
+                                    color:"#9bb1d1"
+                                    font.pixelSize:10
+                                    font.bold:true
+                                    font.letterSpacing:1.1
+                                }
+                                Text {
+                                    visible:root.activePage === "shader"
+                                    text:root.tr("Выбери базовый профиль, затем настрой металличность и шероховатость. Изменения сразу применяются к 3D-сфере.","Choose a base profile, then tune metalness and roughness. Changes are applied to the 3D sphere immediately.")
+                                    color:"#92a4bf"
+                                    font.pixelSize:10
+                                    wrapMode:Text.WordWrap
+                                    Layout.fillWidth:true
+                                }
+                                ComboBox {
+                                    id: materialProfile
+                                    visible:root.activePage === "shader"
+                                    Layout.fillWidth:true
+                                    model:[root.tr("Жидкий металл","Liquid metal"),root.tr("Матовая керамика","Matte ceramic"),root.tr("Неоновое стекло","Neon glass"),root.tr("Обсидиан","Obsidian")]
+                                    onActivated: {
+                                        if (currentIndex === 0) {
+                                            appSettings.sceneColor = "#6e9fff";
+                                            appSettings.sceneMetalness = 0.96;
+                                            appSettings.sceneRoughness = 0.08;
+                                        } else if (currentIndex === 1) {
+                                            appSettings.sceneColor = "#d5c9b8";
+                                            appSettings.sceneMetalness = 0.04;
+                                            appSettings.sceneRoughness = 0.82;
+                                        } else if (currentIndex === 2) {
+                                            appSettings.sceneColor = "#a65cff";
+                                            appSettings.sceneMetalness = 0.62;
+                                            appSettings.sceneRoughness = 0.16;
+                                        } else {
+                                            appSettings.sceneColor = "#171b2b";
+                                            appSettings.sceneMetalness = 0.88;
+                                            appSettings.sceneRoughness = 0.24;
+                                        }
+                                    }
+                                }
+                                Text { visible:root.activePage === "shader"; text:root.tr("Металличность","Metalness")+"  "+Math.round(appSettings.sceneMetalness*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
+                                Slider { visible:root.activePage === "shader"; Layout.fillWidth:true; from:0; to:1; value:appSettings.sceneMetalness; onMoved:appSettings.sceneMetalness=value }
+                                Text { visible:root.activePage === "shader"; text:root.tr("Шероховатость","Roughness")+"  "+Math.round(appSettings.sceneRoughness*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
+                                Slider { visible:root.activePage === "shader"; Layout.fillWidth:true; from:0.02; to:1; value:appSettings.sceneRoughness; onMoved:appSettings.sceneRoughness=value }
+                                Text {
+                                    visible:root.activePage === "shader"
+                                    text:root.tr("Профили используют штатный PBR-материал Qt Quick 3D. Компиляция произвольного GLSL-кода и постобработка FBO остаются отдельным этапом.","Profiles use the built-in Qt Quick 3D PBR material. Arbitrary GLSL compilation and FBO post-processing remain a separate implementation stage.")
+                                    color:"#8294af"
+                                    font.pixelSize:10
+                                    wrapMode:Text.WordWrap
+                                    Layout.fillWidth:true
+                                }
+                                Button {
+                                    visible:root.activePage === "shader"
+                                    Layout.fillWidth:true
+                                    text:root.tr("Открыть цветовую студию","Open Color Studio")
+                                    onClicked:root.activePage="color"
+                                }
                                 Repeater {
                                     visible:root.activePage === "color"
                                     model:["#477be9","#42cfa8","#d66cff","#ff9f68","#e7c75a","#e9edf5","#3b8f79","#c15d79"]
