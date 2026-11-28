@@ -24,7 +24,7 @@ jobs:
           host: windows
           target: desktop
           arch: win64_msvc2022_64
-          modules: "qtquick3d qtshadertools qtmultimedia"
+          modules: "qtquick3d qtquicktimeline qtshadertools qtmultimedia"
           cache: true
       - uses: ilammy/msvc-dev-cmd@v1
       - name: Configure
