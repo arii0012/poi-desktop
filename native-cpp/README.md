@@ -54,11 +54,11 @@ Qt, QML and application diagnostic messages are written to
 (the exact parent directory is selected by Windows/Qt for the current user).
 The active log is rotated to `Poidester.log.1` when it exceeds 2 MiB.
 If the log file cannot be opened, messages fall back to Qt's default message handler.
-This is useful when reporting startup, QML or graphics-backend problems.
+This is useful when reporting startup, QML or graphics-backend problems. The Diagnostics page shows the latest 350 lines, refreshes automatically while open, and can copy the log or open its containing folder.
 
 ## Current native features
 
-- Frameless Qt Quick desktop UI with ten selectable palettes (Liquid Glass, Midnight, Aurora, Neon Pulse, Minimal, Sunset Ember, Arctic, Graphite Lime, Rose Quartz and Oceanic), animated theme selection, RU/EN selector and window controls
+- Frameless Qt Quick desktop UI with eleven selectable palettes (Liquid Glass, Black Aura, Midnight, Aurora, Neon Pulse, Minimal, Sunset Ember, Arctic, Graphite Lime, Rose Quartz and Oceanic), animated theme selection, RU/EN selector and window controls
 - Qt Quick 3D preview scenes and weather overlays
 - Persistent scene settings, custom JSON preset import/export and image texture import
 - Audio input and Windows WASAPI playback-loopback analysis (bass / mid / high) driving the 3D preview
