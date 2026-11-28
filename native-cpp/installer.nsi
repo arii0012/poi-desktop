@@ -1,6 +1,6 @@
 Unicode true
 Name "CodeWall 3D Native"
-OutFile "native-cpp/CodeWall3D-Setup-x64.exe"
+OutFile "CodeWall3D-Setup-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\CodeWall3D"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
