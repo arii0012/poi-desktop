@@ -31,6 +31,8 @@ GridLayout {
         { ru: "Каждая деталь делает рабочий стол твоим.", en: "Every detail makes the desktop your own." }
     ]
     property int focusSeconds: 1500
+    property int focusDuration: 1500
+    property bool focusBreak: false
     property bool focusRunning: false
 
     Timer {
@@ -258,12 +260,64 @@ GridLayout {
             spacing: 7
             Text { text: root.tr("ФОКУС · POMODORO", "FOCUS · POMODORO"); color: root.mutedColor; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.1 }
             Text { Layout.fillWidth: true; text: root.formatFocus(); color: root.textColor; font.pixelSize: 32; font.weight: Font.Light }
+            Rectangle {
+                Layout.fillWidth: true
+                height: 5
+                radius: 3
+                color: Qt.darker(root.surface, 1.35)
+                Rectangle {
+                    width: parent.width * (root.focusDuration > 0 ? root.focusSeconds / root.focusDuration : 0)
+                    height: parent.height
+                    radius: 3
+                    color: root.accent
+                    Behavior on width { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+                }
+            }
             RowLayout {
                 Layout.fillWidth: true
-                Button { Layout.fillWidth: true; text: root.focusRunning ? root.tr("Пауза", "Pause") : root.tr("Старт", "Start"); onClicked: root.focusRunning = !root.focusRunning }
-                Button { Layout.fillWidth: true; text: root.tr("Сброс", "Reset"); onClicked: { root.focusRunning = false; root.focusSeconds = 1500 } }
+                Button {
+                    Layout.fillWidth: true
+                    text: root.focusRunning ? root.tr("Пауза", "Pause") : root.tr("Старт", "Start")
+                    onClicked: root.focusRunning = !root.focusRunning
+                }
+                Button {
+                    Layout.fillWidth: true
+                    text: root.tr("Сброс", "Reset")
+                    onClicked: { root.focusRunning = false; root.focusSeconds = root.focusDuration }
+                }
             }
-            Text { text: root.focusSeconds === 0 ? root.tr("Сессия завершена", "Session complete") : root.tr("25 минут концентрации", "25 minutes of focus"); color: root.accent; font.pixelSize: 9 }
+            RowLayout {
+                Layout.fillWidth: true
+                Button {
+                    Layout.fillWidth: true
+                    text: root.tr("Фокус · 25 мин", "Focus · 25 min")
+                    highlighted: !root.focusBreak
+                    onClicked: {
+                        root.focusRunning = false
+                        root.focusBreak = false
+                        root.focusDuration = 1500
+                        root.focusSeconds = 1500
+                    }
+                }
+                Button {
+                    Layout.fillWidth: true
+                    text: root.tr("Перерыв · 5 мин", "Break · 5 min")
+                    highlighted: root.focusBreak
+                    onClicked: {
+                        root.focusRunning = false
+                        root.focusBreak = true
+                        root.focusDuration = 300
+                        root.focusSeconds = 300
+                    }
+                }
+            }
+            Text {
+                text: root.focusSeconds === 0
+                    ? (root.focusBreak ? root.tr("Перерыв завершён", "Break complete") : root.tr("Сессия завершена", "Session complete"))
+                    : (root.focusBreak ? root.tr("Время короткого перерыва", "Time for a short break") : root.tr("25 минут концентрации", "25 minutes of focus"))
+                color: root.accent
+                font.pixelSize: 9
+            }
         }
     }
 
