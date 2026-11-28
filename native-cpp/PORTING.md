@@ -12,7 +12,7 @@ The original Electron implementation is retained as a behavioral reference. Port
 | Color Studio and lighting controls | C++ view model + QML | Partial: persisted base-color palette plus live metalness/roughness sliders; full HSV/light-direction editor pending |
 | Weather, aurora, rain, snow, fog, rays | Native particle/material systems | Partial: animated rain/snow overlays and fog/aurora atmosphere toggles are wired and persisted; volumetric effects and sun rays pending |
 | Audio-reactive rendering / Now Playing | Windows Core Audio + media session APIs | Pending |
-| Multi-monitor live wallpaper / WorkerW | Win32 native wallpaper host | Pending |
+| Multi-monitor detection and target selection | QGuiApplication + QScreen + QML | Partial: enumerates connected displays, primary status, resolution and geometry; live wallpaper hosting / WorkerW pending |\n| Multi-monitor live wallpaper / WorkerW | Win32 native wallpaper host | Pending |
 | Auto-pause games, idle and battery behavior | Win32 process/power notifications | Pending |
 | Shader editor and texture/HDR import | Qt editor + Qt image pipeline | Pending |
 | WebM/timelapse export | Native frame capture + encoder integration | Pending |
