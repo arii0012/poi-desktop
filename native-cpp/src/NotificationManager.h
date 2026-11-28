@@ -1,6 +1,8 @@
 #pragma once
 #include <QObject>
 #include <QSettings>
+#include <QJsonArray>
+#include <QStringList>
 #include <QVariantList>
 
 class NotificationManager final : public QObject {
