@@ -66,4 +66,4 @@ if(_qt_core_dll)
 endif()
 install(TARGETS poidester RUNTIME DESTINATION bin)
 
-qt_add_resources(poidester poidester_branding PREFIX "/" FILES assets/poidester-avatar.svg)
+qt_add_resources(poidester poidester_branding PREFIX "/" FILES assets/poidester-avatar.svg assets/models/poidester-sofa.gltf)
