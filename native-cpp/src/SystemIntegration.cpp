@@ -234,6 +234,8 @@ bool SystemIntegration::addDesktopShortcut(const QString &shortcutPath) {
         }
     }
     if (!known) return false;
+    const QString desktopDirectory = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
+    if (desktopDirectory.isEmpty()) return false;
     QSettings settings;
     QStringList created = settings.value(QStringLiteral("desktopIcons/created")).toStringList();
     const QString target = desktopShortcutPathFor(shortcutPath);
