@@ -6,6 +6,7 @@
 #include "AppSettings.h"
 #include "DisplayManager.h"
 #include "SystemIntegration.h"
+#include "WallpaperManager.h"
 
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
@@ -19,10 +20,12 @@ int main(int argc, char *argv[]) {
     DisplayManager displayManager;
     SystemIntegration systemIntegration;
     QQmlApplicationEngine engine;
+    WallpaperManager wallpaperManager(&displayManager, &engine);
     engine.rootContext()->setContextProperty("windowController", &windowController);
     engine.rootContext()->setContextProperty("appSettings", &settings);
     engine.rootContext()->setContextProperty("displayManager", &displayManager);
     engine.rootContext()->setContextProperty("systemIntegration", &systemIntegration);
+    engine.rootContext()->setContextProperty("wallpaperManager", &wallpaperManager);
     engine.loadFromModule("CodeWall", "Main");
     if (engine.rootObjects().isEmpty()) return -1;
 
