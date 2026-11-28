@@ -81,7 +81,7 @@ Item {
             Layout.fillWidth: true; Layout.fillHeight: true; spacing: 14
             Rectangle {
                 Layout.fillWidth: true; Layout.fillHeight: true
-                radius: 18; color: root.surface; border.color: root.borderColor
+                radius: root.cornerRadius; color: root.surface; border.color: root.borderColor; border.width: 1.2
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 15; spacing: 9
                     RowLayout {
@@ -104,7 +104,7 @@ Item {
             }
             Rectangle {
                 Layout.preferredWidth: 330; Layout.fillHeight: true
-                radius: 18; color: root.surface; border.color: root.borderColor
+                radius: root.cornerRadius; color: root.surface; border.color: root.borderColor; border.width: 1.2
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 15; spacing: 9
                     RowLayout {
