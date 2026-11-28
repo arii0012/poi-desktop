@@ -12,6 +12,9 @@
 #include <QFileInfo>
 #include <QJsonValue>
 #include <QUrl>
+#include <QDesktopServices>
+#include <QGuiApplication>
+#include <QClipboard>
 #include <QStringList>
 AppSettings::AppSettings(QObject *parent) : QObject(parent), m_settings("Poidester", "poidester") {
     // Preserve user preferences from the previous product identity on first launch.
@@ -218,6 +221,38 @@ bool AppSettings::importModel() {
 }
 
 
+
+QString AppSettings::logFilePath() const {
+    return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)
+        + QStringLiteral("/logs/Poidester.log");
+}
+
+QString AppSettings::readLogTail(int maxLines) const {
+    QFile file(logFilePath());
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+        return tr("Журнал пока недоступен.", "The log file is not available yet.");
+    const QStringList lines = QString::fromUtf8(file.readAll()).split(QLatin1Char('\n'));
+    const int count = qBound(1, maxLines, 1000);
+    const int start = qMax(0, lines.size() - count);
+    return lines.mid(start).join(QLatin1Char('\n')).trimmed();
+}
+
+bool AppSettings::openLogFolder() const {
+    const QFileInfo info(logFilePath());
+    QDir().mkpath(info.absolutePath());
+    return QDesktopServices::openUrl(QUrl::fromLocalFile(info.absolutePath()));
+}
+
+bool AppSettings::copyLogsToClipboard() const {
+    const QString text = readLogTail(1000);
+    if (text.isEmpty())
+        return false;
+    if (auto *clipboard = QGuiApplication::clipboard()) {
+        clipboard->setText(text);
+        return true;
+    }
+    return false;
+}
 
 QString AppSettings::currentScene() const {
     static const QStringList allowed{"PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa", "Armchair", "Coffee Table", "Desk Lamp", "Indoor Plant", "Bookshelf", "Floor Speaker", "Bar Stool", "Vase", "Imported Model", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
