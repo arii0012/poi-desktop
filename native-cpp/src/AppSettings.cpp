@@ -154,6 +154,22 @@ bool writePresetArray(const QJsonArray &presets) {
 }
 }
 
+QStringList AppSettings::favoriteScenes() const {
+    return m_settings.value(QStringLiteral("wallpapers/favorites")).toStringList();
+}
+void AppSettings::toggleFavoriteScene(const QString &scene) {
+    static const QStringList allowed{
+        QStringLiteral("PBR Sphere"), QStringLiteral("Planet"), QStringLiteral("Ocean"),
+        QStringLiteral("Black Hole"), QStringLiteral("Particles"),
+        QStringLiteral("Neuro Tunnel"), QStringLiteral("Asteroids")
+    };
+    if (!allowed.contains(scene)) return;
+    QStringList favorites = favoriteScenes();
+    if (favorites.contains(scene)) favorites.removeAll(scene);
+    else favorites.append(scene);
+    m_settings.setValue(QStringLiteral("wallpapers/favorites"), favorites);
+    emit favoritesChanged();
+}
 QVariantList AppSettings::userPresets() const {
     QVariantList result;
     const QJsonArray presets = readPresetArray();
