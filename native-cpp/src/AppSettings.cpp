@@ -162,13 +162,53 @@ void AppSettings::setModelLightIntensity(double value) {
     m_settings.setValue("models/lightIntensity", value);
     emit appearanceChanged();
 }
+
+QVariantMap AppSettings::modelViewerSettings() const {
+    return {
+        {"startAngle", m_settings.value("modelViewer/startAngle", -30.0).toDouble()},
+        {"tilt", m_settings.value("modelViewer/tilt", 14.0).toDouble()},
+        {"environmentIntensity", m_settings.value("modelViewer/environmentIntensity", 1.8).toDouble()},
+        {"autoRotateDelay", m_settings.value("modelViewer/autoRotateDelay", 4.1).toDouble()},
+        {"shadowOpacity", m_settings.value("modelViewer/shadowOpacity", 0.7).toDouble()},
+        {"offsetY", m_settings.value("modelViewer/offsetY", 0.34).toDouble()},
+        {"exposure", m_settings.value("modelViewer/exposure", 2.0).toDouble()},
+        {"autoRotateSpeed", m_settings.value("modelViewer/autoRotateSpeed", 0.3).toDouble()},
+        {"autoRotate", m_settings.value("modelViewer/autoRotate", true).toBool()},
+        {"floating", m_settings.value("modelViewer/floating", true).toBool()}
+    };
+}
+void AppSettings::setModelViewerSettings(const QVariantMap &values) {
+    const QVariantMap current = modelViewerSettings();
+    const auto number = [&values](const QString &key, double fallback, double minimum, double maximum) {
+        bool ok = false;
+        const double parsed = values.value(key, fallback).toDouble(&ok);
+        return qBound(minimum, ok ? parsed : fallback, maximum);
+    };
+    const QVariantMap next {
+        {"startAngle", number("startAngle", -30.0, -180.0, 180.0)},
+        {"tilt", number("tilt", 14.0, -25.0, 75.0)},
+        {"environmentIntensity", number("environmentIntensity", 1.8, 0.0, 4.0)},
+        {"autoRotateDelay", number("autoRotateDelay", 4.1, 0.0, 30.0)},
+        {"shadowOpacity", number("shadowOpacity", 0.7, 0.0, 1.0)},
+        {"offsetY", number("offsetY", 0.34, -2.0, 2.0)},
+        {"exposure", number("exposure", 2.0, 0.25, 4.0)},
+        {"autoRotateSpeed", number("autoRotateSpeed", 0.3, 0.05, 2.0)},
+        {"autoRotate", values.value("autoRotate", current.value("autoRotate", true)).toBool()},
+        {"floating", values.value("floating", current.value("floating", true)).toBool()}
+    };
+    if (next == current) return;
+    for (auto it = next.cbegin(); it != next.cend(); ++it)
+        m_settings.setValue(QStringLiteral("modelViewer/") + it.key(), it.value());
+    emit appearanceChanged();
+}
+
 QString AppSettings::customModelUrl() const { return m_settings.value("models/customModelUrl").toString(); }
 bool AppSettings::importModel() {
     const QString fileName = QFileDialog::getOpenFileName(nullptr, tr("Import 3D model"), QString(),
-        tr("glTF binary models (*.glb)"));
+        tr("3D models (*.glb *.gltf)"));
     if (fileName.isEmpty()) return false;
     const QFileInfo info(fileName);
-    if (info.suffix().compare(QStringLiteral("glb"), Qt::CaseInsensitive) != 0 || !info.isFile())
+    if ((info.suffix().compare(QStringLiteral("glb"), Qt::CaseInsensitive) != 0 && info.suffix().compare(QStringLiteral("gltf"), Qt::CaseInsensitive) != 0) || !info.isFile())
         return false;
     const QString url = QUrl::fromLocalFile(info.absoluteFilePath()).toString();
     if (url == customModelUrl()) return true;
