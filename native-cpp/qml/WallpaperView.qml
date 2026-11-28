@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick3D
+import QtQuick3D.Helpers
 
 Window {
     id: wallpaper
@@ -13,10 +14,21 @@ Window {
     View3D {
         anchors.fill: parent
         camera: camera
-        environment: SceneEnvironment {
+        environment: ExtendedSceneEnvironment {
             backgroundMode: SceneEnvironment.Color
             clearColor: "#070b18"
-            antialiasingMode: SceneEnvironment.MSAA
+            antialiasingMode: appSettings.performance === "eco" ? SceneEnvironment.NoAA : SceneEnvironment.MSAA
+            glowEnabled: appSettings.postGlowEnabled && appSettings.performance !== "eco"
+            glowBloom: 0.32
+            glowIntensity: appSettings.postGlowIntensity
+            glowStrength: 1.15
+            vignetteEnabled: appSettings.postVignetteEnabled
+            vignetteStrength: appSettings.postVignetteStrength * 15.0
+            vignetteRadius: 0.38
+            vignetteColor: "#050812"
+            colorAdjustmentsEnabled: appSettings.postColorAdjustmentsEnabled
+            adjustmentSaturation: 1.18
+            adjustmentContrast: 1.06
         }
         PerspectiveCamera {
             id: camera
