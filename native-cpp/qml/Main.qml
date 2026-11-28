@@ -683,7 +683,7 @@ ApplicationWindow {
                         Item { Layout.preferredHeight: 4 }
                         Rectangle { Layout.fillWidth: true; height: 1; color: "#26344a" }
                         Rectangle { Layout.fillWidth: true; height: 48; radius: 12; color: "#1c2a40"
-                            Row { anchors.centerIn: parent; spacing: 9; Text { text:"⚙"; color:"#a8c9ff" } Text { text:root.tr("Настройки интерфейса","Interface settings"); color:"#d7e4f7"; font.pixelSize:12 } }
+                            Row { anchors.centerIn: parent; spacing: 9; Text { text: appSettings.navigationStyle === "dock" ? "⚙" : "⚙"; color:"#a8c9ff"; font.pixelSize: appSettings.navigationStyle === "dock" ? 22 : 14 } Text { visible: appSettings.navigationStyle !== "dock"; text:root.tr("Настройки интерфейса","Interface settings"); color:"#d7e4f7"; font.pixelSize:12 } }
                             MouseArea { anchors.fill: parent; onClicked: root.settingsOpen=true }
                         }
                         Text { visible: appSettings.navigationStyle !== "dock"; text: "POIDESTER  •  NATIVE"; color: "#586982"; font.pixelSize: 9; Layout.alignment: Qt.AlignHCenter }
@@ -1592,7 +1592,7 @@ ApplicationWindow {
                                 Text { text:modelData; color:"#e5edfb"; anchors.verticalCenter:parent.verticalCenter; font.pixelSize:13; Layout.fillWidth:true }
                                 Text { text:selected ? "✓" : ""; color:root.themeAccent; anchors.verticalCenter:parent.verticalCenter; font.pixelSize:15; font.bold:true }
                             }
-                            MouseArea { anchors.fill:parent; onClicked:{ appSettings.theme=parent.themeId; appSettings.accentColor=root.accentForTheme(parent.themeId) } }
+                            MouseArea { anchors.fill:parent; onClicked:{ appSettings.theme=parent.themeId; appSettings.accentColor=root.accentForTheme(parent.themeId); appSettings.cardStyle=parent.themeId === "black-aura" ? "solid" : "glass"; appSettings.surfaceOpacity=parent.themeId === "black-aura" ? 0.96 : parent.themeId === "liquid-glass" ? 0.80 : appSettings.surfaceOpacity } }
                         }
                     }
                     Rectangle {
