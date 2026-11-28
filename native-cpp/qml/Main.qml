@@ -33,6 +33,7 @@ ApplicationWindow {
     property int previewFps: renderFrameMeter.smoothFrameTime > 0 ? Math.round(1.0 / renderFrameMeter.smoothFrameTime) : 0
     property string presetIoMessage: ""
     property string wallpaperError: ""
+    property var taskSnapshot: []
     property var scenes: {
         featureFlags.mask
         let items = ["PBR Sphere"]
@@ -122,8 +123,32 @@ ApplicationWindow {
         root.applySavedWorkspace()
         root.updateAutoPause()
         root.updateBatteryProfile()
+        root.taskSnapshot = productivityManager.tasks
         if (notificationManager.notifications.length === 0)
             notificationManager.addNotification("system", "CodeWall 3D", root.tr("Нативная версия успешно запущена.", "Native desktop session started."))
+    }
+    Connections {
+        target: productivityManager
+        function onTasksChanged() {
+            const current = productivityManager.tasks
+            const previous = root.taskSnapshot
+            for (let i = 0; i < Math.min(current.length, previous.length); ++i) {
+                if (!previous[i].done && current[i].done)
+                    notificationManager.addNotification("productivity",
+                        root.tr("Задача выполнена", "Task completed"), current[i].title)
+            }
+            root.taskSnapshot = current
+        }
+        function onQuietModeChanged() {
+            if (!productivityManager.quietMode)
+                notificationManager.addNotification("productivity",
+                    root.tr("Тихий режим выключен", "Quiet Mode disabled"),
+                    root.tr("Новые уведомления снова будут отображаться.", "New notifications are enabled again."))
+        }
+        function onWorkspaceChanged() {
+            notificationManager.addNotification("productivity",
+                root.tr("Рабочее пространство изменено", "Workspace changed"), productivityManager.workspace)
+        }
     }
     Connections {
         target: videoCapture
