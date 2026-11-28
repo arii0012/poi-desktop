@@ -28,7 +28,7 @@ The original Electron implementation remains available as a behavioral reference
 | HDRI environment lighting | Qt Quick 3D SceneEnvironment lightProbe | Partial: persistent environment-map import and PBR light-probe binding in studio and live wallpaper; HDR/EXR decoding depends on installed Qt image plugins |
 | Video export | Qt Multimedia QWindowCapture + QMediaRecorder | Partial: WebM/VP8 capture of the native app window with 30 FPS target; requires Windows FFmpeg backend and runtime acceptance test |
 | System tray and Windows autostart | QSystemTrayIcon + current-user Run registry key | Partial: tray show/exit, close-to-tray and current-user autostart setting exist |
-| Update checks and logs | Qt + Windows APIs | Pending |
+| Update checks and logs | Qt + Windows APIs | Partial: bounded log-tail reader, live Diagnostics page, copy-to-clipboard and open-log-folder actions; update checking remains pending until a poidester release channel is available |
 | RU/EN localization | Qt Linguist | Partial: language selector and primary navigation/page headings; full translation catalog remains |
 | Battery Eco profile | Win32 power status + Qt settings | Partial: automatically switches render quality to Eco on battery and restores the previous quality on AC; requires device test |
 | Portable ZIP and per-user Windows installer | windeployqt + NSIS | CI build, deployment and packaging passed; clean-machine install/uninstall test remains |
