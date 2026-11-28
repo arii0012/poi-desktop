@@ -128,6 +128,14 @@ void AppSettings::setCardStyle(const QString &value) {
     m_settings.setValue(QStringLiteral("appearance/cardStyle"), value);
     emit appearanceChanged();
 }
+QString AppSettings::navigationStyle() const { return m_settings.value("appearance/navigationStyle", "glass").toString(); }
+void AppSettings::setNavigationStyle(const QString &value) {
+    static const QStringList allowed{"glass", "dock", "pill", "gooey"};
+    if (!allowed.contains(value) || value == navigationStyle()) return;
+    m_settings.setValue("appearance/navigationStyle", value);
+    emit appearanceChanged();
+}
+
 QString AppSettings::currentScene() const {
     static const QStringList allowed{"PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
     const QString stored = m_settings.value("scene/current", "PBR Sphere").toString();
