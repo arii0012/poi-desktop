@@ -11,6 +11,7 @@ Item {
     property string toastMessage: ""
     property string toastCategory: "info"
     property bool toastVisible: false
+    signal openRequested()
     function tr(ru, en) { return language === "ru" ? ru : en }
     function iconFor(category) {
         if (category === "error") return "!"
@@ -75,14 +76,13 @@ Item {
                 Text { text: root.toastMessage; color: "#a7b6cb"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.fillWidth: true; maximumLineCount: 2; elide: Text.ElideRight }
             }
             ToolButton {
+                text: root.tr("Открыть", "Open")
+                onClicked: { root.toastVisible = false; hideTimer.stop(); root.openRequested() }
+            }
+            ToolButton {
                 text: "×"
                 onClicked: { root.toastVisible = false; hideTimer.stop() }
             }
-        }
-        MouseArea {
-            anchors.fill: parent
-            z: -1
-            onClicked: { root.toastVisible = false; root.parent.activePage = "notifications" }
         }
     }
 }
