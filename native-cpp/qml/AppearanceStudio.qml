@@ -8,6 +8,12 @@ Item {
     property color accent: "#78a8ff"
     property color surface: "#17243a"
     property color borderColor: "#344a69"
+    property real themeRadius: appSettings.theme === "liquid-glass" ? Math.max(22, appSettings.cornerRadius)
+        : appSettings.theme === "black-aura" ? Math.max(10, appSettings.cornerRadius * 0.78)
+        : appSettings.cornerRadius
+    property color panelFill: appSettings.cardStyle === "solid" ? Qt.lighter(root.surface, 1.08)
+        : appSettings.cardStyle === "outline" ? Qt.rgba(root.surface.r, root.surface.g, root.surface.b, 0.12)
+        : Qt.rgba(root.surface.r, root.surface.g, root.surface.b, appSettings.surfaceOpacity)
     function tr(ru, en) { return language === "ru" ? ru : en }
 
     Flickable {
@@ -34,8 +40,8 @@ Item {
                 Rectangle {
                     Layout.preferredWidth: 150
                     Layout.preferredHeight: 112
-                    radius: 18
-                    color: Qt.darker(root.surface, 1.12)
+                    radius: root.themeRadius
+                    color: appSettings.theme === "black-aura" ? Qt.darker(root.surface, 1.28) : root.panelFill
                     border.color: root.borderColor
                     Column {
                         anchors.centerIn: parent
@@ -49,7 +55,7 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 166
-                radius: 20
+                radius: root.themeRadius + (appSettings.theme === "liquid-glass" ? 2 : 0)
                 color: Qt.darker(root.surface, 1.12)
                 border.color: root.borderColor
                 ColumnLayout {
@@ -65,8 +71,8 @@ Item {
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        radius: appSettings.cornerRadius
-                        color: appSettings.cardStyle === "solid" ? "#26364d" : appSettings.cardStyle === "outline" ? Qt.rgba(0.13,0.19,0.29,0.10) : Qt.rgba(0.13, 0.19, 0.29, appSettings.surfaceOpacity)
+                        radius: root.themeRadius
+                        color: root.panelFill
                         border.color: root.accent
                         border.width: 1
                         RowLayout {
@@ -133,7 +139,22 @@ Item {
                                     Rectangle { width: 9; height: 9; radius: 5; color: modelData.color; anchors.verticalCenter: parent.verticalCenter }
                                     Text { text: modelData.name; color: "#e8effb"; font.pixelSize: 9; anchors.verticalCenter: parent.verticalCenter }
                                 }
-                                MouseArea { anchors.fill: parent; onClicked: { appSettings.theme = modelData.id; appSettings.accentColor = modelData.color; appSettings.cardStyle = modelData.id === "black-aura" ? "solid" : "glass"; appSettings.surfaceOpacity = modelData.id === "black-aura" ? 0.96 : modelData.id === "liquid-glass" ? 0.80 : appSettings.surfaceOpacity } }
+                                MouseArea { anchors.fill: parent; onClicked: {
+                                    appSettings.theme = modelData.id
+                                    appSettings.accentColor = modelData.color
+                                    appSettings.cardStyle = modelData.id === "black-aura" ? "solid" : "glass"
+                                    if (modelData.id === "black-aura") {
+                                        appSettings.surfaceOpacity = 0.96
+                                        appSettings.cornerRadius = 12
+                                        appSettings.navigationStyle = "gooey"
+                                        appSettings.uiDensity = "compact"
+                                    } else if (modelData.id === "liquid-glass") {
+                                        appSettings.surfaceOpacity = 0.80
+                                        appSettings.cornerRadius = 24
+                                        appSettings.navigationStyle = "glass"
+                                        appSettings.uiDensity = "comfortable"
+                                    }
+                                } }
                             }
                         }
                     }
