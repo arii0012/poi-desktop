@@ -1,0 +1,199 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import QtQuick3D
+
+ApplicationWindow {
+    id: root
+    width: 1440; height: 900; minimumWidth: 1050; minimumHeight: 680
+    visible: true; color: "#080b13"; title: "CodeWall 3D"
+    flags: Qt.Window | Qt.FramelessWindowHint
+    property string activePage: "studio"
+    property string activeScene: "PBR Sphere"
+    property bool settingsOpen: false
+    property var scenes: ["PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel"]
+    property var themes: ["Liquid Glass", "Midnight", "Aurora", "Neon Pulse", "Minimal"]
+
+    Rectangle {
+        anchors.fill: parent; radius: 20; color: "#0a0e18"
+        border.color: "#28364d"; border.width: 1; clip: true
+        // Native Qt Quick 3D viewport remains behind all interactive controls.
+        View3D {
+            anchors.fill: parent
+            camera: camera
+            environment: SceneEnvironment { backgroundMode: SceneEnvironment.Color; clearColor: "#0a1020"; antialiasingMode: SceneEnvironment.MSAA }
+            PerspectiveCamera { id: camera; position: Qt.vector3d(0, 0, 520); clipFar: 3000 }
+            DirectionalLight { eulerRotation.x: -35; eulerRotation.y: -25; brightness: 1.5 }
+            PointLight { position: Qt.vector3d(-180, 160, 180); color: "#6b9cff"; brightness: 45 }
+            Model {
+                id: sphere
+                source: "#Sphere"; scale: Qt.vector3d(1.35, 1.35, 1.35)
+                materials: PrincipledMaterial { baseColor: "#477be9"; metalness: 0.72; roughness: 0.19; emissiveFactor: Qt.vector3d(0.025,0.07,0.2) }
+                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000; loops: Animation.Infinite }
+            }
+            Model {
+                source: "#Sphere"; scale: Qt.vector3d(1.58,1.58,1.58)
+                materials: PrincipledMaterial { lighting: PrincipledMaterial.NoLighting; baseColor: "#294f9b"; opacity: 0.12; cullMode: PrincipledMaterial.NoCulling }
+            }
+        }
+        Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0; color: "#171e35"; } GradientStop { position: 1; color: "#070a12"; } } opacity: 0.30 }
+        ColumnLayout {
+            anchors.fill: parent; spacing: 0
+            // Custom frameless title bar
+            Rectangle {
+                Layout.fillWidth: true; Layout.preferredHeight: 58
+                color: "#111827"; opacity: 0.96
+                RowLayout {
+                    anchors.fill: parent; anchors.leftMargin: 22; anchors.rightMargin: 12; spacing: 12
+                    Rectangle { width: 28; height: 28; radius: 9; gradient: Gradient { GradientStop { position: 0; color: "#72b7ff" } GradientStop { position: 1; color: "#7c5cff" } }
+                        Text { anchors.centerIn: parent; text: "C"; color: "white"; font.bold: true; font.pixelSize: 16 } }
+                    Text { text: "CODEWALL"; color: "#f2f6ff"; font.pixelSize: 14; font.bold: true; font.letterSpacing: 2 }
+                    Text { text: "3D DESKTOP STUDIO"; color: "#7889a7"; font.pixelSize: 10; font.letterSpacing: 1.5 }
+                    Item { Layout.fillWidth: true }
+                    Text { text: "●  ENGINE READY"; color: "#7eddb4"; font.pixelSize: 10; font.letterSpacing: 1 }
+                    Item { Layout.fillWidth: true }
+                    Repeater {
+                        model: [{t:"—",a:0},{t:windowController.maximized?"❐":"□",a:1},{t:"×",a:2}]
+                        delegate: Rectangle {
+                            required property var modelData
+                            width: 38; height: 34; radius: 9
+                            color: ctl.containsMouse ? (modelData.a===2?"#b83e55":"#29364d") : "transparent"
+                            Text { anchors.centerIn: parent; text: modelData.t; color: "#dce6f7"; font.pixelSize: 17 }
+                            MouseArea { id: ctl; anchors.fill: parent; hoverEnabled: true; onClicked: modelData.a===0?windowController.minimize():modelData.a===1?windowController.toggleMaximize():windowController.close() }
+                        }
+                    }
+                }
+                MouseArea { anchors.fill: parent; anchors.rightMargin: 150; onPressed: windowController.startSystemMove(); }
+            }
+            RowLayout {
+                Layout.fillWidth: true; Layout.fillHeight: true; spacing: 0
+                // Left navigation
+                Rectangle {
+                    Layout.preferredWidth: 214; Layout.fillHeight: true; color: "#111827"; opacity: 0.92
+                    ColumnLayout {
+                        anchors.fill: parent; anchors.margins: 16; spacing: 10
+                        Text { text: "WORKSPACE"; color: "#657895"; font.pixelSize: 10; font.bold: true; Layout.bottomMargin: 8 }
+                        Repeater {
+                            model: [{name:"Overview",key:"studio",ico:"◈"},{name:"Scenes",key:"scenes",ico:"✧"},{name:"Color Studio",key:"color",ico:"◉"},{name:"Presets",key:"presets",ico:"▦"},{name:"Weather",key:"weather",ico:"☼"},{name:"Shader Lab",key:"shader",ico:"⌘"},{name:"Displays",key:"displays",ico:"▣"}]
+                            delegate: Rectangle {
+                                required property var modelData
+                                Layout.fillWidth: true; height: 44; radius: 12
+                                color: root.activePage===modelData.key?"#263957":"transparent"
+                                Row { anchors.fill: parent; anchors.leftMargin: 13; spacing: 12
+                                    Text { text: modelData.ico; color: root.activePage===modelData.key?"#83baff":"#8293ad"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 17 }
+                                    Text { text: modelData.name; color: root.activePage===modelData.key?"#f1f6ff":"#9aa9c0"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 13 }
+                                }
+                                MouseArea { anchors.fill: parent; onClicked: root.activePage=modelData.key }
+                            }
+                        }
+                        Item { Layout.fillHeight: true }
+                        Rectangle { Layout.fillWidth: true; height: 1; color: "#26344a" }
+                        Rectangle { Layout.fillWidth: true; height: 48; radius: 12; color: "#1c2a40"
+                            Row { anchors.centerIn: parent; spacing: 9; Text { text:"⚙"; color:"#a8c9ff" } Text { text:"Interface settings"; color:"#d7e4f7"; font.pixelSize:12 } }
+                            MouseArea { anchors.fill: parent; onClicked: root.settingsOpen=true }
+                        }
+                        Text { text: "CODEWALL 3D  •  NATIVE"; color: "#586982"; font.pixelSize: 9; Layout.alignment: Qt.AlignHCenter }
+                    }
+                }
+                // Main content
+                ColumnLayout {
+                    Layout.fillWidth: true; Layout.fillHeight: true; Layout.margins: 22; spacing: 18
+                    RowLayout {
+                        Layout.fillWidth: true
+                        ColumnLayout { spacing: 4
+                            Text { text: root.activePage==="studio"?"Your desktop, reimagined":root.activePage.charAt(0).toUpperCase()+root.activePage.slice(1); color:"#f2f6ff"; font.pixelSize:25; font.bold:true }
+                            Text { text:"Create immersive scenes and live wallpapers"; color:"#8393ad"; font.pixelSize:12 }
+                        }
+                        Item { Layout.fillWidth:true }
+                        Rectangle { width:126; height:40; radius:12; color:"#315b9a"
+                            Text { anchors.centerIn:parent; text:"＋  New scene"; color:"white"; font.bold:true; font.pixelSize:12 }
+                            MouseArea { anchors.fill:parent; onClicked: root.activePage="scenes" }
+                        }
+                    }
+                    RowLayout {
+                        Layout.fillWidth:true; Layout.fillHeight:true; spacing:16
+                        Rectangle {
+                            Layout.fillWidth:true; Layout.fillHeight:true; radius:18; color:"#101a2b"; opacity:0.91; border.color:"#2a3d5a"
+                            ColumnLayout { anchors.fill:parent; anchors.margins:18; spacing:14
+                                RowLayout { Layout.fillWidth:true
+                                    Text { text:"LIVE PREVIEW"; color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.5 }
+                                    Item { Layout.fillWidth:true }
+                                    Text { text:"●  60 FPS"; color:"#7eddb4"; font.pixelSize:10 }
+                                }
+                                Item { Layout.fillWidth:true; Layout.fillHeight:true }
+                                ColumnLayout { Layout.alignment:Qt.AlignHCenter; spacing:5
+                                    Text { text:root.activeScene; color:"#f1f5ff"; font.pixelSize:19; font.bold:true; Layout.alignment:Qt.AlignHCenter }
+                                    Text { text:"Real-time 3D scene preview"; color:"#8192ad"; font.pixelSize:11; Layout.alignment:Qt.AlignHCenter }
+                                }
+                                RowLayout { Layout.alignment:Qt.AlignHCenter
+                                    Rectangle { width:112;height:36;radius:10;color:"#315b9a";Text{anchors.centerIn:parent;text:"Ⅱ  Pause";color:"white";font.pixelSize:11} }
+                                    Rectangle { width:112;height:36;radius:10;color:"#1d2b40";Text{anchors.centerIn:parent;text:"⛶  Fullscreen";color:"#d5e2f5";font.pixelSize:11} }
+                                }
+                            }
+                        }
+                        Rectangle {
+                            Layout.preferredWidth:268; Layout.fillHeight:true; radius:18; color:"#111b2c"; opacity:0.96; border.color:"#2b3d58"
+                            ColumnLayout { anchors.fill:parent; anchors.margins:17; spacing:13
+                                Text { text:"SCENE SETTINGS"; color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.2 }
+                                Text { text:"Choose a scene"; color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Repeater {
+                                    model: root.scenes
+                                    delegate: Rectangle {
+                                        required property string modelData
+                                        Layout.fillWidth:true; height:37; radius:10
+                                        color:root.activeScene===modelData?"#294a76":"#19263a"
+                                        Text { anchors.left:parent.left; anchors.leftMargin:11; anchors.verticalCenter:parent.verticalCenter; text:modelData; color:"#dce8f8"; font.pixelSize:11 }
+                                        MouseArea { anchors.fill:parent; onClicked:{root.activeScene=modelData;root.activePage="scenes"} }
+                                    }
+                                }
+                                Item { Layout.fillHeight:true }
+                                Text { text:"RENDER QUALITY"; color:"#8294af"; font.pixelSize:10; font.bold:true }
+                                ComboBox { Layout.fillWidth:true; model:["Eco","Balanced","Ultra"]; currentIndex:appSettings.performance==="eco"?0:appSettings.performance==="ultra"?2:1; onActivated:appSettings.performance=currentIndex===0?"eco":currentIndex===2?"ultra":"balanced" }
+                            }
+                        }
+                    }
+                    RowLayout { Layout.fillWidth:true
+                        Text { text:"●  Renderer: Qt Quick 3D"; color:"#7387a5"; font.pixelSize:10 }
+                        Item { Layout.fillWidth:true }
+                        Text { text:"Theme: "+appSettings.theme; color:"#7387a5"; font.pixelSize:10 }
+                    }
+                }
+            }
+        }
+        // Settings modal
+        Rectangle {
+            anchors.fill:parent; visible:root.settingsOpen; color:"#99040a14"; z:20
+            MouseArea { anchors.fill:parent; onClicked:root.settingsOpen=false }
+            Rectangle {
+                width:520; height:440; anchors.centerIn:parent; radius:22; color:"#172338"; border.color:"#3b5275"
+                MouseArea { anchors.fill:parent; onClicked:function(mouse){mouse.accepted=true} }
+                ColumnLayout { anchors.fill:parent; anchors.margins:26; spacing:16
+                    RowLayout { Layout.fillWidth:true
+                        Text { text:"Interface appearance"; color:"#f0f5ff"; font.pixelSize:21; font.bold:true }
+                        Item { Layout.fillWidth:true }
+                        Text { text:"×"; color:"#aebed5"; font.pixelSize:22; MouseArea{anchors.fill:parent;onClicked:root.settingsOpen=false} }
+                    }
+                    Text { text:"Choose the visual language for CodeWall"; color:"#92a4bf"; font.pixelSize:12 }
+                    Repeater {
+                        model:root.themes
+                        delegate: Rectangle {
+                            required property string modelData
+                            Layout.fillWidth:true; height:48; radius:12
+                            color:appSettings.theme===modelData.toLowerCase().split(" ")[0]?"#2c4d78":"#202f45"
+                            Row { anchors.fill:parent; anchors.leftMargin:14; spacing:12
+                                Text { text:"◈"; color:"#91bdff"; anchors.verticalCenter:parent.verticalCenter }
+                                Text { text:modelData; color:"#e5edfb"; anchors.verticalCenter:parent.verticalCenter; font.pixelSize:13 }
+                            }
+                            MouseArea { anchors.fill:parent; onClicked:appSettings.theme=modelData.toLowerCase().split(" ")[0] }
+                        }
+                    }
+                    Item { Layout.fillHeight:true }
+                    Rectangle { Layout.fillWidth:true; height:42; radius:12; color:"#315b9a"
+                        Text { anchors.centerIn:parent; text:"Done"; color:"white"; font.bold:true }
+                        MouseArea { anchors.fill:parent; onClicked:root.settingsOpen=false }
+                    }
+                }
+            }
+        }
+    }
+}
