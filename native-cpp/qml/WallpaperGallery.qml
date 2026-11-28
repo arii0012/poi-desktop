@@ -1,0 +1,224 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+Item {
+    id: root
+    property string language: "ru"
+    property color accent: "#78a8ff"
+    property color panel: "#17243a"
+    property color borderColor: "#344a69"
+    property var scenes: []
+    property string selectedScene: "PBR Sphere"
+    signal sceneChosen(string scene)
+    property string searchText: ""
+    property string category: "all"
+    property string appliedName: ""
+    function tr(ru, en) { return language === "ru" ? ru : en }
+    function description(name) {
+        const d = {
+            "PBR Sphere": tr("Объёмная металлическая сфера с настраиваемыми материалами и отражениями.","A metallic 3D sphere with adjustable materials and reflections."),
+            "Planet": tr("Планета с мягкой атмосферой, вращением и погодными слоями.","A planet with a soft atmosphere, rotation and weather layers."),
+            "Ocean": tr("Абстрактный океанический горизонт с холодной палитрой.","An abstract ocean horizon with a cool palette."),
+            "Black Hole": tr("Тёмный центр и светящиеся орбитальные кольца.","A dark core surrounded by luminous orbital rings."),
+            "Particles": tr("Движущееся поле частиц с аудиореактивным масштабированием.","A moving particle field with audio-reactive scaling."),
+            "Neuro Tunnel": tr("Глубокий неоновый тоннель с эффектом движения.","A deep neon tunnel with a sense of motion."),
+            "Asteroids": tr("Космическое поле с астероидами и медленным дрейфом.","A space field with asteroids and slow drift.")
+        }
+        return d[name] || tr("Анимированная сцена CodeWall.","An animated CodeWall scene.")
+    }
+    function glyph(name) {
+        const g = {"PBR Sphere":"◉","Planet":"◌","Ocean":"≈","Black Hole":"◎","Particles":"✧","Neuro Tunnel":"⌁","Asteroids":"✦"}
+        return g[name] || "✧"
+    }
+    function colorFor(index) {
+        const palette = ["#6e9fff","#42cfa8","#e17cff","#ff9a68","#8bdcff","#f08bb4","#b7e36a"]
+        return palette[index % palette.length]
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 14
+        RowLayout {
+            Layout.fillWidth: true
+            ColumnLayout {
+                spacing: 3
+                Text { text: root.tr("КАТАЛОГ ЖИВЫХ ОБОЕВ","LIVE WALLPAPER GALLERY"); color: root.accent; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.6 }
+                Text { text: root.tr("Выбери атмосферу рабочего стола","Choose your desktop atmosphere"); color: "#f2f6ff"; font.pixelSize: 23; font.bold: true }
+                Text { text: root.tr("Карточки показывают тип сцены и описание — без маленьких превью. Нажми, чтобы применить.","Cards show the scene type and details — no tiny previews. Click to apply."); color: "#93a5c1"; font.pixelSize: 11 }
+            }
+            Item { Layout.fillWidth: true }
+            TextField {
+                Layout.preferredWidth: 230
+                placeholderText: root.tr("Найти сцену…","Search scenes…")
+                text: root.searchText
+                onTextChanged: root.searchText = text
+                color: "#edf4ff"
+                background: Rectangle { radius: 13; color: "#101a2b"; border.color: root.borderColor }
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            radius: 22
+            color: Qt.rgba(root.panel.r, root.panel.g, root.panel.b, 0.76)
+            border.color: root.borderColor
+            clip: true
+            Flickable {
+                id: scroll
+                anchors.fill: parent
+                anchors.margins: 16
+                contentWidth: width
+                contentHeight: content.implicitHeight
+                clip: true
+                ColumnLayout {
+                    id: content
+                    width: scroll.width
+                    spacing: 18
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        Repeater {
+                            model: [
+                                {id:"all",label:root.tr("Все","All")},
+                                {id:"space",label:root.tr("Космос","Space")},
+                                {id:"abstract",label:root.tr("Абстракция","Abstract")}
+                            ]
+                            delegate: Rectangle {
+                                required property var modelData
+                                width: tabText.implicitWidth + 34
+                                height: 36
+                                radius: 18
+                                color: root.category === modelData.id ? root.accent : "#101a2b"
+                                border.color: root.category === modelData.id ? root.accent : "#31435d"
+                                Text { id: tabText; anchors.centerIn: parent; text: modelData.label; color: root.category === modelData.id ? "#08111f" : "#c5d3e7"; font.pixelSize: 11; font.bold: true }
+                                MouseArea { anchors.fill: parent; onClicked: root.category = modelData.id }
+                                Behavior on color { ColorAnimation { duration: 180 } }
+                            }
+                        }
+                    }
+                    GridLayout {
+                        Layout.fillWidth: true
+                        columns: width > 760 ? 3 : width > 500 ? 2 : 1
+                        columnSpacing: 13
+                        rowSpacing: 13
+                        Repeater {
+                            model: root.scenes.filter(function(s) {
+                                const matchesSearch = s.toLowerCase().indexOf(root.searchText.toLowerCase()) >= 0
+                                const space = ["Planet","Black Hole","Asteroids"].indexOf(s) >= 0
+                                const matchesCategory = root.category === "all" || (root.category === "space" ? space : !space)
+                                return matchesSearch && matchesCategory
+                            })
+                            delegate: Item {
+                                required property string modelData
+                                required property int index
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 206
+                                property bool flipped: false
+                                property bool hovered: false
+                                Rectangle {
+                                    id: card
+                                    anchors.fill: parent
+                                    radius: 17
+                                    color: "#111d31"
+                                    border.width: root.selectedScene === modelData ? 2 : 1
+                                    border.color: root.selectedScene === modelData ? root.accent : "#354966"
+                                    clip: true
+                                    transform: Rotation { origin.x: card.width/2; origin.y: card.height/2; axis.x: 0; axis.y: 1; axis.z: 0; angle: cardDelegate.flipped ? 180 : 0 }
+                                    Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+                                    Rectangle { anchors.fill: parent; opacity: 0.18; gradient: Gradient { GradientStop { position: 0; color: root.colorFor(index) } GradientStop { position: 1; color: "#111d31" } } }
+                                    ColumnLayout {
+                                        anchors.fill: parent; anchors.margins: 17; spacing: 9
+                                        RowLayout {
+                                            Layout.fillWidth: true
+                                            Text { text: root.glyph(modelData); color: root.colorFor(index); font.pixelSize: 40; font.bold: true }
+                                            Item { Layout.fillWidth: true }
+                                            Text { text: root.selectedScene === modelData ? "●" : "○"; color: root.selectedScene === modelData ? root.accent : "#5c708e"; font.pixelSize: 14 }
+                                        }
+                                        Text { text: modelData; color: "#f1f5ff"; font.pixelSize: 17; font.bold: true }
+                                        Text { text: root.tr("Тип сцены · 3D","Scene type · 3D"); color: "#91a4c1"; font.pixelSize: 10 }
+                                        Item { Layout.fillHeight: true }
+                                        Rectangle {
+                                            Layout.fillWidth: true; height: 38; radius: 19
+                                            color: cardDelegate.hovered ? "#ffffff" : root.accent
+                                            Text { anchors.centerIn: parent; text: root.tr("Применить обои","Apply wallpaper"); color: cardDelegate.hovered ? "#172238" : "#091321"; font.pixelSize: 11; font.bold: true }
+                                        }
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        onEntered: { cardDelegate.hovered = true; card.scale = 1.018 }
+                                        onExited: { cardDelegate.hovered = false; card.scale = 1.0 }
+                                        onClicked: {
+                                            root.sceneChosen(modelData)
+                                            root.appliedName = modelData
+                                            successTimer.restart()
+                                        }
+                                    }
+                                    ToolButton {
+                                        anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8
+                                        text: "i"; z: 2
+                                        onClicked: cardDelegate.flipped = !cardDelegate.flipped
+                                    }
+                                    Item {
+                                        anchors.fill: parent
+                                        visible: cardDelegate.flipped
+                                        rotation: 180
+                                        Rectangle { anchors.fill: parent; radius: 17; color: "#15253b"; border.color: root.accent }
+                                        ColumnLayout {
+                                            anchors.fill: parent; anchors.margins: 18; spacing: 10
+                                            Text { text: root.tr("О СЦЕНЕ","ABOUT THIS SCENE"); color: root.accent; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.2 }
+                                            Text { text: modelData; color: "#f3f6ff"; font.pixelSize: 17; font.bold: true }
+                                            Text { Layout.fillWidth: true; text: root.description(modelData); color: "#aebdd2"; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                                            Item { Layout.fillHeight: true }
+                                            Button { Layout.fillWidth: true; text: root.tr("Применить","Apply"); onClicked: { root.sceneChosen(modelData); root.appliedName = modelData; successTimer.restart(); cardDelegate.flipped = false } }
+                                        }
+                                    }
+                                }
+                                id: cardDelegate
+                            }
+                        }
+                    }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 82
+                        radius: 16
+                        color: "#111d31"
+                        border.color: "#30445f"
+                        RowLayout {
+                            anchors.fill: parent; anchors.margins: 15; spacing: 13
+                            Text { text: "✦"; color: root.accent; font.pixelSize: 30 }
+                            ColumnLayout {
+                                spacing: 3
+                                Text { text: root.tr("Сцена применяется сразу","The scene is applied instantly"); color: "#eaf1ff"; font.pixelSize: 12; font.bold: true }
+                                Text { text: root.tr("Для установки на рабочий стол открой вкладку «Мониторы» и нажми «Запустить обои».","To attach it to the desktop, open Displays and choose Start wallpaper."); color: "#91a4c1"; font.pixelSize: 10; wrapMode: Text.WordWrap }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        visible: root.appliedName.length > 0
+        color: "#99060b14"
+        z: 20
+        opacity: visible ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 180 } }
+        Rectangle {
+            width: 340; height: 166; anchors.centerIn: parent; radius: 22
+            color: "#18283f"; border.color: root.accent; border.width: 1.5
+            ColumnLayout {
+                anchors.fill: parent; anchors.margins: 22; spacing: 9
+                Text { text: "✓"; color: "#7de0b0"; font.pixelSize: 30; Layout.alignment: Qt.AlignHCenter }
+                Text { text: root.tr("Обои применены","Wallpaper applied"); color: "#f3f7ff"; font.pixelSize: 17; font.bold: true; Layout.alignment: Qt.AlignHCenter }
+                Text { text: root.appliedName; color: root.accent; font.pixelSize: 11; Layout.alignment: Qt.AlignHCenter }
+            }
+        }
+        MouseArea { anchors.fill: parent; onClicked: root.appliedName = "" }
+    }
+    Timer { id: successTimer; interval: 1500; onTriggered: root.appliedName = "" }
+}
