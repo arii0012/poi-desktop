@@ -42,6 +42,13 @@ The `Native C++ Windows build` workflow builds the x64 application, deploys Qt r
 
 Download them from the Artifacts section of a successful workflow run.
 
+## Diagnostics
+
+Qt, QML and application diagnostic messages are written to
+`%LOCALAPPDATA%/CodeWall/CodeWall3D/logs/CodeWall3D.log` on Windows.
+The active log is rotated to `CodeWall3D.log.1` when it exceeds 2 MiB.
+This is useful when reporting startup, QML or graphics-backend problems.
+
 ## Current native features
 
 - Frameless Qt Quick desktop UI, themes, RU/EN selector and window controls

@@ -2,6 +2,14 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickWindow>
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QMutex>
+#include <QMutexLocker>
+#include <QStandardPaths>
+#include <QTextStream>
 #include "WindowController.h"
 #include "AppSettings.h"
 #include "DisplayManager.h"
@@ -14,12 +22,48 @@
 #include "FeatureFlags.h"
 #include "ShaderCompiler.h"
 
+namespace {
+QFile g_logFile;
+QMutex g_logMutex;
+
+void writeLog(QtMsgType type, const QMessageLogContext &, const QString &message) {
+    QMutexLocker locker(&g_logMutex);
+    if (!g_logFile.isOpen())
+        return;
+
+    const char *level = "INFO";
+    switch (type) {
+    case QtDebugMsg: level = "DEBUG"; break;
+    case QtInfoMsg: level = "INFO"; break;
+    case QtWarningMsg: level = "WARNING"; break;
+    case QtCriticalMsg: level = "CRITICAL"; break;
+    case QtFatalMsg: level = "FATAL"; break;
+    }
+    QTextStream stream(&g_logFile);
+    stream << QDateTime::currentDateTime().toString(Qt::ISODateWithMs)
+           << " [" << level << "] " << message << Qt::endl;
+}
+}
+
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
     QApplication::setQuitOnLastWindowClosed(false);
     QGuiApplication::setApplicationName("CodeWall 3D");
     QGuiApplication::setOrganizationName("CodeWall");
     QGuiApplication::setApplicationVersion("2.0.0");
+
+    const QString logDirectory =
+        QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/logs");
+    QDir().mkpath(logDirectory);
+    const QString logPath = logDirectory + QStringLiteral("/CodeWall3D.log");
+    if (QFileInfo::exists(logPath) && QFileInfo(logPath).size() > 2 * 1024 * 1024) {
+        QFile::remove(logPath + QStringLiteral(".1"));
+        QFile::rename(logPath, logPath + QStringLiteral(".1"));
+    }
+    g_logFile.setFileName(logPath);
+    g_logFile.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text);
+    qInstallMessageHandler(writeLog);
+    qInfo().noquote() << "CodeWall 3D starting; log file:" << logPath;
 
     WindowController windowController;
     AppSettings settings;
