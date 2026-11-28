@@ -278,7 +278,7 @@ QStringList AppSettings::favoriteScenes() const {
 }
 void AppSettings::toggleFavoriteScene(const QString &scene) {
     static const QStringList allowed{
-        QStringLiteral("PBR Sphere"), QStringLiteral("Sofa"), QStringLiteral("Armchair"), QStringLiteral("Coffee Table"), QStringLiteral("Desk Lamp"), QStringLiteral("Indoor Plant"), QStringLiteral("Planet"), QStringLiteral("Ocean"),
+        QStringLiteral("PBR Sphere"), QStringLiteral("Cube"), QStringLiteral("Torus"), QStringLiteral("Cylinder"), QStringLiteral("Cone"), QStringLiteral("Sofa"), QStringLiteral("Armchair"), QStringLiteral("Coffee Table"), QStringLiteral("Desk Lamp"), QStringLiteral("Indoor Plant"), QStringLiteral("Planet"), QStringLiteral("Ocean"),
         QStringLiteral("Black Hole"), QStringLiteral("Particles"),
         QStringLiteral("Neuro Tunnel"), QStringLiteral("Asteroids")
     };
