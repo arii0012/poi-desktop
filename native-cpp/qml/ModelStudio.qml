@@ -59,7 +59,7 @@ Item {
                         currentIndex: Math.max(0, root.models.indexOf(root.modelType))
                         onActivated: function(index) { root.modelSelected(root.models[index]) }
                     }
-                    Text { Layout.fillWidth: true; text: root.tr("Доступны примитивы, планета, океан, чёрная дыра и процедурные сцены.", "Choose primitives, planet, ocean, black hole and procedural scenes."); color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap }
+                    Text { Layout.fillWidth: true; text: root.tr("Встроенная мебель, примитивы, планеты и процедурные сцены. Можно загрузить собственный GLB/glTF.", "Built-in furniture, primitives, planets and procedural scenes. You can also import your own GLB/glTF."); color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap }
                 }
             }
             Rectangle {
@@ -86,7 +86,7 @@ Item {
                         }
                         Rectangle {
                             Layout.fillWidth: true; Layout.preferredHeight: 74; radius: 14
-                            enabled: root.modelType !== "Imported Model"
+                            enabled: root.modelType !== "Imported Model" && root.modelType !== "Sofa"
                             opacity: enabled ? 1.0 : 0.42
                             color: appSettings.pixelModelMode ? Qt.rgba(root.accent.r,root.accent.g,root.accent.b,0.18) : "#101a2b"
                             border.color: appSettings.pixelModelMode ? root.accent : "#30435e"
