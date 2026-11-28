@@ -44,14 +44,14 @@ void AppSettings::setAccentColor(const QColor &value) {
 }
 QVariantMap AppSettings::backgroundEffects() const {
     QVariantMap result;
-    const QStringList names{"boids", "beam", "grid", "gradient", "stars", "zigzag", "cursorGlow"};
+    const QStringList names{"boids", "beam", "grid", "gradient", "stars", "zigzag", "cursorGlow", "plasma", "flux", "liquid", "dotfield", "rings"};
     for (const QString &name : names)
         result.insert(name, m_settings.value(QStringLiteral("backgroundEffects/") + name,
                                              name == QStringLiteral("gradient") || name == QStringLiteral("grid")).toBool());
     return result;
 }
 void AppSettings::setBackgroundEffectEnabled(const QString &name, bool enabled) {
-    static const QStringList allowed{"boids", "beam", "grid", "gradient", "stars", "zigzag", "cursorGlow"};
+    static const QStringList allowed{"boids", "beam", "grid", "gradient", "stars", "zigzag", "cursorGlow", "plasma", "flux", "liquid", "dotfield", "rings"};
     if (!allowed.contains(name)) return;
     const QString key = QStringLiteral("backgroundEffects/") + name;
     if (m_settings.value(key, name == QStringLiteral("gradient") || name == QStringLiteral("grid")).toBool() == enabled) return;
