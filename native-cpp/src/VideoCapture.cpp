@@ -22,6 +22,8 @@ VideoCapture::VideoCapture(QObject *parent) : QObject(parent) {
     connect(m_recorder, &QMediaRecorder::errorOccurred, this,
             [this](QMediaRecorder::Error, const QString &message) {
         setError(message);
+        if (m_recorder && m_recorder->recorderState() != QMediaRecorder::StoppedState)
+            m_recorder->stop();
         if (m_windowCapture)
             m_windowCapture->stop();
         emit recordingChanged();
@@ -53,8 +55,12 @@ void VideoCapture::setError(const QString &message) {
 }
 
 bool VideoCapture::startRecording() {
-    if (!m_recorder || m_recorder->recorderState() != QMediaRecorder::StoppedState)
-        return true;
+    if (!m_recorder || !m_windowCapture) {
+        setError(tr("The video capture components are not available."));
+        return false;
+    }
+    if (m_recorder->recorderState() != QMediaRecorder::StoppedState)
+        return m_recorder->recorderState() == QMediaRecorder::RecordingState;
 
     setError({});
     const QString fileName = QFileDialog::getSaveFileName(

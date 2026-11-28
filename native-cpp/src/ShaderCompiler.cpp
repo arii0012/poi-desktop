@@ -168,7 +168,14 @@ bool ShaderCompiler::exportCompiledShader() {
 }
 
 void ShaderCompiler::clearAppliedShader() {
-    QFile::remove(savedShaderPath());
+    const QString path = savedShaderPath();
+    if (QFileInfo::exists(path) && !QFile::remove(path)) {
+        m_status = tr("Could not remove the saved CustomMaterial shader. The currently applied shader was kept.");
+        m_statusIsError = true;
+        emit statusChanged();
+        return;
+    }
+
     m_compiledData.clear();
     m_appliedShaderUrl.clear();
     m_status = tr("Custom shader removed. The preview sphere uses its standard PBR material.");
