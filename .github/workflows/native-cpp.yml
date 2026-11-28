@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 concurrency:
   group: native-cpp-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   windows:
     runs-on: windows-2022
