@@ -95,3 +95,8 @@ The PC desktop preview is an interactive mock-up, not a virtual machine or a rep
 The 3D Model Studio uses Qt Quick 3D AssetUtils RuntimeLoader to load user-selected glTF 2.0 assets directly at runtime (.glb and .gltf). Imported assets are framed from their loaded bounds, and the viewer supports mouse orbit, wheel zoom, automatic rotation with a configurable delay and speed, floating motion, a receiving floor with soft shadow mapping, contact-shadow opacity, environment intensity, exposure, vertical offset and model scale. These settings are saved in the user's poidester preferences.
 
 The RuntimeLoader status and load errors are shown in the studio rather than treating a selected file as a successfully loaded model. As with any 3D asset importer, only open model files from sources you trust.
+
+
+### Built-in 3D asset library
+
+The native model studio now bundles original glTF furniture and decor assets: a two-seat sofa, lounge armchair, low coffee table, adjustable desk lamp and indoor potted plant. These are separate multi-mesh glTF 2.0 scenes with independent vertex/index buffers and PBR materials, loaded through the same interactive RuntimeLoader viewer as user imports. Model selection is persisted and the viewer applies bounds-based framing, orbit, zoom, auto-rotation, floating, floor alignment and contact shadows to every asset.
