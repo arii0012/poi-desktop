@@ -86,7 +86,7 @@ Item {
                         }
                         Rectangle {
                             Layout.fillWidth: true; Layout.preferredHeight: 74; radius: 14
-                            enabled: root.modelType !== "Imported Model" && root.modelType !== "Sofa"
+                            enabled: ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone"].indexOf(root.modelType) >= 0
                             opacity: enabled ? 1.0 : 0.42
                             color: appSettings.pixelModelMode ? Qt.rgba(root.accent.r,root.accent.g,root.accent.b,0.18) : "#101a2b"
                             border.color: appSettings.pixelModelMode ? root.accent : "#30435e"
