@@ -489,6 +489,7 @@ ApplicationWindow {
             anchors.fill: parent
             z: 1
             effects: appSettings.backgroundEffects
+            opacity: appSettings.backgroundEffectsIntensity
             accent: root.themeAccent
             motionEnabled: !root.scenePaused && root.visible
         }
