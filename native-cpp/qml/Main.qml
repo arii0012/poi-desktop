@@ -946,6 +946,8 @@ ApplicationWindow {
                                 surface: root.themeCard
                                 borderColor: root.themeBorder
                                 modelType: root.activeScene
+                                importedStatus: root.importedModelStatus
+                                importedError: root.importedModelError
                                 models: root.scenes
                                 onModelSelected: function(modelName) { root.activeScene = modelName }
                             }
