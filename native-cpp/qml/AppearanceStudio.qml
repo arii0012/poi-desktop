@@ -133,7 +133,7 @@ Item {
                                     Rectangle { width: 9; height: 9; radius: 5; color: modelData.color; anchors.verticalCenter: parent.verticalCenter }
                                     Text { text: modelData.name; color: "#e8effb"; font.pixelSize: 9; anchors.verticalCenter: parent.verticalCenter }
                                 }
-                                MouseArea { anchors.fill: parent; onClicked: { appSettings.theme = modelData.id; appSettings.accentColor = modelData.color; appSettings.cardStyle = modelData.id === "black-aura" ? "solid" : "glass" } }
+                                MouseArea { anchors.fill: parent; onClicked: { appSettings.theme = modelData.id; appSettings.accentColor = modelData.color; appSettings.cardStyle = modelData.id === "black-aura" ? "solid" : "glass"; appSettings.surfaceOpacity = modelData.id === "black-aura" ? 0.96 : modelData.id === "liquid-glass" ? 0.80 : appSettings.surfaceOpacity } }
                             }
                         }
                     }
