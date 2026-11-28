@@ -217,6 +217,41 @@ Item {
                 }
             }
             Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 104
+                radius: root.themeRadius
+                color: root.surface
+                border.color: root.borderColor
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.margins: 14
+                    spacing: 12
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 4
+                        Text { text: root.tr("СВОЯ ФОТОГРАФИЯ / ТЕКСТУРА", "YOUR PHOTO / TEXTURE"); color: "#eaf1ff"; font.pixelSize: 11; font.bold: true }
+                        Text {
+                            Layout.fillWidth: true
+                            text: appSettings.sceneTextureUrl.length > 0
+                                ? root.tr("Изображение подключено к материалу предпросмотра.", "Image is applied to the preview material.")
+                                : root.tr("Загрузи PNG, JPG, WebP или BMP — фото станет текстурой модели.", "Import PNG, JPG, WebP or BMP to use your photo as a model texture.")
+                            color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap
+                        }
+                    }
+                    Button {
+                        text: appSettings.sceneTextureUrl.length > 0
+                            ? root.tr("Заменить фото", "Replace photo")
+                            : root.tr("Загрузить фото", "Import photo")
+                        onClicked: appSettings.importSceneTexture()
+                    }
+                    Button {
+                        visible: appSettings.sceneTextureUrl.length > 0
+                        text: root.tr("Сбросить", "Clear")
+                        onClicked: appSettings.clearSceneTexture()
+                    }
+                }
+            }
+            Rectangle {
                 Layout.fillWidth: true; Layout.preferredHeight: 246
                 radius: root.themeRadius; color: root.surface; border.color: root.borderColor
                 ColumnLayout {
