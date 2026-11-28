@@ -55,7 +55,6 @@ ApplicationWindow {
         if (featureFlags.isEnabled("scene-ocean")) items.push("Ocean")
         if (featureFlags.isEnabled("scene-black-hole")) items.push("Black Hole")
         if (featureFlags.isEnabled("scene-particles")) items.push("Particles")
-        if (appSettings.customModelUrl.length > 0) items.push("Imported Model")
         if (featureFlags.isEnabled("scene-neuro-tunnel")) items.push("Neuro Tunnel")
         if (featureFlags.isEnabled("scene-asteroids")) items.push("Asteroids")
         return items
@@ -443,15 +442,27 @@ ApplicationWindow {
 
 
             Model {
+                id: importedModel
                 visible: root.activeScene === "Imported Model" && appSettings.customModelUrl.length > 0
                 source: appSettings.customModelUrl
-                position: Qt.vector3d(0, appSettings.modelViewerSettings.offsetY * 100, 0)
-                scale: Qt.vector3d(1,1,1) * appSettings.modelScale
+                property real modelExtent: Math.max(bounds.maximum.x - bounds.minimum.x,
+                                                    bounds.maximum.y - bounds.minimum.y,
+                                                    bounds.maximum.z - bounds.minimum.z)
+                property real fitScale: modelExtent > 0.001 ? 180 / modelExtent : 1
+                property real floatPhase: 0
+                position: Qt.vector3d(0, appSettings.modelViewerSettings.offsetY * 100 + floatPhase * 6, 0)
+                scale: Qt.vector3d(1,1,1) * fitScale * appSettings.modelScale
                 NumberAnimation on eulerRotation.y {
                     from: 0; to: 360
                     duration: 36000 / appSettings.modelViewerSettings.autoRotateSpeed
                     loops: Animation.Infinite
                     running: !root.scenePaused && appSettings.modelViewerSettings.autoRotate && root.autoRotationReady
+                }
+                NumberAnimation on floatPhase {
+                    from: -1; to: 1; duration: 3600
+                    loops: Animation.Infinite
+                    easing.type: Easing.InOutSine
+                    running: !root.scenePaused && appSettings.modelViewerSettings.floating
                 }
             }
 
@@ -460,7 +471,9 @@ ApplicationWindow {
                 visible: root.activeScene === "Imported Model" && appSettings.modelViewerSettings.shadowOpacity > 0
                 source: "#Cylinder"
                 position: Qt.vector3d(0, appSettings.modelViewerSettings.offsetY * 100 - 18, 0)
-                scale: Qt.vector3d(1.25, 0.006, 1.25) * appSettings.modelScale
+                scale: Qt.vector3d(importedModel.modelExtent > 0.001 ? importedModel.fitScale * importedModel.modelExtent * 0.62 : 1.25,
+                                   0.006,
+                                   importedModel.modelExtent > 0.001 ? importedModel.fitScale * importedModel.modelExtent * 0.62 : 1.25) * appSettings.modelScale
                 materials: PrincipledMaterial {
                     lighting: PrincipledMaterial.NoLighting
                     baseColor: "#05070d"
