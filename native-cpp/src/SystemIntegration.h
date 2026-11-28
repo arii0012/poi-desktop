@@ -26,6 +26,7 @@ public:
     Q_INVOKABLE void setAutoStartEnabled(bool enabled);
     Q_INVOKABLE void showMainWindow();
     Q_INVOKABLE void quitApplication();
+    Q_INVOKABLE void openWindowsSettings(const QString &page);
 
 signals:
     void trayAvailableChanged();

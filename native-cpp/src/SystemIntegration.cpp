@@ -8,6 +8,9 @@
 #include <QQuickWindow>
 #include <QSettings>
 #include <QStyle>
+#include <QDesktopServices>
+#include <QHash>
+#include <QUrl>
 
 namespace {
 QString startupRegistryPath() {
@@ -117,4 +120,22 @@ void SystemIntegration::updateTrayAvailability() {
     else
         m_tray.hide();
     emit trayAvailableChanged();
+}
+
+void SystemIntegration::openWindowsSettings(const QString &page) {
+#ifdef Q_OS_WIN
+    const QString key = page.trimmed().toLower();
+    const QHash<QString, QString> pages{
+        {QStringLiteral("wifi"), QStringLiteral("ms-settings:network-wifi")},
+        {QStringLiteral("bluetooth"), QStringLiteral("ms-settings:bluetooth")},
+        {QStringLiteral("sound"), QStringLiteral("ms-settings:sound")},
+        {QStringLiteral("display"), QStringLiteral("ms-settings:display")},
+        {QStringLiteral("notifications"), QStringLiteral("ms-settings:notifications")},
+        {QStringLiteral("focus"), QStringLiteral("ms-settings:quiethours")}
+    };
+    const QString target = pages.value(key);
+    if (!target.isEmpty()) QDesktopServices::openUrl(QUrl(target));
+#else
+    Q_UNUSED(page);
+#endif
 }

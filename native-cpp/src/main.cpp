@@ -20,6 +20,7 @@
 #include "WallpaperManager.h"
 #include "AudioReactive.h"
 #include "FeatureFlags.h"
+#include "ProductivityManager.h"
 #include "ShaderCompiler.h"
 
 namespace {
@@ -81,6 +82,7 @@ int main(int argc, char *argv[]) {
     WallpaperManager wallpaperManager(&displayManager, &engine);
     AudioReactive audioReactive;
     FeatureFlags featureFlags;
+    ProductivityManager productivityManager;
     auto updateAutoPause = [&featureFlags, &systemMonitor, &wallpaperManager]() {
         const bool pause =
             (featureFlags.isEnabled(QStringLiteral("fullscreen-pause")) && systemMonitor.fullscreenAppActive()) ||
@@ -112,6 +114,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("wallpaperManager", &wallpaperManager);
     engine.rootContext()->setContextProperty("audioReactive", &audioReactive);
     engine.rootContext()->setContextProperty("featureFlags", &featureFlags);
+    engine.rootContext()->setContextProperty("productivityManager", &productivityManager);
     engine.loadFromModule("CodeWall", "Main");
     if (engine.rootObjects().isEmpty()) return -1;
 

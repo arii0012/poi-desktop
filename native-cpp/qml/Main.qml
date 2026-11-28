@@ -133,6 +133,11 @@ ApplicationWindow {
         onActivated: quickHub.opened ? quickHub.close() : quickHub.open()
     }
     Shortcut {
+        sequence: "Ctrl+Shift+M"
+        context: Qt.WindowShortcut
+        onActivated: productivityManager.toggleMinimalMode()
+    }
+    Shortcut {
         sequence: "Ctrl+Shift+H"
         context: Qt.WindowShortcut
         onActivated: root.interfaceVisible = !root.interfaceVisible
@@ -453,7 +458,7 @@ ApplicationWindow {
             }
         }
         ColumnLayout {
-            anchors.fill: parent; spacing: 0; visible: root.interfaceVisible
+            anchors.fill: parent; spacing: 0; visible: root.interfaceVisible && !productivityManager.minimalMode
             // Custom frameless title bar
             Rectangle {
                 Layout.fillWidth: true; Layout.preferredHeight: 58
@@ -489,7 +494,7 @@ ApplicationWindow {
                         anchors.fill: parent; anchors.margins: 16; spacing: 10
                         Text { text: root.tr("РАБОЧЕЕ ПРОСТРАНСТВО","WORKSPACE"); color: "#657895"; font.pixelSize: 10; font.bold: true; Layout.bottomMargin: 8 }
                         Repeater {
-                            model: [{name:root.tr("Обзор","Overview"),key:"studio",ico:"◈"},{name:root.tr("Сцены","Scenes"),key:"scenes",ico:"✧"},{name:root.tr("Цветовая студия","Color Studio"),key:"color",ico:"◉"},{name:root.tr("Пресеты","Presets"),key:"presets",ico:"▦"},{name:root.tr("Погода","Weather"),key:"weather",ico:"☼"},{name:root.tr("Аудио","Audio Reactive"),key:"audio",ico:"♫"},{name:root.tr("Редактор шейдеров","Shader Lab"),key:"shader",ico:"⌘"},{name:root.tr("Мониторы","Displays"),key:"displays",ico:"▣"},{name:root.tr("Виджеты","Widgets"),key:"widgets",ico:"▦"}]
+                            model: [{name:root.tr("Обзор","Overview"),key:"studio",ico:"◈"},{name:root.tr("Сцены","Scenes"),key:"scenes",ico:"✧"},{name:root.tr("Цветовая студия","Color Studio"),key:"color",ico:"◉"},{name:root.tr("Пресеты","Presets"),key:"presets",ico:"▦"},{name:root.tr("Погода","Weather"),key:"weather",ico:"☼"},{name:root.tr("Аудио","Audio Reactive"),key:"audio",ico:"♫"},{name:root.tr("Редактор шейдеров","Shader Lab"),key:"shader",ico:"⌘"},{name:root.tr("Мониторы","Displays"),key:"displays",ico:"▣"},{name:root.tr("Виджеты","Widgets"),key:"widgets",ico:"▦"}, {name:root.tr("Продуктивность","Productivity"),key:"productivity",ico:"✦"}]
                             delegate: Rectangle {
                                 required property var modelData
                                 Layout.fillWidth: true; height: 44; radius: 12
@@ -544,6 +549,17 @@ ApplicationWindow {
                                     Rectangle { width:112;height:36;radius:10;color:root.themeAccent;Text{anchors.centerIn:parent;text:root.previewPaused?"▶  Resume":"Ⅱ  Pause";color:"white";font.pixelSize:11} MouseArea{anchors.fill:parent;onClicked:root.previewPaused=!root.previewPaused} }
                                     Rectangle { width:112;height:36;radius:10;color:"#1d2b40";Text{anchors.centerIn:parent;text:"⛶  Fullscreen";color:"#d5e2f5";font.pixelSize:11} MouseArea{anchors.fill:parent;onClicked:root.visibility=root.visibility===Window.FullScreen?Window.Windowed:Window.FullScreen} }
                                 }
+                            }
+                            ProductivityPanel {
+                                anchors.fill: parent
+                                anchors.margins: 16
+                                visible: root.activePage === "productivity"
+                                language: appSettings.language
+                                accent: root.themeAccent
+                                surface: root.themeCard
+                                borderColor: root.themeBorder
+                                textColor: "#f2f6ff"
+                                mutedColor: "#91a3bd"
                             }
                             WidgetsDashboard {
                                 anchors.fill: parent
