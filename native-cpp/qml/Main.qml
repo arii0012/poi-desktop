@@ -49,7 +49,6 @@ ApplicationWindow {
                 source: "#Sphere"; visible: root.activeScene === "PBR Sphere"; scale: Qt.vector3d(1.58,1.58,1.58)
                 materials: PrincipledMaterial { lighting: PrincipledMaterial.NoLighting; baseColor: "#294f9b"; opacity: 0.12; cullMode: PrincipledMaterial.NoCulling }
             }
-        }
             Model {
                 visible: root.activeScene === "Black Hole"
                 source: "#Sphere"; scale: Qt.vector3d(1.45,1.45,1.45)
