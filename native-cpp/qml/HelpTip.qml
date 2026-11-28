@@ -19,6 +19,10 @@ Item {
         font.bold: true
         hoverEnabled: true
         onClicked: preview.open()
+        onHoveredChanged: {
+            if (hovered) hoverOpen.start()
+            else hoverOpen.stop()
+        }
         background: Rectangle {
             radius: 9
             color: trigger.down ? "#38577f" : trigger.hovered ? "#2a405f" : "#1b2b42"
@@ -36,6 +40,8 @@ Item {
         ToolTip.delay: 450
         ToolTip.text: root.title
     }
+
+    Timer { id: hoverOpen; interval: 700; repeat: false; onTriggered: preview.open() }
 
     Popup {
         id: preview

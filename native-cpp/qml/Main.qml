@@ -18,12 +18,32 @@ ApplicationWindow {
     property string activeScene: "PBR Sphere"
     property bool previewPaused: false
     property bool interfaceVisible: true
+    property bool autoPaused: false
+    property bool scenePaused: previewPaused || autoPaused
     property var presets: ["Cosmic Sphere", "Ocean Dusk", "Aurora Night", "Event Horizon", "Cyber Glitch", "Forest Planet", "Autumn Drift", "Golden Hour", "Minimal", "Neuro Tunnel", "Snow Calm", "Party Reactive"]
     property bool settingsOpen: false
     property string wallpaperError: ""
     property var scenes: ["PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel"]
     property var themes: ["Liquid Glass", "Midnight", "Aurora", "Neon Pulse", "Minimal"]
     function tr(ru, en) { return appSettings.language === "ru" ? ru : en }
+    function updateAutoPause() {
+        root.autoPaused =
+            (featureFlags.isEnabled("fullscreen-pause") && systemMonitor.fullscreenAppActive) ||
+            (featureFlags.isEnabled("auto-pause") && systemMonitor.idleSeconds >= 600)
+    }
+    Component.onCompleted: root.updateAutoPause()
+    Connections {
+        target: systemMonitor
+        function onFullscreenAppActiveChanged() { root.updateAutoPause() }
+        function onIdleSecondsChanged() { root.updateAutoPause() }
+    }
+    Connections {
+        target: featureFlags
+        function onFeatureToggled(name, enabled) {
+            if (name === "auto-pause" || name === "fullscreen-pause")
+                root.updateAutoPause()
+        }
+    }
     Connections { target: wallpaperManager; function onOperationFailed(reason) { root.wallpaperError = reason } }
     Shortcut {
         sequence: "Ctrl+H"
@@ -77,7 +97,7 @@ ApplicationWindow {
                 source: "#Sphere"; visible: root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean"
                 scale: (root.activeScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : root.activeScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(1.35, 1.35, 1.35)) * (1.0 + audioReactive.average * 0.18)
                 materials: PrincipledMaterial { baseColor: root.activeScene === "Ocean" ? "#167ebc" : root.activeScene === "Planet" ? "#368c64" : appSettings.sceneColor; baseColorMap: featureFlags.isEnabled("scene-texture") && appSettings.sceneTextureUrl.length > 0 ? sceneTexture : null; metalness: appSettings.sceneMetalness; roughness: appSettings.sceneRoughness; emissiveFactor: Qt.vector3d(0.025 + audioReactive.bass*0.15,0.07 + audioReactive.mid*0.15,0.2 + audioReactive.high*0.3) }
-                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000; loops: Animation.Infinite; running: !root.previewPaused }
+                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000; loops: Animation.Infinite; running: !root.scenePaused }
             }
             Model {
                 source: "#Sphere"; visible: root.activeScene === "PBR Sphere"; scale: Qt.vector3d(1.58,1.58,1.58)
@@ -92,7 +112,7 @@ ApplicationWindow {
                 visible: root.activeScene === "Black Hole"
                 source: "#Sphere"; scale: Qt.vector3d(1.9,0.10,1.9); eulerRotation.x: 18
                 materials: PrincipledMaterial { baseColor: "#d16bff"; emissiveFactor: Qt.vector3d(0.8,0.08,1.0); metalness: 0.7; roughness: 0.18 }
-                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 9000; loops: Animation.Infinite; running: !root.previewPaused }
+                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 9000; loops: Animation.Infinite; running: !root.scenePaused }
             }
             Repeater3D {
                 model: root.activeScene === "Particles" && featureFlags.isEnabled("scene-particles") ? 28 : 0
@@ -140,7 +160,7 @@ ApplicationWindow {
                     to: root.height + 70
                     duration: 850 + (index % 8) * 115
                     loops: Animation.Infinite
-                    running: !root.previewPaused
+                    running: !root.scenePaused
                 }
             }
         }
@@ -159,7 +179,7 @@ ApplicationWindow {
                     to: root.height + 35
                     duration: 4200 + (index % 7) * 550
                     loops: Animation.Infinite
-                    running: !root.previewPaused
+                    running: !root.scenePaused
                 }
             }
         }
@@ -364,7 +384,7 @@ ApplicationWindow {
                                     visible:root.activePage === "audio"
                                     Layout.alignment:Qt.AlignRight
                                     title:root.tr("Аудио-анализ","Audio analysis")
-                                    description:root.tr("FFT разделяет сигнал на низкие, средние и высокие частоты. Сейчас используется входное устройство; системный loopback будет добавлен отдельно.","FFT separates the signal into bass, mid and high bands. The current source is an input device; system loopback capture is a separate upcoming implementation.")
+                                    description:root.tr("FFT разделяет сигнал на низкие, средние и высокие частоты. Сейчас используется входное устройство; системный loopback будет добавлен отдельно.","FFT separates the signal into bass, mid and high bands. Select a microphone/input device or capture Windows playback with WASAPI loopback.")
                                     accentColor:root.themeAccent
                                 }
                                 Text { visible:root.activePage === "audio"; text:root.tr("Можно анализировать микрофон или системный звук через WASAPI Loopback. Для второго режима включи переключатель в настройках.","Analyze microphone input or system playback through WASAPI Loopback. Enable its switch in Settings for the second mode."); color:"#92a4bf"; font.pixelSize:10; wrapMode:Text.WordWrap; Layout.fillWidth:true }
@@ -697,6 +717,8 @@ ApplicationWindow {
                         CheckBox { Layout.fillWidth:true; text:root.tr("Аудио-реакция","Audio reactive"); checked:featureFlags.isEnabled("audio-reactive"); onToggled:featureFlags.setEnabled("audio-reactive",checked); palette.windowText:"#e1eaf8" }
                         CheckBox { Layout.fillWidth:true; text:root.tr("Системный звук (WASAPI)","System audio (WASAPI)"); checked:featureFlags.isEnabled("audio-loopback"); onToggled:featureFlags.setEnabled("audio-loopback",checked); palette.windowText:"#e1eaf8" }
                         CheckBox { Layout.fillWidth:true; text:root.tr("Живые обои","Live wallpaper"); checked:featureFlags.isEnabled("live-wallpaper"); onToggled:featureFlags.setEnabled("live-wallpaper",checked); palette.windowText:"#e1eaf8" }
+                        CheckBox { Layout.fillWidth:true; text:root.tr("Авто-пауза при простое","Pause after idle"); checked:featureFlags.isEnabled("auto-pause"); onToggled:featureFlags.setEnabled("auto-pause",checked); palette.windowText:"#e1eaf8" }
+                        CheckBox { Layout.fillWidth:true; text:root.tr("Пауза в полноэкранных приложениях","Pause for fullscreen apps"); checked:featureFlags.isEnabled("fullscreen-pause"); onToggled:featureFlags.setEnabled("fullscreen-pause",checked); palette.windowText:"#e1eaf8" }
                         CheckBox { Layout.fillWidth:true; text:root.tr("Частицы","Particles"); checked:featureFlags.isEnabled("scene-particles"); onToggled:featureFlags.setEnabled("scene-particles",checked); palette.windowText:"#e1eaf8" }
                         CheckBox { Layout.fillWidth:true; text:root.tr("Текстуры","Textures"); checked:featureFlags.isEnabled("scene-texture"); onToggled:featureFlags.setEnabled("scene-texture",checked); palette.windowText:"#e1eaf8" }
                     }

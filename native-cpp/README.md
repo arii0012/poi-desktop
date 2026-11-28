@@ -41,7 +41,8 @@ Download them from the Artifacts section of a successful workflow run.
 - Frameless Qt Quick desktop UI, themes, RU/EN selector and window controls
 - Qt Quick 3D preview scenes and weather overlays
 - Persistent scene settings, custom JSON presets and image texture import
-- Audio input analysis (bass / mid / high) driving the 3D preview
+- Audio input and Windows WASAPI playback-loopback analysis (bass / mid / high) driving the 3D preview
+- Fullscreen-app and 10-minute idle auto-pause for live wallpapers; toggles are available in Settings
 - Display enumeration and Windows WorkerW wallpaper hosting controls
 - System tray, close-to-tray behavior and current-user Windows autostart
 

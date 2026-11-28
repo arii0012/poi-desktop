@@ -6,6 +6,7 @@
 #include "AppSettings.h"
 #include "DisplayManager.h"
 #include "SystemIntegration.h"
+#include "SystemMonitor.h"
 #include "WallpaperManager.h"
 #include "AudioReactive.h"
 #include "FeatureFlags.h"
@@ -21,22 +22,36 @@ int main(int argc, char *argv[]) {
     AppSettings settings;
     DisplayManager displayManager;
     SystemIntegration systemIntegration;
+    SystemMonitor systemMonitor;
     QQmlApplicationEngine engine;
     WallpaperManager wallpaperManager(&displayManager, &engine);
     AudioReactive audioReactive;
     FeatureFlags featureFlags;
+    auto updateAutoPause = [&featureFlags, &systemMonitor, &wallpaperManager]() {
+        const bool pause =
+            (featureFlags.isEnabled(QStringLiteral("fullscreen-pause")) && systemMonitor.fullscreenAppActive()) ||
+            (featureFlags.isEnabled(QStringLiteral("auto-pause")) && systemMonitor.idleSeconds() >= 600);
+        wallpaperManager.setPaused(pause);
+    };
+    QObject::connect(&systemMonitor, &SystemMonitor::fullscreenAppActiveChanged, &app, updateAutoPause);
+    QObject::connect(&systemMonitor, &SystemMonitor::idleSecondsChanged, &app, updateAutoPause);
     QObject::connect(&featureFlags, &FeatureFlags::featureToggled, &audioReactive,
-                     [&audioReactive, &wallpaperManager](const QString &name, bool enabled) {
+                     [&audioReactive, &wallpaperManager, &updateAutoPause](const QString &name, bool enabled) {
         if ((name == QStringLiteral("audio-reactive") ||
              name == QStringLiteral("audio-loopback")) && !enabled)
             audioReactive.stop();
         if (name == QStringLiteral("live-wallpaper") && !enabled)
             wallpaperManager.stopAll();
+        if (name == QStringLiteral("auto-pause") ||
+            name == QStringLiteral("fullscreen-pause"))
+            updateAutoPause();
     });
+    updateAutoPause();
     engine.rootContext()->setContextProperty("windowController", &windowController);
     engine.rootContext()->setContextProperty("appSettings", &settings);
     engine.rootContext()->setContextProperty("displayManager", &displayManager);
     engine.rootContext()->setContextProperty("systemIntegration", &systemIntegration);
+    engine.rootContext()->setContextProperty("systemMonitor", &systemMonitor);
     engine.rootContext()->setContextProperty("wallpaperManager", &wallpaperManager);
     engine.rootContext()->setContextProperty("audioReactive", &audioReactive);
     engine.rootContext()->setContextProperty("featureFlags", &featureFlags);

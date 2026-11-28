@@ -6,6 +6,7 @@ Window {
     width: Screen.width
     height: Screen.height
     visible: false
+    property bool paused: false
     color: "#070b18"
     flags: Qt.FramelessWindowHint | Qt.Tool
 
@@ -39,6 +40,7 @@ Window {
                 to: 360
                 duration: 48000
                 loops: Animation.Infinite
+                running: !wallpaper.paused
             }
         }
         Model {

@@ -49,6 +49,8 @@ bool WallpaperManager::running() const {
     return activeWallpaperCount() > 0;
 }
 
+bool WallpaperManager::paused() const { return m_paused; }
+
 int WallpaperManager::activeWallpaperCount() const {
     int count = 0;
     for (const auto &window : m_windows)
@@ -110,6 +112,7 @@ bool WallpaperManager::startOnScreen(QScreen *screen) {
     }
 
     window->setScreen(screen);
+    window->setProperty("paused", m_paused);
     window->setFlags(Qt::FramelessWindowHint | Qt::Tool);
     window->setGeometry(screen->geometry());
     window->show();
@@ -155,6 +158,14 @@ void WallpaperManager::stopWindow(QQuickWindow *window) {
 #endif
     window->close();
     window->deleteLater();
+}
+
+void WallpaperManager::setPaused(bool paused) {
+    if (m_paused == paused) return;
+    m_paused = paused;
+    for (const auto &window : m_windows)
+        if (window) window->setProperty("paused", m_paused);
+    emit pausedChanged();
 }
 
 void WallpaperManager::stopAll() {
