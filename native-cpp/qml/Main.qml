@@ -438,7 +438,7 @@ ApplicationWindow {
             anchors.fill:parent; visible:root.settingsOpen; color:"#99040a14"; z:20
             MouseArea { anchors.fill:parent; onClicked:root.settingsOpen=false }
             Rectangle {
-                width:520; height:520; anchors.centerIn:parent; radius:22; color:"#172338"; border.color:"#3b5275"
+                width:520; height:640; anchors.centerIn:parent; radius:22; color:"#172338"; border.color:"#3b5275"
                 MouseArea { anchors.fill:parent; onClicked:function(mouse){mouse.accepted=true} }
                 ColumnLayout { anchors.fill:parent; anchors.margins:26; spacing:16
                     RowLayout { Layout.fillWidth:true
