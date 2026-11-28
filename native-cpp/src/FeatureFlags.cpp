@@ -17,7 +17,8 @@ constexpr quint64 DefaultMask =
     FeatureFlags::FullscreenPause |
     FeatureFlags::BatteryProfile |
     FeatureFlags::WidgetMusic |
-    FeatureFlags::UndoRedo;
+    FeatureFlags::UndoRedo |
+    FeatureFlags::VideoCapture;
 
 const QHash<QString, quint64> &featureMap() {
     static const QHash<QString, quint64> map{

@@ -121,6 +121,15 @@ ApplicationWindow {
         onActivated: root.applyBuiltinPreset(root.builtinPresetIndex - 1)
     }
     Shortcut {
+        sequence: "Ctrl+Shift+E"
+        context: Qt.WindowShortcut
+        onActivated: {
+            if (!featureFlags.isEnabled("video-capture")) return
+            if (videoCapture.recording) videoCapture.stopRecording()
+            else videoCapture.startRecording()
+        }
+    }
+    Shortcut {
         sequence: "Ctrl+Z"
         context: Qt.WindowShortcut
         onActivated: if (featureFlags.isEnabled("undo-redo")) appSettings.undo()
@@ -806,6 +815,23 @@ ApplicationWindow {
                     Button { Layout.fillWidth: true; text: root.tr("Цвет", "Color"); onClicked: { root.activePage = "color"; quickHub.close() } }
                     Button { Layout.fillWidth: true; text: root.tr("Мониторы", "Displays"); onClicked: { root.activePage = "displays"; quickHub.close() } }
                     Button { Layout.fillWidth: true; text: root.previewPaused ? root.tr("Продолжить", "Resume") : root.tr("Пауза", "Pause"); onClicked: { root.previewPaused = !root.previewPaused; quickHub.close() } }
+                    Button {
+                        Layout.fillWidth:true
+                        text:videoCapture.recording ? root.tr("Остановить запись","Stop recording") : root.tr("Записать WebM","Record WebM")
+                        enabled:featureFlags.isEnabled("video-capture")
+                        onClicked:{
+                            quickHub.close()
+                            if(videoCapture.recording) videoCapture.stopRecording()
+                            else videoCapture.startRecording()
+                        }
+                    }
+                    Text {
+                        Layout.columnSpan:3
+                        Layout.fillWidth:true
+                        visible:videoCapture.error.length>0
+                        text:videoCapture.error
+                        color:"#ff9a9a"; wrapMode:Text.WordWrap; font.pixelSize:10
+                    }
                 }
             }
         }

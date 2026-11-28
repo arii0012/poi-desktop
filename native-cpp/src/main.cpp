@@ -8,6 +8,7 @@
 #include "SystemIntegration.h"
 #include "SystemMonitor.h"
 #include "NowPlaying.h"
+#include "VideoCapture.h"
 #include "WallpaperManager.h"
 #include "AudioReactive.h"
 #include "FeatureFlags.h"
@@ -25,6 +26,7 @@ int main(int argc, char *argv[]) {
     SystemIntegration systemIntegration;
     SystemMonitor systemMonitor;
     NowPlaying nowPlaying;
+    VideoCapture videoCapture;
     QQmlApplicationEngine engine;
     WallpaperManager wallpaperManager(&displayManager, &engine);
     AudioReactive audioReactive;
@@ -55,6 +57,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("systemIntegration", &systemIntegration);
     engine.rootContext()->setContextProperty("systemMonitor", &systemMonitor);
     engine.rootContext()->setContextProperty("nowPlaying", &nowPlaying);
+    engine.rootContext()->setContextProperty("videoCapture", &videoCapture);
     engine.rootContext()->setContextProperty("wallpaperManager", &wallpaperManager);
     engine.rootContext()->setContextProperty("audioReactive", &audioReactive);
     engine.rootContext()->setContextProperty("featureFlags", &featureFlags);

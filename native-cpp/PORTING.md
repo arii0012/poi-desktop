@@ -18,7 +18,7 @@ The original Electron implementation remains available as a behavioral reference
 | Auto-pause fullscreen apps and idle desktop | Win32 foreground-window and input-idle polling | Partial: fullscreen detection and 10-minute idle pause are wired; game-specific filtering remains |
 | Shader editor | Qt Quick 3D custom materials / shader tools | Pending: current Shader Lab provides live PBR material profiles; arbitrary GLSL editing/compilation is not implemented |
 | Scene texture import | QFileDialog + Qt Quick 3D Texture | Partial: PNG/JPEG/BMP/WebP texture import, persistence and primary-material binding |\n| HDRI environment lighting | Qt Quick 3D SceneEnvironment lightProbe | Partial: persistent environment-map import and PBR light-probe binding; HDR/EXR decoding depends on installed Qt image plugins |
-| Video export | Frame capture + encoder integration | Pending |
+| Video export | Qt Multimedia QWindowCapture + QMediaRecorder | Partial: WebM/VP8 capture of the native app window with 30 FPS target; requires Windows FFmpeg backend and runtime acceptance test |
 | System tray and Windows autostart | QSystemTrayIcon + current-user Run registry key | Partial: tray show/exit, close-to-tray and current-user autostart setting exist |
 | Update checks and logs | Qt + Windows APIs | Pending |
 | RU/EN localization | Qt Linguist | Partial: language selector and primary navigation/page headings; full translation catalog remains |
