@@ -141,11 +141,24 @@ bool WallpaperManager::startOnScreen(QScreen *screen) {
         return false;
     }
 
-    const LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_STYLE);
     SetLastError(ERROR_SUCCESS);
-    SetWindowLongPtrW(hwnd, GWL_STYLE, (style & ~WS_POPUP) | WS_CHILD);
+    const LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_STYLE);
+    const DWORD getStyleError = GetLastError();
+    if (style == 0 && getStyleError != ERROR_SUCCESS) {
+        SetParent(hwnd, previousParent);
+        window->close();
+        window->deleteLater();
+        emit operationFailed(
+            tr("Windows could not read the wallpaper window style (error %1).")
+                .arg(static_cast<qulonglong>(getStyleError)));
+        return false;
+    }
+
+    SetLastError(ERROR_SUCCESS);
+    const LONG_PTR previousStyle =
+        SetWindowLongPtrW(hwnd, GWL_STYLE, (style & ~WS_POPUP) | WS_CHILD);
     const DWORD styleError = GetLastError();
-    if (style == 0 && styleError != ERROR_SUCCESS) {
+    if (previousStyle == 0 && styleError != ERROR_SUCCESS) {
         SetParent(hwnd, previousParent);
         window->close();
         window->deleteLater();
