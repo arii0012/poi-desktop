@@ -7,6 +7,12 @@ ApplicationWindow {
     id: root
     width: 1440; height: 900; minimumWidth: 1050; minimumHeight: 680
     visible: true; color: root.themeWindow; title: "CodeWall 3D"
+    onClosing: function(close) {
+        if (systemIntegration.trayAvailable) {
+            close.accepted = false;
+            hide();
+        }
+    }
     flags: Qt.Window | Qt.FramelessWindowHint
     property string activePage: "studio"
     property string activeScene: "PBR Sphere"
@@ -432,7 +438,7 @@ ApplicationWindow {
             anchors.fill:parent; visible:root.settingsOpen; color:"#99040a14"; z:20
             MouseArea { anchors.fill:parent; onClicked:root.settingsOpen=false }
             Rectangle {
-                width:520; height:440; anchors.centerIn:parent; radius:22; color:"#172338"; border.color:"#3b5275"
+                width:520; height:520; anchors.centerIn:parent; radius:22; color:"#172338"; border.color:"#3b5275"
                 MouseArea { anchors.fill:parent; onClicked:function(mouse){mouse.accepted=true} }
                 ColumnLayout { anchors.fill:parent; anchors.margins:26; spacing:16
                     RowLayout { Layout.fillWidth:true
@@ -442,6 +448,22 @@ ApplicationWindow {
                     }
                     Text { text:root.tr("Выберите оформление CodeWall","Choose the visual language for CodeWall"); color:"#92a4bf"; font.pixelSize:12 }
                     Text { text:root.tr("Язык интерфейса","Interface language"); color:"#cbd8eb"; font.pixelSize:12 }
+                    CheckBox {
+                        visible:Qt.platform.os === "windows"
+                        Layout.fillWidth:true
+                        text:root.tr("Запускать вместе с Windows","Start with Windows")
+                        checked:systemIntegration.autoStartEnabled
+                        onToggled:systemIntegration.setAutoStartEnabled(checked)
+                        palette.windowText:"#e1eaf8"
+                    }
+                    Text {
+                        visible:systemIntegration.trayAvailable
+                        text:root.tr("При закрытии окно будет сворачиваться в системный трей. Для выхода используйте меню значка CodeWall.","Closing the window hides it to the system tray. Use the CodeWall tray menu to exit.")
+                        color:"#92a4bf"
+                        font.pixelSize:11
+                        wrapMode:Text.WordWrap
+                        Layout.fillWidth:true
+                    }
                     ComboBox { Layout.fillWidth:true; model:["Русский","English"]; currentIndex:appSettings.language === "ru" ? 0 : 1; onActivated:appSettings.language=currentIndex===0?"ru":"en" }
                     Repeater {
                         model:root.themes
