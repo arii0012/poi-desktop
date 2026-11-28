@@ -15,7 +15,7 @@ The original Electron implementation is retained as a behavioral reference. Port
 | Multi-monitor detection and target selection | QGuiApplication + QScreen + QML | Partial: enumerates connected displays, primary status, resolution and geometry; live wallpaper hosting / WorkerW pending |
 | Multi-monitor live wallpaper / WorkerW | Win32 WorkerW host + per-display Qt Quick 3D windows | Partial: start selected/all displays and stop all; Windows desktop parenting is implemented but needs interactive testing on real Windows desktop configurations |
 | Auto-pause games, idle and battery behavior | Win32 process/power notifications | Pending |
-| Shader editor and texture/HDR import | Qt editor + Qt image pipeline | Pending |
+| Shader editor | Qt Quick 3D custom materials / shader tools | Pending |\n| Scene texture import | QFileDialog + Qt Quick 3D Texture | Partial: PNG/JPEG/BMP/WebP texture can be imported, persisted and applied to the primary material; HDR environment import pending |
 | WebM/timelapse export | Native frame capture + encoder integration | Pending |
 | System tray and Windows autostart | QSystemTrayIcon + Windows Run registry key | Partial: tray menu can show the app or exit; closing hides to tray; autostart toggle persists in the current-user Run key |
 | Update checks and logs | Qt + Windows APIs | Pending |
