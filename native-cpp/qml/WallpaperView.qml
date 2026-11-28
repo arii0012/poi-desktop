@@ -48,7 +48,7 @@ Window {
             scale: appSettings.currentScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : appSettings.currentScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(2.1, 2.1, 2.1)
             materials: PrincipledMaterial {
                 baseColor: appSettings.currentScene === "Ocean" ? "#167ebc" : appSettings.currentScene === "Planet" ? "#368c64" : appSettings.sceneColor
-                baseColorMap: featureFlags.isEnabled("scene-texture") && appSettings.sceneTextureUrl.length > 0 ? wallpaperSceneTexture : null
+                baseColorMap: appSettings.sceneTextureUrl.length > 0 ? wallpaperSceneTexture : null
                 metalness: appSettings.sceneMetalness
                 roughness: appSettings.sceneRoughness
             }
