@@ -362,11 +362,11 @@ ApplicationWindow {
                 NumberAnimation on position.y { from:-9; to:9; duration:6800; loops:Animation.Infinite; running:!root.scenePaused; easing.type:Easing.InOutSine }
             }
             Model {
-                source: "#Sphere"; visible: root.activeScene === "PBR Sphere"; scale: Qt.vector3d(1.58,1.58,1.58)
+                source: "#Sphere"; visible: !appSettings.pixelModelMode && root.activeScene === "PBR Sphere"; scale: Qt.vector3d(1.58,1.58,1.58)
                 materials: PrincipledMaterial { lighting: PrincipledMaterial.NoLighting; baseColor: root.themeAccent; emissiveFactor: Qt.vector3d(0.24,0.36,0.62); opacity: 0.20; cullMode: PrincipledMaterial.NoCulling }
             }
             Model {
-                visible: root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean"
+                visible: !appSettings.pixelModelMode && (root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean")
                 source: "#Torus"
                 scale: Qt.vector3d(2.18, 2.18, 2.18)
                 eulerRotation: Qt.vector3d(68, 0, 18)
@@ -399,7 +399,7 @@ ApplicationWindow {
                 materials: PrincipledMaterial { baseColor: "#02030a"; metalness: 1; roughness: 0.02 }
             }
             Model {
-                visible: root.activeScene === "Black Hole"
+                visible: !appSettings.pixelModelMode && root.activeScene === "Black Hole"
                 source: "#Sphere"; scale: Qt.vector3d(1.9,0.10,1.9); eulerRotation.x: 18
                 materials: PrincipledMaterial { baseColor: "#d16bff"; emissiveFactor: Qt.vector3d(0.8,0.08,1.0); metalness: 0.7; roughness: 0.18 }
                 NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 9000; loops: Animation.Infinite; running: !root.scenePaused }
