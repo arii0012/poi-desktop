@@ -7,7 +7,7 @@ import QtQuick3D.Helpers
 ApplicationWindow {
     id: root
     width: 1440; height: 900; minimumWidth: 1050; minimumHeight: 680
-    visible: true; color: root.themeWindow; title: "CodeWall 3D"
+    visible: true; color: root.themeWindow; title: "poidester"
     onClosing: function(close) {
         if (systemIntegration.trayAvailable) {
             close.accepted = false;
@@ -125,7 +125,7 @@ ApplicationWindow {
         root.updateBatteryProfile()
         root.taskSnapshot = productivityManager.tasks
         if (notificationManager.notifications.length === 0)
-            notificationManager.addNotification("system", "CodeWall 3D", root.tr("Нативная версия успешно запущена.", "Native desktop session started."))
+            notificationManager.addNotification("system", "poidester", root.tr("Нативная версия успешно запущена.", "Native desktop session started."))
     }
     Connections {
         target: productivityManager
@@ -577,8 +577,8 @@ ApplicationWindow {
                 color: root.themeSurfaceGlass; opacity: 1.0
                 RowLayout {
                     anchors.fill: parent; anchors.leftMargin: 22; anchors.rightMargin: 12; spacing: 12
-                    ElectricLogo { Layout.preferredWidth: 28; Layout.preferredHeight: 28; accent: root.themeAccent }
-                    HoverGradientText { Layout.preferredWidth: 108; Layout.preferredHeight: 26; text: "CODEWALL"; fontSize: 14; maxScale: 1.28 }
+                    Image { Layout.preferredWidth: 32; Layout.preferredHeight: 32; source: "qrc:/assets/poidester-avatar.svg"; fillMode: Image.PreserveAspectFit; smooth: true }
+                    HoverGradientText { Layout.preferredWidth: 108; Layout.preferredHeight: 26; text: "POIDESTER"; fontSize: 14; maxScale: 1.28 }
                     Text { text: "3D DESKTOP STUDIO"; color: "#7889a7"; font.pixelSize: 10; font.letterSpacing: 1.5 }
                     Item { Layout.fillWidth: true }
                     Text { text: root.batteryMode ? root.tr("●  ЭКО-РЕЖИМ","●  BATTERY ECO") : "●  ENGINE READY"; color: root.batteryMode ? "#e5bd70" : "#7eddb4"; font.pixelSize: 10; font.letterSpacing: 1 }
@@ -1450,7 +1450,7 @@ ApplicationWindow {
                         Item { Layout.fillWidth:true }
                         Text { text:"×"; color:"#aebed5"; font.pixelSize:22; MouseArea{anchors.fill:parent;onClicked:root.settingsOpen=false} }
                     }
-                    Text { text:root.tr("Выберите оформление CodeWall","Choose the visual language for CodeWall"); color:"#92a4bf"; font.pixelSize:12 }
+                    Text { text:root.tr("Выберите оформление poidester","Choose the visual language for poidester"); color:"#92a4bf"; font.pixelSize:12 }
                     Text { text:root.tr("ЦВЕТ АКЦЕНТА","ACCENT COLOR"); color:root.themeAccent; font.pixelSize:10; font.bold:true; font.letterSpacing:1.2 }
                     Flow {
                         Layout.fillWidth:true; spacing:9
@@ -1500,7 +1500,7 @@ ApplicationWindow {
                     }
                     Text {
                         visible:systemIntegration.trayAvailable
-                        text:root.tr("При закрытии окно будет сворачиваться в системный трей. Для выхода используйте меню значка CodeWall.","Closing the window hides it to the system tray. Use the CodeWall tray menu to exit.")
+                        text:root.tr("При закрытии окно будет сворачиваться в системный трей. Для выхода используйте меню значка poidester.","Closing the window hides it to the system tray. Use the poidester tray menu to exit.")
                         color:"#92a4bf"
                         font.pixelSize:11
                         wrapMode:Text.WordWrap
