@@ -1,5 +1,7 @@
 #include "UpdateChecker.h"
 
+#include <QCoreApplication>
+
 #include <QDesktopServices>
 #include <QJsonArray>
 #include <QJsonDocument>
