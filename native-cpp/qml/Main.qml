@@ -8,6 +8,15 @@ ApplicationWindow {
     id: root
     width: 1440; height: 900; minimumWidth: 1050; minimumHeight: 680
     visible: true; color: root.themeWindow; title: "poidester"
+    palette.window: root.themeWindow
+    palette.base: root.themePanel
+    palette.alternateBase: root.themeCard
+    palette.button: root.themeCard
+    palette.highlight: root.themeAccent
+    palette.windowText: "#f1f5ff"
+    palette.text: "#e6eefb"
+    palette.buttonText: "#f1f5ff"
+    palette.highlightedText: "#ffffff"
     onClosing: function(close) {
         if (systemIntegration.trayAvailable) {
             close.accepted = false;
@@ -600,10 +609,10 @@ ApplicationWindow {
                 Layout.fillWidth: true; Layout.fillHeight: true; spacing: 0
                 // Left navigation
                 Rectangle {
-                    Layout.preferredWidth: 214; Layout.fillHeight: true; color: root.themeSurfaceGlass; opacity: 1.0
+                    Layout.preferredWidth: appSettings.navigationStyle === "dock" ? 86 : 214; Layout.fillHeight: true; color: root.themeSurfaceGlass; opacity: 1.0
                     ColumnLayout {
                         anchors.fill: parent; anchors.margins: 16; spacing: 10
-                        Text { text: root.tr("РАБОЧЕЕ ПРОСТРАНСТВО","WORKSPACE"); color: "#657895"; font.pixelSize: 10; font.bold: true; Layout.bottomMargin: 8 }
+                        Text { visible: appSettings.navigationStyle !== "dock"; text: root.tr("РАБОЧЕЕ ПРОСТРАНСТВО","WORKSPACE"); color: "#657895"; font.pixelSize: 10; font.bold: true; Layout.bottomMargin: 8 }
                         ScrollView {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
@@ -616,11 +625,16 @@ ApplicationWindow {
                                 model: [{name:root.tr("Обзор","Overview"),key:"studio",ico:"◈"},{name:root.tr("Каталог обоев","Wallpaper gallery"),key:"gallery",ico:"▧"},{name:root.tr("Предпросмотр ПК","PC desktop preview"),key:"desktop",ico:"▣"},{name:root.tr("Фоны и эффекты","Background effects"),key:"effects",ico:"✺"},{name:root.tr("Сцены","Scenes"),key:"scenes",ico:"✧"},{name:root.tr("Цветовая студия","Color Studio"),key:"color",ico:"◉"},{name:root.tr("Пресеты","Presets"),key:"presets",ico:"▦"},{name:root.tr("Погода","Weather"),key:"weather",ico:"☼"},{name:root.tr("Аудио","Audio Reactive"),key:"audio",ico:"♫"},{name:root.tr("Редактор шейдеров","Shader Lab"),key:"shader",ico:"⌘"},{name:root.tr("Мониторы","Displays"),key:"displays",ico:"▣"},{name:root.tr("Виджеты","Widgets"),key:"widgets",ico:"▦"},{name:root.tr("Макет виджетов","Widget layout"),key:"widget-layout",ico:"▤"}, {name:root.tr("Внешний вид","Appearance"),key:"appearance",ico:"◐"}, {name:root.tr("Уведомления","Notifications"),key:"notifications",ico:"◉"}, {name:root.tr("Продуктивность","Productivity"),key:"productivity",ico:"✦"}]
                                 delegate: Rectangle {
                                     required property var modelData
-                                    Layout.fillWidth: true; height: appSettings.uiDensity === "compact" ? 38 : appSettings.uiDensity === "spacious" ? 50 : 44; radius: 12
-                                    color: root.activePage===modelData.key?Qt.rgba(root.themeAccent.r,root.themeAccent.g,root.themeAccent.b,0.22):"transparent"
-                                    Row { anchors.fill: parent; anchors.leftMargin: 13; spacing: 12
-                                        Text { text: modelData.ico; color: root.activePage===modelData.key?root.themeAccent:"#8293ad"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 17 }
-                                        Text { text: modelData.name; color: root.activePage===modelData.key?"#f1f6ff":"#9aa9c0"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 13 }
+                                    Layout.fillWidth: true; height: appSettings.navigationStyle === "dock" ? 54 : appSettings.uiDensity === "compact" ? 38 : appSettings.uiDensity === "spacious" ? 50 : 44; radius: appSettings.navigationStyle === "pill" || appSettings.navigationStyle === "gooey" ? 24 : 12
+                                    color: root.activePage===modelData.key ? Qt.rgba(root.themeAccent.r,root.themeAccent.g,root.themeAccent.b,appSettings.navigationStyle === "gooey" ? 0.34 : 0.22) : "transparent"
+                                    border.width: root.activePage===modelData.key && appSettings.navigationStyle === "glass" ? 1 : 0
+                                    border.color: root.themeBorder
+                                    scale: navMouseArea.containsMouse ? 1.025 : 1.0
+                                    Behavior on color { ColorAnimation { duration: 240 } }
+                                    Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+                                    Row { anchors.fill: parent; anchors.leftMargin: appSettings.navigationStyle === "dock" ? 0 : 13; anchors.rightMargin: 6; spacing: 12
+                                        Text { text: modelData.ico; color: root.activePage===modelData.key?root.themeAccent:"#8293ad"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: appSettings.navigationStyle === "dock" ? 22 : 17; width: appSettings.navigationStyle === "dock" ? parent.width : implicitWidth; horizontalAlignment: appSettings.navigationStyle === "dock" ? Text.AlignHCenter : Text.AlignLeft }
+                                        Text { visible: appSettings.navigationStyle !== "dock"; text: modelData.name; color: root.activePage===modelData.key?"#f1f6ff":"#9aa9c0"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 13 }
                                         Rectangle {
                                             visible: modelData.key === "notifications" && notificationManager.unreadCount > 0
                                             anchors.verticalCenter: parent.verticalCenter
@@ -628,7 +642,7 @@ ApplicationWindow {
                                             Text { id: unreadBadge; anchors.centerIn: parent; text: notificationManager.unreadCount > 99 ? "99+" : notificationManager.unreadCount; color: "#ffffff"; font.pixelSize: 9; font.bold: true }
                                         }
                                     }
-                                    MouseArea { anchors.fill: parent; onClicked: root.activePage=modelData.key }
+                                    MouseArea { id: navMouseArea; anchors.fill: parent; hoverEnabled: true; onClicked: root.activePage=modelData.key }
                                 }
                             }
     
@@ -640,7 +654,7 @@ ApplicationWindow {
                             Row { anchors.centerIn: parent; spacing: 9; Text { text:"⚙"; color:"#a8c9ff" } Text { text:root.tr("Настройки интерфейса","Interface settings"); color:"#d7e4f7"; font.pixelSize:12 } }
                             MouseArea { anchors.fill: parent; onClicked: root.settingsOpen=true }
                         }
-                        Text { text: "POIDESTER  •  NATIVE"; color: "#586982"; font.pixelSize: 9; Layout.alignment: Qt.AlignHCenter }
+                        Text { visible: appSettings.navigationStyle !== "dock"; text: "POIDESTER  •  NATIVE"; color: "#586982"; font.pixelSize: 9; Layout.alignment: Qt.AlignHCenter }
                     }
                 }
                 // Main content
