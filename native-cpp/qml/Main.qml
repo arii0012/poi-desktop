@@ -51,6 +51,7 @@ ApplicationWindow {
         if (featureFlags.isEnabled("scene-ocean")) items.push("Ocean")
         if (featureFlags.isEnabled("scene-black-hole")) items.push("Black Hole")
         if (featureFlags.isEnabled("scene-particles")) items.push("Particles")
+        if (appSettings.customModelUrl.length > 0) items.push("Imported Model")
         if (featureFlags.isEnabled("scene-neuro-tunnel")) items.push("Neuro Tunnel")
         if (featureFlags.isEnabled("scene-asteroids")) items.push("Asteroids")
         return items
@@ -811,6 +812,7 @@ ApplicationWindow {
                                 surface: root.themeCard
                                 borderColor: root.themeBorder
                                 modelType: root.activeScene
+                                models: root.scenes
                                 onModelSelected: function(modelName) { root.activeScene = modelName }
                             }
                             AppearanceStudio {
