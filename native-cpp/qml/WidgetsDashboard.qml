@@ -8,13 +8,6 @@ ScrollView {
     contentWidth: availableWidth
     ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
-    GridLayout {
-        id: dashboardGrid
-        width: root.availableWidth
-        columns: 2
-        columnSpacing: 12
-        rowSpacing: 12
-
     property string language: "ru"
     property color accent: "#6e9fff"
     property color surface: "#17243a"
@@ -89,6 +82,13 @@ ScrollView {
         const seconds = root.focusSeconds % 60
         return (minutes < 10 ? "0" : "") + minutes + ":" + (seconds < 10 ? "0" : "") + seconds
     }
+
+    GridLayout {
+        id: dashboardGrid
+        width: root.availableWidth
+        columns: 2
+        columnSpacing: 12
+        rowSpacing: 12
 
     RowLayout {
         Layout.row: 0
@@ -396,6 +396,4 @@ ScrollView {
             Button { Layout.fillWidth: true; text: root.tr("Открыть сцены", "Open scenes"); onClicked: root.openScenes() }
         }
     }
-}
     }
-}
