@@ -21,6 +21,7 @@ GridLayout {
     property var flagsData
     property string sceneName: "PBR Sphere"
     signal openScenes()
+    signal openLayoutEditor()
 
     property int clockTick: 0
     property int quoteIndex: 0
@@ -60,6 +61,9 @@ GridLayout {
     }
 
     function tr(ru, en) { return root.language === "ru" ? ru : en }
+    function widgetIndex(id) { return Math.max(0, appSettings.widgetOrder.indexOf(id)) }
+    function widgetRow(id) { return Math.floor(widgetIndex(id) / 2) + 1 }
+    function widgetColumn(id) { return widgetIndex(id) % 2 }
     function dateString(format) {
         const tick = root.clockTick
         return Qt.formatDateTime(new Date(), format)
@@ -70,9 +74,29 @@ GridLayout {
         return (minutes < 10 ? "0" : "") + minutes + ":" + (seconds < 10 ? "0" : "") + seconds
     }
 
+    RowLayout {
+        Layout.row: 0
+        Layout.column: 0
+        Layout.columnSpan: 2
+        Layout.fillWidth: true
+        spacing: 12
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 2
+            Text { text: root.tr("РАБОЧИЙ СТОЛ","DESKTOP WIDGETS"); color: root.textColor; font.pixelSize: 20; font.bold: true }
+            Text { text: root.tr("Персональные карточки и быстрый доступ к информации","Personal cards and quick access to information"); color: root.mutedColor; font.pixelSize: 10 }
+        }
+        Button {
+            text: root.tr("Настроить расположение","Arrange layout")
+            onClicked: root.openLayoutEditor()
+        }
+    }
+
     Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
+        Layout.row: root.widgetRow("clock")
+        Layout.column: root.widgetColumn("clock")
         Layout.minimumHeight: 145
         visible: !root.flagsData || root.flagsData.isEnabled("widget-clock")
         radius: 17
@@ -103,6 +127,8 @@ GridLayout {
     Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
+        Layout.row: root.widgetRow("calendar")
+        Layout.column: root.widgetColumn("calendar")
         Layout.minimumHeight: 145
         visible: !root.flagsData || root.flagsData.isEnabled("widget-calendar")
         radius: 17
@@ -137,6 +163,8 @@ GridLayout {
     Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
+        Layout.row: root.widgetRow("quote")
+        Layout.column: root.widgetColumn("quote")
         Layout.minimumHeight: 145
         visible: !root.flagsData || root.flagsData.isEnabled("widget-quote")
         radius: 17
@@ -164,6 +192,8 @@ GridLayout {
     Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
+        Layout.row: root.widgetRow("system")
+        Layout.column: root.widgetColumn("system")
         Layout.minimumHeight: 145
         visible: !root.flagsData || root.flagsData.isEnabled("widget-system-monitor")
         radius: 17
@@ -216,6 +246,8 @@ GridLayout {
     Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
+        Layout.row: root.widgetRow("music")
+        Layout.column: root.widgetColumn("music")
         Layout.minimumHeight: 145
         visible: !root.flagsData || root.flagsData.isEnabled("widget-music")
         radius: 17
@@ -249,6 +281,8 @@ GridLayout {
     Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
+        Layout.row: root.widgetRow("pomodoro")
+        Layout.column: root.widgetColumn("pomodoro")
         Layout.minimumHeight: 232
         visible: !root.flagsData || root.flagsData.isEnabled("widget-pomodoro")
         radius: 17
@@ -329,6 +363,8 @@ GridLayout {
     Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
+        Layout.row: root.widgetRow("atmosphere")
+        Layout.column: root.widgetColumn("atmosphere")
         Layout.minimumHeight: 145
         radius: 17
         color: root.surface
