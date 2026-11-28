@@ -9,7 +9,10 @@
 #include <QMutex>
 #include <QMutexLocker>
 #include <QStandardPaths>
-#include <QTextStream>\n#include <QQmlError>\n#include <QIcon>\n#include <cstdlib>
+#include <QTextStream>
+#include <QQmlError>
+#include <QIcon>
+#include <cstdlib>
 #include "WindowController.h"
 #include "AppSettings.h"
 #include "DisplayManager.h"
@@ -56,7 +59,8 @@ int main(int argc, char *argv[]) {
     QApplication::setQuitOnLastWindowClosed(false);
     QGuiApplication::setApplicationName("poidester");
     QGuiApplication::setOrganizationName("Poidester");
-    QGuiApplication::setApplicationVersion("2.0.0");\n    QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/assets/poidester-avatar.svg")));
+    QGuiApplication::setApplicationVersion("2.0.0");
+    QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/assets/poidester-avatar.svg")));
 
     const QString logDirectory =
         QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/logs");
