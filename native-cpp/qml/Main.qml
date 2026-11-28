@@ -417,7 +417,7 @@ ApplicationWindow {
                                     Layout.fillWidth:true
                                     text:"Save current preset"
                                     onClicked: {
-                                        if (appSettings.savePreset(customPresetName.text, root.activeScene, appSettings.theme, appSettings.sceneColor, appSettings.sceneMetalness, appSettings.sceneRoughness))
+                                        if (appSettings.savePreset(customPresetName.text, root.activeScene, appSettings.theme, appSettings.sceneColor, appSettings.sceneMetalness, appSettings.sceneRoughness, appSettings.weatherRain, appSettings.weatherSnow, appSettings.weatherFog, appSettings.weatherAurora))
                                             customPresetName.clear();
                                     }
                                 }
@@ -470,6 +470,10 @@ ApplicationWindow {
                                                     appSettings.sceneColor=modelData.color;
                                                     appSettings.sceneMetalness=modelData.metalness;
                                                     appSettings.sceneRoughness=modelData.roughness;
+                                                    appSettings.weatherRain=!!modelData.rain;
+                                                    appSettings.weatherSnow=!!modelData.snow;
+                                                    appSettings.weatherFog=!!modelData.fog;
+                                                    appSettings.weatherAurora=!!modelData.aurora;
                                                     root.activePage="studio";
                                                 }
                                             }
