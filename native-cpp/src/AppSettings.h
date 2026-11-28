@@ -2,6 +2,8 @@
 #include <QObject>
 #include <QSettings>
 #include <QColor>
+#include <QVariantList>
+#include <QVariantMap>
 class AppSettings final : public QObject {
     Q_OBJECT
     Q_PROPERTY(QString theme READ theme WRITE setTheme NOTIFY themeChanged)
@@ -12,6 +14,7 @@ class AppSettings final : public QObject {
     Q_PROPERTY(bool weatherFog READ weatherFog WRITE setWeatherFog NOTIFY weatherFogChanged)
     Q_PROPERTY(bool weatherAurora READ weatherAurora WRITE setWeatherAurora NOTIFY weatherAuroraChanged)
     Q_PROPERTY(QColor sceneColor READ sceneColor WRITE setSceneColor NOTIFY sceneColorChanged)
+    Q_PROPERTY(QVariantList userPresets READ userPresets NOTIFY userPresetsChanged)
 public:
     explicit AppSettings(QObject *parent = nullptr);
     QString theme() const;
@@ -30,6 +33,9 @@ public:
     void setWeatherAurora(bool value);
     QColor sceneColor() const;
     void setSceneColor(const QColor &value);
+    QVariantList userPresets() const;
+    Q_INVOKABLE bool savePreset(const QString &name, const QString &scene, const QString &theme, const QColor &color);
+    Q_INVOKABLE void removePreset(int index);
 signals:
     void themeChanged();
     void languageChanged();
@@ -39,6 +45,7 @@ signals:
     void weatherFogChanged();
     void weatherAuroraChanged();
     void sceneColorChanged();
+    void userPresetsChanged();
 private:
     QSettings m_settings;
 };
