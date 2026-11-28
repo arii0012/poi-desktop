@@ -110,6 +110,16 @@ void AppSettings::setUiDensity(const QString &value) {
     m_settings.setValue("appearance/uiDensity", value);
     emit appearanceChanged();
 }
+QString AppSettings::cardStyle() const {
+    const QString value = m_settings.value(QStringLiteral("appearance/cardStyle"), QStringLiteral("glass")).toString();
+    return value == "solid" || value == "outline" ? value : QStringLiteral("glass");
+}
+void AppSettings::setCardStyle(const QString &value) {
+    if (value != "glass" && value != "solid" && value != "outline") return;
+    if (value == cardStyle()) return;
+    m_settings.setValue(QStringLiteral("appearance/cardStyle"), value);
+    emit appearanceChanged();
+}
 QString AppSettings::currentScene() const {
     static const QStringList allowed{"PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
     const QString stored = m_settings.value("scene/current", "PBR Sphere").toString();
