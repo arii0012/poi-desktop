@@ -1,12 +1,12 @@
 cmake_minimum_required(VERSION 3.24)
-project(CodeWall3D VERSION 2.0.0 LANGUAGES CXX)
+project(poidester VERSION 2.0.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 find_package(Qt6 6.6 REQUIRED COMPONENTS Quick QuickControls2 Quick3D Widgets Multimedia)
 qt_standard_project_setup(REQUIRES 6.6)
-qt_add_executable(CodeWall3D
+qt_add_executable(poidester
   src/main.cpp
   src/WindowController.h
   src/WindowController.cpp
@@ -37,17 +37,17 @@ qt_add_executable(CodeWall3D
   src/NotificationManager.h
   src/NotificationManager.cpp
 )
-qt_add_qml_module(CodeWall3D
-  URI CodeWall
+qt_add_qml_module(poidester
+  URI Poidester
   VERSION 1.0
   QML_FILES qml/Main.qml qml/WallpaperView.qml qml/HelpTip.qml qml/WidgetsDashboard.qml qml/ProductivityPanel.qml qml/AmbientEffects.qml qml/WallpaperGallery.qml qml/EffectsPanel.qml qml/DesktopPreview.qml qml/ElectricLogo.qml qml/HoverGradientText.qml qml/AnimatedActionButton.qml qml/CometDial.qml qml/WidgetLayoutEditor.qml qml/AppearanceStudio.qml qml/NotificationCenter.qml qml/NotificationToast.qml
 )
-target_link_libraries(CodeWall3D PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Quick3D Qt6::Widgets Qt6::Multimedia)
+target_link_libraries(poidester PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Quick3D Qt6::Widgets Qt6::Multimedia)
 if(WIN32)
-  target_link_libraries(CodeWall3D PRIVATE ole32 uuid)
+  target_link_libraries(poidester PRIVATE ole32 uuid)
 endif()
 if(WIN32)
-  set_target_properties(CodeWall3D PROPERTIES WIN32_EXECUTABLE TRUE)
+  set_target_properties(poidester PROPERTIES WIN32_EXECUTABLE TRUE)
 endif()
 # Bundle Qt's shader baker so the in-app GLSL editor works outside the build machine.
 get_target_property(_qt_core_dll Qt6::Core IMPORTED_LOCATION_RELEASE)
@@ -58,10 +58,12 @@ if(_qt_core_dll)
   get_filename_component(_qt_bin_dir "${_qt_core_dll}" DIRECTORY)
   find_program(QSB_EXECUTABLE NAMES qsb qsb.exe HINTS "${_qt_bin_dir}" REQUIRED)
   find_file(QTSHADERTOOLS_DLL NAMES Qt6ShaderTools.dll HINTS "${_qt_bin_dir}" REQUIRED)
-  add_custom_command(TARGET CodeWall3D POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${QSB_EXECUTABLE}" "$<TARGET_FILE_DIR:CodeWall3D>/qsb.exe"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${QTSHADERTOOLS_DLL}" "$<TARGET_FILE_DIR:CodeWall3D>/Qt6ShaderTools.dll"
+  add_custom_command(TARGET poidester POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${QSB_EXECUTABLE}" "$<TARGET_FILE_DIR:poidester>/qsb.exe"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${QTSHADERTOOLS_DLL}" "$<TARGET_FILE_DIR:poidester>/Qt6ShaderTools.dll"
     VERBATIM
   )
 endif()
-install(TARGETS CodeWall3D RUNTIME DESTINATION bin)
+install(TARGETS poidester RUNTIME DESTINATION bin)
+
+qt_add_resources(poidester poidester_branding PREFIX "/" FILES assets/poidester-avatar.svg)
