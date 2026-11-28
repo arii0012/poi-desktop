@@ -443,7 +443,7 @@ ApplicationWindow {
                     visible: root.activeScene === "Cube" ? true
                         : root.activeScene === "Torus" ? Math.pow(radialXZ - 2.15, 2) + gy*gy <= 1.7
                         : root.activeScene === "Cylinder" ? radialXZ <= 2.8
-                        : root.activeScene === "Cone" ? radialXZ <= Math.pow((3 - gy) * 0.82, 2) && gy >= -3
+                        : root.activeScene === "Cone" ? radialXZ <= (3 - gy) * 0.82 && gy >= -3
                         : root.activeScene === "Black Hole" ? Math.abs(radialXZ - 2.3) <= 0.55 && Math.abs(gy) <= 0.5
                         : root.activeScene === "Ocean" ? radialXZ <= 2.8 && Math.abs(gy) <= 0.5
                         : root.activeScene === "Neuro Tunnel" ? Math.abs(Math.sqrt(gx*gx + gy*gy) - 2.35) <= 0.5
