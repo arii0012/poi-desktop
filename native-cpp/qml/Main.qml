@@ -939,6 +939,9 @@ ApplicationWindow {
                                 visible: root.activePage === "desktop"
                                 language: appSettings.language
                                 accent: root.themeAccent
+                                surface: root.themeCard
+                                borderColor: root.themeBorder
+                                cornerRadius: appSettings.cornerRadius
                             }
                             WidgetsDashboard {
                                 anchors.fill: parent
