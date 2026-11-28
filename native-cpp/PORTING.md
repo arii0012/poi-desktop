@@ -6,7 +6,7 @@ The original Electron implementation remains available as a behavioral reference
 |---|---|---|
 | Frameless rounded window and window controls | QQuickWindow + Qt Quick | Implemented in source; CI/runtime acceptance still required |
 | Main navigation, rounded panels and five themes | Qt Quick Controls + QML | Partial: native shell and theme switching exist |
-| PBR preview and basic scene modes | Qt Quick 3D | Partial: sphere, ocean-style surface, planet, black-hole and particle previews |
+| PBR preview and scene library | Qt Quick 3D | Partial: persistent scene selection shared by studio and live wallpaper; dedicated Ocean, Planet, Black Hole, Neuro Tunnel and Asteroids geometry is wired; runtime visual/performance testing remains |
 | Detailed planet/ocean/black-hole/neuro-tunnel scenes | Qt Quick 3D + custom materials | Partial: basic scene variants exist; detailed geometry and materials remain |
 | Built-in and user presets | QML + JSON storage | Partial: user presets save/load/delete scene, theme, color and material settings; material/weather undo-redo history is implemented |
 | Color Studio | C++ settings + QML | Partial: palette, metalness and roughness controls; full lighting editor remains |

@@ -41,9 +41,10 @@ Window {
         }
         Model {
             source: "#Sphere"
-            scale: Qt.vector3d(2.1, 2.1, 2.1)
+            visible: appSettings.currentScene === "PBR Sphere" || appSettings.currentScene === "Planet" || appSettings.currentScene === "Ocean"
+            scale: appSettings.currentScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : appSettings.currentScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(2.1, 2.1, 2.1)
             materials: PrincipledMaterial {
-                baseColor: "#527fe8"
+                baseColor: appSettings.currentScene === "Ocean" ? "#167ebc" : appSettings.currentScene === "Planet" ? "#368c64" : "#527fe8"
                 metalness: 0.45
                 roughness: 0.24
             }
@@ -56,12 +57,67 @@ Window {
             }
         }
         Model {
+            visible: appSettings.currentScene === "PBR Sphere"
             source: "#Sphere"
             scale: Qt.vector3d(3.2, 3.2, 3.2)
             materials: PrincipledMaterial {
                 lighting: PrincipledMaterial.NoLighting
                 baseColor: "#163b7b"
                 opacity: 0.13
+            }
+        }
+        Model {
+            visible: appSettings.currentScene === "Black Hole"
+            source: "#Sphere"
+            scale: Qt.vector3d(1.45, 1.45, 1.45)
+            materials: PrincipledMaterial { baseColor: "#02030a"; metalness: 1.0; roughness: 0.02 }
+        }
+        Model {
+            visible: appSettings.currentScene === "Black Hole"
+            source: "#Sphere"
+            scale: Qt.vector3d(1.9, 0.10, 1.9)
+            eulerRotation.x: 18
+            materials: PrincipledMaterial { baseColor: "#d16bff"; emissiveFactor: Qt.vector3d(0.8, 0.08, 1.0); metalness: 0.7; roughness: 0.18 }
+            NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 9000; loops: Animation.Infinite; running: !wallpaper.paused }
+        }
+        Model {
+            visible: appSettings.currentScene === "Planet"
+            source: "#Sphere"
+            position: Qt.vector3d(145, 75, -15)
+            scale: Qt.vector3d(0.24, 0.24, 0.24)
+            materials: PrincipledMaterial { baseColor: "#c5d4e8"; roughness: 0.82 }
+        }
+        Repeater3D {
+            model: appSettings.currentScene === "Neuro Tunnel" && featureFlags.isEnabled("scene-neuro-tunnel") ? 22 : 0
+            delegate: Model {
+                required property int index
+                source: "#Cylinder"
+                position: Qt.vector3d(0, 0, 210 - index * 62)
+                scale: Qt.vector3d(1.35 + index * 0.045, 0.025, 1.35 + index * 0.045)
+                eulerRotation: Qt.vector3d(0, 0, index * 11)
+                materials: PrincipledMaterial { baseColor: index % 2 === 0 ? "#47d9ff" : "#c46bff"; emissiveFactor: Qt.vector3d(0.12, 0.35, 0.65); metalness: 0.55; roughness: 0.24 }
+                NumberAnimation on eulerRotation.z { from: index * 11; to: index * 11 + 360; duration: 5200 + index * 170; loops: Animation.Infinite; running: !wallpaper.paused }
+            }
+        }
+        Repeater3D {
+            model: appSettings.currentScene === "Asteroids" && featureFlags.isEnabled("scene-asteroids") ? 42 : 0
+            delegate: Model {
+                required property int index
+                source: "#Sphere"
+                position: Qt.vector3d(Math.sin(index * 2.399) * (125 + (index % 5) * 13), Math.cos(index * 1.71) * (95 + (index % 7) * 9), Math.sin(index * 0.83) * 125)
+                scale: Qt.vector3d(0.08 + (index % 4) * 0.025, 0.08 + (index % 3) * 0.03, 0.08 + (index % 5) * 0.018)
+                materials: PrincipledMaterial { baseColor: index % 3 === 0 ? "#9aa7bb" : "#6e7890"; roughness: 0.92 }
+                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 6000 + index * 310; loops: Animation.Infinite; running: !wallpaper.paused }
+            }
+        }
+        Repeater3D {
+            model: appSettings.currentScene === "Particles" && featureFlags.isEnabled("scene-particles") ? 28 : 0
+            delegate: Model {
+                required property int index
+                source: "#Sphere"
+                position: Qt.vector3d(Math.sin(index*2.4)*190, Math.cos(index*1.7)*130, Math.cos(index*2.1)*90)
+                scale: Qt.vector3d(0.10, 0.10, 0.10)
+                materials: PrincipledMaterial { baseColor: "#7cbcff"; emissiveFactor: Qt.vector3d(0.2, 0.4, 0.9) }
             }
         }
     }

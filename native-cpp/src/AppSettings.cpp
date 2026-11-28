@@ -10,6 +10,7 @@
 #include <QFileInfo>
 #include <QJsonValue>
 #include <QUrl>
+#include <QStringList>
 AppSettings::AppSettings(QObject *parent) : QObject(parent), m_settings("CodeWall", "CodeWall3D") {
     m_historyTimer.setSingleShot(true);
     m_historyTimer.setInterval(250);
@@ -18,6 +19,7 @@ AppSettings::AppSettings(QObject *parent) : QObject(parent), m_settings("CodeWal
         connect(this, signal, this, [this]() { scheduleHistoryCapture(); });
     };
     watch(&AppSettings::themeChanged);
+    watch(&AppSettings::currentSceneChanged);
     watch(&AppSettings::performanceChanged);
     watch(&AppSettings::weatherRainChanged);
     watch(&AppSettings::weatherSnowChanged);
@@ -30,6 +32,14 @@ AppSettings::AppSettings(QObject *parent) : QObject(parent), m_settings("CodeWal
 }
 QString AppSettings::theme() const { return m_settings.value("interface/theme", "liquid").toString(); }
 void AppSettings::setTheme(const QString &v) { if (v == theme()) return; m_settings.setValue("interface/theme", v); emit themeChanged(); }
+QString AppSettings::currentScene() const { return m_settings.value("scene/current", "PBR Sphere").toString(); }
+void AppSettings::setCurrentScene(const QString &v) {
+    static const QStringList allowed{"PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
+    const QString scene = allowed.contains(v) ? v : QStringLiteral("PBR Sphere");
+    if (scene == currentScene()) return;
+    m_settings.setValue("scene/current", scene);
+    emit currentSceneChanged();
+}
 QString AppSettings::language() const { return m_settings.value("interface/language", "ru").toString(); }
 void AppSettings::setLanguage(const QString &v) { if (v == language()) return; m_settings.setValue("interface/language", v); emit languageChanged(); }
 QString AppSettings::performance() const { return m_settings.value("render/performance", "balanced").toString(); }
@@ -300,6 +310,7 @@ void AppSettings::clearEnvironmentMap() {
 QVariantMap AppSettings::makeSnapshot() const {
     return {
         {"theme", theme()},
+        {"scene", currentScene()},
         {"performance", performance()},
         {"color", sceneColor()},
         {"metalness", sceneMetalness()},
@@ -338,6 +349,7 @@ void AppSettings::applySnapshot(const QVariantMap &s) {
     m_historyTimer.stop();
     m_restoringHistory = true;
     setTheme(s.value("theme").toString());
+    setCurrentScene(s.value("scene", "PBR Sphere").toString());
     setPerformance(s.value("performance").toString());
     setSceneColor(s.value("color").value<QColor>());
     setSceneMetalness(s.value("metalness").toDouble());

@@ -10,6 +10,7 @@
 class AppSettings final : public QObject {
     Q_OBJECT
     Q_PROPERTY(QString theme READ theme WRITE setTheme NOTIFY themeChanged)
+    Q_PROPERTY(QString currentScene READ currentScene WRITE setCurrentScene NOTIFY currentSceneChanged)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
     Q_PROPERTY(QString performance READ performance WRITE setPerformance NOTIFY performanceChanged)
     Q_PROPERTY(bool weatherRain READ weatherRain WRITE setWeatherRain NOTIFY weatherRainChanged)
@@ -36,6 +37,8 @@ public:
     explicit AppSettings(QObject *parent = nullptr);
     QString theme() const;
     void setTheme(const QString &value);
+    QString currentScene() const;
+    void setCurrentScene(const QString &value);
     QString language() const;
     void setLanguage(const QString &value);
     QString performance() const;
@@ -87,6 +90,7 @@ public:
     Q_INVOKABLE void clearSceneTexture();
 signals:
     void themeChanged();
+    void currentSceneChanged();
     void languageChanged();
     void performanceChanged();
     void weatherRainChanged();

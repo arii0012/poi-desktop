@@ -18,6 +18,11 @@ constexpr quint64 DefaultMask =
     FeatureFlags::BatteryProfile |
     FeatureFlags::WidgetMusic |
     FeatureFlags::UndoRedo |
+    FeatureFlags::SceneOcean |
+    FeatureFlags::ScenePlanet |
+    FeatureFlags::SceneBlackHole |
+    FeatureFlags::SceneNeuroTunnel |
+    FeatureFlags::SceneAsteroids |
     FeatureFlags::VideoCapture;
 
 const QHash<QString, quint64> &featureMap() {

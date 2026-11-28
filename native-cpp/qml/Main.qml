@@ -16,7 +16,7 @@ ApplicationWindow {
     }
     flags: Qt.Window | Qt.FramelessWindowHint
     property string activePage: "studio"
-    property string activeScene: "PBR Sphere"
+    property string activeScene: appSettings.currentScene
     property bool previewPaused: false
     property bool interfaceVisible: true
     property int builtinPresetIndex: 0
@@ -28,7 +28,18 @@ ApplicationWindow {
     property bool settingsOpen: false
     property string presetIoMessage: ""
     property string wallpaperError: ""
-    property var scenes: ["PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel"]
+    property var scenes: {
+        featureFlags.mask
+        let items = ["PBR Sphere"]
+        if (featureFlags.isEnabled("scene-planet")) items.push("Planet")
+        if (featureFlags.isEnabled("scene-ocean")) items.push("Ocean")
+        if (featureFlags.isEnabled("scene-black-hole")) items.push("Black Hole")
+        if (featureFlags.isEnabled("scene-particles")) items.push("Particles")
+        if (featureFlags.isEnabled("scene-neuro-tunnel")) items.push("Neuro Tunnel")
+        if (featureFlags.isEnabled("scene-asteroids")) items.push("Asteroids")
+        return items
+    }
+    onActiveSceneChanged: appSettings.currentScene = activeScene
     property var themes: ["Liquid Glass", "Midnight", "Aurora", "Neon Pulse", "Minimal"]
     function tr(ru, en) { return appSettings.language === "ru" ? ru : en }
     function applyBuiltinPreset(index) {
@@ -99,6 +110,13 @@ ApplicationWindow {
                 root.updateAutoPause()
             if (name === "battery-profile")
                 root.updateBatteryProfile()
+            if (!enabled && ((name === "scene-ocean" && root.activeScene === "Ocean") ||
+                             (name === "scene-planet" && root.activeScene === "Planet") ||
+                             (name === "scene-black-hole" && root.activeScene === "Black Hole") ||
+                             (name === "scene-particles" && root.activeScene === "Particles") ||
+                             (name === "scene-neuro-tunnel" && root.activeScene === "Neuro Tunnel") ||
+                             (name === "scene-asteroids" && root.activeScene === "Asteroids")))
+                root.activeScene = "PBR Sphere"
         }
     }
     Connections { target: wallpaperManager; function onOperationFailed(reason) { root.wallpaperError = reason } }
@@ -241,6 +259,37 @@ ApplicationWindow {
                 source: "#Sphere"; scale: Qt.vector3d(1.9,0.10,1.9); eulerRotation.x: 18
                 materials: PrincipledMaterial { baseColor: "#d16bff"; emissiveFactor: Qt.vector3d(0.8,0.08,1.0); metalness: 0.7; roughness: 0.18 }
                 NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 9000; loops: Animation.Infinite; running: !root.scenePaused }
+            }
+            Model {
+                visible: root.activeScene === "Planet"
+                source: "#Sphere"
+                position: Qt.vector3d(145, 75, -15)
+                scale: Qt.vector3d(0.24, 0.24, 0.24)
+                materials: PrincipledMaterial { baseColor: "#c5d4e8"; metalness: 0.08; roughness: 0.82 }
+                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 14000; loops: Animation.Infinite; running: !root.scenePaused }
+            }
+            Repeater3D {
+                model: root.activeScene === "Neuro Tunnel" && featureFlags.isEnabled("scene-neuro-tunnel") ? 22 : 0
+                delegate: Model {
+                    required property int index
+                    source: "#Cylinder"
+                    position: Qt.vector3d(0, 0, 210 - index * 62)
+                    scale: Qt.vector3d(1.35 + index * 0.045, 0.025, 1.35 + index * 0.045)
+                    eulerRotation: Qt.vector3d(0, 0, index * 11)
+                    materials: PrincipledMaterial { baseColor: index % 2 === 0 ? "#47d9ff" : "#c46bff"; emissiveFactor: Qt.vector3d(0.12, 0.35, 0.65); metalness: 0.55; roughness: 0.24 }
+                    NumberAnimation on eulerRotation.z { from: index * 11; to: index * 11 + 360; duration: 5200 + index * 170; loops: Animation.Infinite; running: !root.scenePaused }
+                }
+            }
+            Repeater3D {
+                model: root.activeScene === "Asteroids" && featureFlags.isEnabled("scene-asteroids") ? 42 : 0
+                delegate: Model {
+                    required property int index
+                    source: "#Sphere"
+                    position: Qt.vector3d(Math.sin(index * 2.399) * (125 + (index % 5) * 13), Math.cos(index * 1.71) * (95 + (index % 7) * 9), Math.sin(index * 0.83) * 125)
+                    scale: Qt.vector3d(0.08 + (index % 4) * 0.025, 0.08 + (index % 3) * 0.03, 0.08 + (index % 5) * 0.018)
+                    materials: PrincipledMaterial { baseColor: index % 3 === 0 ? "#9aa7bb" : "#6e7890"; roughness: 0.92 }
+                    NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 6000 + index * 310; loops: Animation.Infinite; running: !root.scenePaused }
+                }
             }
             Repeater3D {
                 model: root.activeScene === "Particles" && featureFlags.isEnabled("scene-particles") ? 28 : 0
@@ -1158,6 +1207,11 @@ ApplicationWindow {
                         CheckBox { Layout.fillWidth:true; text:root.tr("Пауза в полноэкранных приложениях","Pause for fullscreen apps"); checked:featureFlags.isEnabled("fullscreen-pause"); onToggled:featureFlags.setEnabled("fullscreen-pause",checked); palette.windowText:"#e1eaf8" }
                         CheckBox { Layout.fillWidth:true; text:root.tr("Частицы","Particles"); checked:featureFlags.isEnabled("scene-particles"); onToggled:featureFlags.setEnabled("scene-particles",checked); palette.windowText:"#e1eaf8" }
                         CheckBox { Layout.fillWidth:true; text:root.tr("Текстуры","Textures"); checked:featureFlags.isEnabled("scene-texture"); onToggled:featureFlags.setEnabled("scene-texture",checked); palette.windowText:"#e1eaf8" }
+                        CheckBox { Layout.fillWidth:true; text:root.tr("Океан","Ocean scene"); checked:featureFlags.isEnabled("scene-ocean"); onToggled:featureFlags.setEnabled("scene-ocean",checked); palette.windowText:"#e1eaf8" }
+                        CheckBox { Layout.fillWidth:true; text:root.tr("Планета","Planet scene"); checked:featureFlags.isEnabled("scene-planet"); onToggled:featureFlags.setEnabled("scene-planet",checked); palette.windowText:"#e1eaf8" }
+                        CheckBox { Layout.fillWidth:true; text:root.tr("Чёрная дыра","Black hole scene"); checked:featureFlags.isEnabled("scene-black-hole"); onToggled:featureFlags.setEnabled("scene-black-hole",checked); palette.windowText:"#e1eaf8" }
+                        CheckBox { Layout.fillWidth:true; text:root.tr("Нейротуннель","Neuro tunnel"); checked:featureFlags.isEnabled("scene-neuro-tunnel"); onToggled:featureFlags.setEnabled("scene-neuro-tunnel",checked); palette.windowText:"#e1eaf8" }
+                        CheckBox { Layout.fillWidth:true; text:root.tr("Астероиды","Asteroids"); checked:featureFlags.isEnabled("scene-asteroids"); onToggled:featureFlags.setEnabled("scene-asteroids",checked); palette.windowText:"#e1eaf8" }
                     }
                     Item { Layout.fillHeight:true }
                     Rectangle { Layout.fillWidth:true; height:42; radius:12; color:"#315b9a"

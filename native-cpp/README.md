@@ -58,6 +58,7 @@ Download them from the Artifacts section of a successful workflow run.
 - CRT scanline and animated Glitch overlays with persistent toggles and intensity control in the studio and live wallpaper
 - Battery-aware Eco rendering profile and best-effort Now Playing metadata for common Windows music/browser titles
 - Display enumeration and Windows WorkerW wallpaper hosting controls
+- Persistent scene selection shared between the studio and live wallpaper; expanded Neuro Tunnel and Asteroids 3D scenes
 - System tray, close-to-tray behavior and current-user Windows autostart
 
 Some advanced Electron features are still being ported. See [PORTING.md](PORTING.md) for the feature-by-feature status. WorkerW behavior, audio device behavior, recording, and installer startup/uninstall flows still require real-device smoke testing; a successful CI build alone does not certify those runtime behaviors.
