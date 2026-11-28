@@ -24,7 +24,7 @@ Item {
                 font.bold: true
                 font.letterSpacing: 1.5
                 transformOrigin: Item.Bottom
-                scale: root.hovered ? Math.max(1.0, root.maxScale - Math.abs(x + width/2 - root.pointerX)/58) : 1.0
+                scale: root.hovered ? Math.max(1.0, root.maxScale - Math.abs(letters.x + x + width/2 - root.pointerX)/58) : 1.0
                 Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
                 Behavior on color { ColorAnimation { duration: 260 } }
             }
