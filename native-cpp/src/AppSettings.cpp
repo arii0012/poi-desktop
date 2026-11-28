@@ -15,3 +15,6 @@ bool AppSettings::weatherFog() const { return m_settings.value("weather/fog", fa
 void AppSettings::setWeatherFog(bool v) { if (v == weatherFog()) return; m_settings.setValue("weather/fog", v); emit weatherFogChanged(); }
 bool AppSettings::weatherAurora() const { return m_settings.value("weather/aurora", false).toBool(); }
 void AppSettings::setWeatherAurora(bool v) { if (v == weatherAurora()) return; m_settings.setValue("weather/aurora", v); emit weatherAuroraChanged(); }
+
+QColor AppSettings::sceneColor() const { return m_settings.value("scene/color", QColor("#477be9")).value<QColor>(); }
+void AppSettings::setSceneColor(const QColor &v) { if (v == sceneColor()) return; m_settings.setValue("scene/color", v); emit sceneColorChanged(); }
