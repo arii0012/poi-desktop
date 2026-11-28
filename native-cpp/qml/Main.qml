@@ -663,7 +663,7 @@ ApplicationWindow {
                                 Text {
                                     visible:root.activePage === "shader"
                                     text:shaderCompiler.status
-                                    color:shaderCompiler.compiled ? "#8bd9ae" : "#e4b979"
+                                    color:shaderCompiler.statusIsError ? "#ff8b8b" : "#8bd9ae"
                                     font.pixelSize:10
                                     wrapMode:Text.WordWrap
                                     Layout.fillWidth:true
