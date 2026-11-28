@@ -20,6 +20,8 @@ qt_add_executable(CodeWall3D
   src/WallpaperManager.cpp
   src/AudioReactive.h
   src/AudioReactive.cpp
+  src/FeatureFlags.h
+  src/FeatureFlags.cpp
 )
 qt_add_qml_module(CodeWall3D
   URI CodeWall
