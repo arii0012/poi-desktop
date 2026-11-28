@@ -3,8 +3,21 @@
 
 NowPlaying::NowPlaying(QObject *parent) : QObject(parent) {
     connect(&m_timer, &QTimer::timeout, this, &NowPlaying::poll);
+    m_processTimeout.setSingleShot(true);
+    connect(&m_processTimeout, &QTimer::timeout, this, [this]() {
+        if (m_process.state() == QProcess::NotRunning)
+            return;
+        m_processTimedOut = true;
+        setTrack(false, {}, {});
+        m_process.kill();
+    });
     connect(&m_process, &QProcess::finished, this,
             [this](int, QProcess::ExitStatus) {
+        m_processTimeout.stop();
+        if (m_processTimedOut) {
+            m_processTimedOut = false;
+            return;
+        }
         const QString output = QString::fromLocal8Bit(m_process.readAllStandardOutput()).trimmed();
         if (!output.startsWith(QStringLiteral("PLAYING|"))) {
             setTrack(false, {}, {});
@@ -16,8 +29,11 @@ NowPlaying::NowPlaying(QObject *parent) : QObject(parent) {
         setTrack(!title.isEmpty(), artist, title);
     });
     connect(&m_process, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
-        if (error == QProcess::FailedToStart)
+        if (error == QProcess::FailedToStart) {
+            m_processTimeout.stop();
+            m_processTimedOut = false;
             setTrack(false, {}, {});
+        }
     });
     m_timer.setInterval(3000);
     poll();
@@ -26,6 +42,7 @@ NowPlaying::NowPlaying(QObject *parent) : QObject(parent) {
 
 NowPlaying::~NowPlaying() {
     m_timer.stop();
+    m_processTimeout.stop();
     if (m_process.state() != QProcess::NotRunning) {
         m_process.kill();
         m_process.waitForFinished(500);
@@ -70,10 +87,12 @@ try {
   Write-Output "NONE"
 }
 )PS");
+    m_processTimedOut = false;
     m_process.start(QStringLiteral("powershell.exe"),
                     QStringList{QStringLiteral("-NoProfile"), QStringLiteral("-NonInteractive"),
                                 QStringLiteral("-ExecutionPolicy"), QStringLiteral("Bypass"),
                                 QStringLiteral("-Command"), script});
+    m_processTimeout.start(10000);
 #else
     setTrack(false, {}, {});
 #endif

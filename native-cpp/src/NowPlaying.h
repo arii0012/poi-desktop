@@ -21,7 +21,9 @@ private:
     void setTrack(bool playing, const QString &artist, const QString &title);
     QProcess m_process;
     QTimer m_timer;
+    QTimer m_processTimeout;
     QString m_title;
     QString m_artist;
     bool m_playing = false;
+    bool m_processTimedOut = false;
 };
