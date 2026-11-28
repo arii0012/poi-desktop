@@ -490,7 +490,7 @@ ApplicationWindow {
             // Custom frameless title bar
             Rectangle {
                 Layout.fillWidth: true; Layout.preferredHeight: 58
-                color: root.themeSurface; opacity: 0.96
+                color: root.themeSurfaceGlass; opacity: 1.0
                 RowLayout {
                     anchors.fill: parent; anchors.leftMargin: 22; anchors.rightMargin: 12; spacing: 12
                     Rectangle { width: 28; height: 28; radius: 9; gradient: Gradient { GradientStop { position: 0; color: "#72b7ff" } GradientStop { position: 1; color: "#7c5cff" } }
@@ -517,7 +517,7 @@ ApplicationWindow {
                 Layout.fillWidth: true; Layout.fillHeight: true; spacing: 0
                 // Left navigation
                 Rectangle {
-                    Layout.preferredWidth: 214; Layout.fillHeight: true; color: "#111827"; opacity: 0.92
+                    Layout.preferredWidth: 214; Layout.fillHeight: true; color: root.themeSurfaceGlass; opacity: 1.0
                     ColumnLayout {
                         anchors.fill: parent; anchors.margins: 16; spacing: 10
                         Text { text: root.tr("РАБОЧЕЕ ПРОСТРАНСТВО","WORKSPACE"); color: "#657895"; font.pixelSize: 10; font.bold: true; Layout.bottomMargin: 8 }
@@ -526,9 +526,9 @@ ApplicationWindow {
                             delegate: Rectangle {
                                 required property var modelData
                                 Layout.fillWidth: true; height: 44; radius: 12
-                                color: root.activePage===modelData.key?"#263957":"transparent"
+                                color: root.activePage===modelData.key?Qt.rgba(root.themeAccent.r,root.themeAccent.g,root.themeAccent.b,0.22):"transparent"
                                 Row { anchors.fill: parent; anchors.leftMargin: 13; spacing: 12
-                                    Text { text: modelData.ico; color: root.activePage===modelData.key?"#83baff":"#8293ad"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 17 }
+                                    Text { text: modelData.ico; color: root.activePage===modelData.key?root.themeAccent:"#8293ad"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 17 }
                                     Text { text: modelData.name; color: root.activePage===modelData.key?"#f1f6ff":"#9aa9c0"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 13 }
                                 }
                                 MouseArea { anchors.fill: parent; onClicked: root.activePage=modelData.key }
@@ -549,7 +549,7 @@ ApplicationWindow {
                     RowLayout {
                         Layout.fillWidth: true
                         ColumnLayout { spacing: 4
-                            Text { text: root.activePage==="studio"?root.tr("Новый взгляд на рабочий стол","Your desktop, reimagined"):root.activePage==="color"?root.tr("Цветовая студия","Color Studio"):root.activePage==="presets"?root.tr("Пресеты","Presets"):root.activePage==="weather"?root.tr("Погода","Weather"):root.activePage==="shader"?root.tr("Редактор шейдеров","Shader Lab"):root.activePage==="displays"?root.tr("Мониторы","Displays"):root.activePage==="widgets"?root.tr("Виджеты рабочего стола","Desktop widgets"):root.tr("Сцены","Scenes"); color:"#f2f6ff"; font.pixelSize:25; font.bold:true }
+                            Text { text: root.activePage==="studio"?root.tr("Новый взгляд на рабочий стол","Your desktop, reimagined"):root.activePage==="color"?root.tr("Цветовая студия","Color Studio"):root.activePage==="presets"?root.tr("Пресеты","Presets"):root.activePage==="weather"?root.tr("Погода","Weather"):root.activePage==="shader"?root.tr("Редактор шейдеров","Shader Lab"):root.activePage==="displays"?root.tr("Мониторы","Displays"):root.activePage==="widgets"?root.tr("Виджеты рабочего стола","Desktop widgets"):root.activePage==="productivity"?root.tr("Твоё пространство","Your workspace"):root.tr("Сцены","Scenes"); color:"#f2f6ff"; font.pixelSize:25; font.bold:true }
                             Text { text:root.tr("Создавайте 3D-сцены и живые обои","Create immersive scenes and live wallpapers"); color:"#8393ad"; font.pixelSize:12 }
                         }
                         Item { Layout.fillWidth:true }
@@ -586,6 +586,7 @@ ApplicationWindow {
                                 accent: root.themeAccent
                                 surface: root.themeCard
                                 borderColor: root.themeBorder
+                                cornerRadius: appSettings.cornerRadius
                                 textColor: "#f2f6ff"
                                 mutedColor: "#91a3bd"
                             }
@@ -609,7 +610,7 @@ ApplicationWindow {
                             }
                         }
                         Rectangle {
-                            Layout.preferredWidth:268; Layout.fillHeight:true; radius:appSettings.cornerRadius; color:root.themePanel; opacity:1.0; border.color:root.themeBorder
+                            Layout.preferredWidth:root.activePage === "productivity" ? 0 : 268; Layout.fillHeight:true; visible:root.activePage !== "productivity"; radius:appSettings.cornerRadius; color:root.themePanel; opacity:1.0; border.color:root.themeBorder
                             ColumnLayout { anchors.fill:parent; anchors.margins:17; spacing:13
                                 Text { text:root.activePage === "weather" ? "WEATHER EFFECTS" : root.activePage === "widgets" ? "DESKTOP WIDGETS" : "SCENE SETTINGS"; color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.2 }
                                 Text { visible:root.activePage !== "weather" && root.activePage !== "displays" && root.activePage !== "widgets"; text:root.tr("Выберите сцену","Choose a scene"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
