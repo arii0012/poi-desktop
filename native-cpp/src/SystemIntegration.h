@@ -11,12 +11,14 @@ class SystemIntegration final : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool trayAvailable READ trayAvailable NOTIFY trayAvailableChanged)
     Q_PROPERTY(bool autoStartEnabled READ autoStartEnabled NOTIFY autoStartChanged)
+    Q_PROPERTY(QString autoStartError READ autoStartError NOTIFY autoStartErrorChanged)
 
 public:
     explicit SystemIntegration(QObject *parent = nullptr);
 
     bool trayAvailable() const;
     bool autoStartEnabled() const;
+    QString autoStartError() const;
 
     void setMainWindow(QQuickWindow *window);
 
@@ -27,12 +29,15 @@ public:
 signals:
     void trayAvailableChanged();
     void autoStartChanged();
+    void autoStartErrorChanged();
 
 private:
     void updateTrayAvailability();
+    void setAutoStartError(const QString &message);
 
     QPointer<QQuickWindow> m_window;
     QSystemTrayIcon m_tray;
     QMenu m_trayMenu;
     bool m_trayAvailable = false;
+    QString m_autoStartError;
 };

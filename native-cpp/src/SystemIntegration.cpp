@@ -51,6 +51,17 @@ bool SystemIntegration::autoStartEnabled() const {
 #endif
 }
 
+QString SystemIntegration::autoStartError() const {
+    return m_autoStartError;
+}
+
+void SystemIntegration::setAutoStartError(const QString &message) {
+    if (m_autoStartError == message)
+        return;
+    m_autoStartError = message;
+    emit autoStartErrorChanged();
+}
+
 void SystemIntegration::setMainWindow(QQuickWindow *window) {
     m_window = window;
     if (m_window && m_trayAvailable)
@@ -67,6 +78,12 @@ void SystemIntegration::setAutoStartEnabled(bool enabled) {
         startup.remove(startupValueName());
     }
     startup.sync();
+    if (startup.status() != QSettings::NoError || startup.contains(startupValueName()) != enabled) {
+        setAutoStartError(tr("Could not update the Windows startup setting. Check registry permissions and try again."));
+        emit autoStartChanged();
+        return;
+    }
+    setAutoStartError({});
     emit autoStartChanged();
 #else
     Q_UNUSED(enabled);
