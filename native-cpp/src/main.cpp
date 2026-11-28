@@ -118,11 +118,29 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("featureFlags", &featureFlags);
     engine.rootContext()->setContextProperty("productivityManager", &productivityManager);
     engine.rootContext()->setContextProperty("notificationManager", &notificationManager);
+    QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
+                     [&app](const QUrl &url) {
+        qCritical().noquote() << "QML root creation failed:" << url;
+        app.exit(EXIT_FAILURE);
+    }, Qt::QueuedConnection);
+    QObject::connect(&engine, &QQmlApplicationEngine::warnings, &app,
+                     [](const QList<QQmlError> &warnings) {
+        for (const auto &warning : warnings)
+            qCritical().noquote() << "QML:" << warning.toString();
+    });
     engine.loadFromModule("Poidester", "Main");
     if (engine.rootObjects().isEmpty()) return -1;
 
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
+    if (!window) {
+        qCritical() << "QML root object is not a QQuickWindow.";
+        return EXIT_FAILURE;
+    }
     windowController.setWindow(window);
     systemIntegration.setMainWindow(window);
+    window->show();
+    window->raise();
+    window->requestActivate();
+    qInfo() << "poidester startup complete; main window visible:" << window->isVisible();
     return app.exec();
 }
