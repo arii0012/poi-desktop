@@ -236,9 +236,9 @@ ApplicationWindow {
         : appSettings.theme === "oceanic" ? "#07171e" : "#0a0e18"
 
     property color themeSurfaceGlass: Qt.rgba(themeSurface.r, themeSurface.g, themeSurface.b, appSettings.surfaceOpacity)
-    property color themePanel: Qt.rgba(Qt.lighter(themeSurface, 1.10).r, Qt.lighter(themeSurface, 1.10).g, Qt.lighter(themeSurface, 1.10).b, appSettings.surfaceOpacity)
-    property color themeCard: Qt.rgba(Qt.lighter(themeSurface, 1.22).r, Qt.lighter(themeSurface, 1.22).g, Qt.lighter(themeSurface, 1.22).b, appSettings.surfaceOpacity)
-    property color themeBorder: Qt.rgba(themeAccent.r, themeAccent.g, themeAccent.b, 0.42)
+    property color themePanel: appSettings.cardStyle === "solid" ? Qt.lighter(themeSurface, 1.14) : appSettings.cardStyle === "outline" ? Qt.rgba(themeSurface.r, themeSurface.g, themeSurface.b, 0.12) : Qt.rgba(Qt.lighter(themeSurface, 1.10).r, Qt.lighter(themeSurface, 1.10).g, Qt.lighter(themeSurface, 1.10).b, appSettings.surfaceOpacity)
+    property color themeCard: appSettings.cardStyle === "solid" ? Qt.lighter(themeSurface, 1.22) : appSettings.cardStyle === "outline" ? Qt.rgba(Qt.lighter(themeSurface, 1.22).r, Qt.lighter(themeSurface, 1.22).g, Qt.lighter(themeSurface, 1.22).b, 0.10) : Qt.rgba(Qt.lighter(themeSurface, 1.22).r, Qt.lighter(themeSurface, 1.22).g, Qt.lighter(themeSurface, 1.22).b, appSettings.surfaceOpacity)
+    property color themeBorder: Qt.rgba(themeAccent.r, themeAccent.g, themeAccent.b, appSettings.cardStyle === "outline" ? 0.82 : appSettings.cardStyle === "solid" ? 0.24 : 0.42)
     function accentForTheme(id) {
         return id === "sunset" ? "#ff9a68" : id === "arctic" ? "#8bdcff"
             : id === "graphite" ? "#b7e36a" : id === "rose" ? "#f08bb4"
