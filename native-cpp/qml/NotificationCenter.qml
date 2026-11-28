@@ -38,7 +38,7 @@ Item {
                 Layout.fillWidth: true
                 spacing: 3
                 Text { text: root.tr("ЦЕНТР УВЕДОМЛЕНИЙ", "NOTIFICATION CENTER"); color: root.accent; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.7 }
-                Text { text: root.tr("История событий CodeWall", "CodeWall activity history"); color: "#f3f6ff"; font.pixelSize: 24; font.bold: true }
+                Text { text: root.tr("История событий poidester", "poidester activity history"); color: "#f3f6ff"; font.pixelSize: 24; font.bold: true }
                 Text { text: root.tr("История хранится локально на этом устройстве.", "History is stored locally on this device."); color: "#91a4c0"; font.pixelSize: 11 }
             }
             Rectangle {
