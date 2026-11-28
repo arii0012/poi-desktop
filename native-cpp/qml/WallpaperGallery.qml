@@ -76,25 +76,41 @@ Item {
                     id: content
                     width: scroll.width
                     spacing: 18
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 8
-                        Repeater {
-                            model: [
-                                {id:"all",label:root.tr("Все","All")},
-                                {id:"space",label:root.tr("Космос","Space")},
-                                {id:"abstract",label:root.tr("Абстракция","Abstract")}
-                            ]
-                            delegate: Rectangle {
-                                required property var modelData
-                                width: tabText.implicitWidth + 34
-                                height: 36
-                                radius: 18
-                                color: root.category === modelData.id ? root.accent : "#101a2b"
-                                border.color: root.category === modelData.id ? root.accent : "#31435d"
-                                Text { id: tabText; anchors.centerIn: parent; text: modelData.label; color: root.category === modelData.id ? "#08111f" : "#c5d3e7"; font.pixelSize: 11; font.bold: true }
-                                MouseArea { anchors.fill: parent; onClicked: root.category = modelData.id }
-                                Behavior on color { ColorAnimation { duration: 180 } }
+                    Item {
+                        Layout.preferredWidth: 292
+                        Layout.preferredHeight: 38
+                        Rectangle {
+                            id: activeTabPill
+                            x: root.category === "all" ? 0 : root.category === "space" ? 98 : 196
+                            y: 1
+                            width: 92
+                            height: 36
+                            radius: 18
+                            color: root.accent
+                            Behavior on x { NumberAnimation { duration: 320; easing.type: Easing.OutBack } }
+                        }
+                        Row {
+                            anchors.fill: parent
+                            spacing: 6
+                            Repeater {
+                                model: [
+                                    {id:"all",label:root.tr("Все","All")},
+                                    {id:"space",label:root.tr("Космос","Space")},
+                                    {id:"abstract",label:root.tr("Абстракция","Abstract")}
+                                ]
+                                delegate: Item {
+                                    required property var modelData
+                                    width: 92
+                                    height: 38
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: modelData.label
+                                        color: root.category === modelData.id ? "#08111f" : "#c5d3e7"
+                                        font.pixelSize: 11
+                                        font.bold: true
+                                    }
+                                    MouseArea { anchors.fill: parent; onClicked: root.category = modelData.id }
+                                }
                             }
                         }
                     }
@@ -141,6 +157,7 @@ Item {
                                         Text { text: root.tr("Тип сцены · 3D","Scene type · 3D"); color: "#91a4c1"; font.pixelSize: 10 }
                                         Item { Layout.fillHeight: true }
                                         AnimatedActionButton {
+                                            z: 1
                                             Layout.fillWidth: true
                                             height: 38
                                             text: root.tr("Применить обои","Apply wallpaper")
@@ -179,7 +196,7 @@ Item {
                                             Text { text: modelData; color: "#f3f6ff"; font.pixelSize: 17; font.bold: true }
                                             Text { Layout.fillWidth: true; text: root.description(modelData); color: "#aebdd2"; font.pixelSize: 11; wrapMode: Text.WordWrap }
                                             Item { Layout.fillHeight: true }
-                                            AnimatedActionButton { Layout.fillWidth: true; height: 38; text: root.tr("Применить","Apply"); accent: "#35105f"; onClicked: { root.sceneChosen(modelData); root.appliedName = modelData; successTimer.restart(); cardDelegate.flipped = false } }
+                                            AnimatedActionButton { z: 1; Layout.fillWidth: true; height: 38; text: root.tr("Применить","Apply"); accent: "#35105f"; onClicked: { root.sceneChosen(modelData); root.appliedName = modelData; successTimer.restart(); cardDelegate.flipped = false } }
                                         }
                                     }
                                 }
