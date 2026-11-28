@@ -76,3 +76,8 @@ void AppSettings::removePreset(int index) {
     presets.removeAt(index);
     if (writePresetArray(presets)) emit userPresetsChanged();
 }
+
+double AppSettings::sceneMetalness() const { return m_settings.value("scene/metalness", 0.72).toDouble(); }
+void AppSettings::setSceneMetalness(double v) { v = qBound(0.0, v, 1.0); if (qFuzzyCompare(v + 1.0, sceneMetalness() + 1.0)) return; m_settings.setValue("scene/metalness", v); emit sceneMetalnessChanged(); }
+double AppSettings::sceneRoughness() const { return m_settings.value("scene/roughness", 0.19).toDouble(); }
+void AppSettings::setSceneRoughness(double v) { v = qBound(0.02, v, 1.0); if (qFuzzyCompare(v + 1.0, sceneRoughness() + 1.0)) return; m_settings.setValue("scene/roughness", v); emit sceneRoughnessChanged(); }
