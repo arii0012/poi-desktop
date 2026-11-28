@@ -57,6 +57,10 @@ GridLayout {
     }
 
     function tr(ru, en) { return root.language === "ru" ? ru : en }
+    function dateString(format) {
+        const tick = root.clockTick
+        return Qt.formatDateTime(new Date(), format)
+    }
     function formatFocus() {
         const minutes = Math.floor(root.focusSeconds / 60)
         const seconds = root.focusSeconds % 60
@@ -78,13 +82,13 @@ GridLayout {
             Text { text: root.tr("ЛОКАЛЬНОЕ ВРЕМЯ", "LOCAL TIME"); color: root.mutedColor; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.2 }
             Text {
                 Layout.fillWidth: true
-                text: { root.clockTick; return Qt.formatDateTime(new Date(), "hh:mm:ss") }
+                text: root.dateString("hh:mm:ss")
                 color: root.textColor
                 font.pixelSize: 34
                 font.weight: Font.Light
             }
             Text {
-                text: { root.clockTick; return Qt.formatDateTime(new Date(), "dddd, d MMMM yyyy") }
+                text: root.dateString("dddd, d MMMM yyyy")
                 color: root.mutedColor
                 font.pixelSize: 10
             }
@@ -109,7 +113,7 @@ GridLayout {
             RowLayout {
                 Layout.fillWidth: true
                 Text {
-                    text: { root.clockTick; return Qt.formatDateTime(new Date(), "dd") }
+                    text: root.dateString("dd")
                     color: root.accent
                     font.pixelSize: 52
                     font.weight: Font.Light
@@ -117,9 +121,9 @@ GridLayout {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 3
-                    Text { text: { root.clockTick; return Qt.formatDateTime(new Date(), "MMMM") }; color: root.textColor; font.pixelSize: 18; font.bold: true }
-                    Text { text: { root.clockTick; return Qt.formatDateTime(new Date(), "yyyy") }; color: root.mutedColor; font.pixelSize: 12 }
-                    Text { text: { root.clockTick; return Qt.formatDateTime(new Date(), "dddd") }; color: root.accent; font.pixelSize: 10 }
+                    Text { text: root.dateString("MMMM"); color: root.textColor; font.pixelSize: 18; font.bold: true }
+                    Text { text: root.dateString("yyyy"); color: root.mutedColor; font.pixelSize: 12 }
+                    Text { text: root.dateString("dddd"); color: root.accent; font.pixelSize: 10 }
                 }
             }
             Item { Layout.fillHeight: true }
