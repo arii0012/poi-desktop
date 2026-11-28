@@ -20,6 +20,11 @@ class AppSettings final : public QObject {
     Q_PROPERTY(QVariantList userPresets READ userPresets NOTIFY userPresetsChanged)
     Q_PROPERTY(double sceneMetalness READ sceneMetalness WRITE setSceneMetalness NOTIFY sceneMetalnessChanged)
     Q_PROPERTY(double sceneRoughness READ sceneRoughness WRITE setSceneRoughness NOTIFY sceneRoughnessChanged)
+    Q_PROPERTY(bool postGlowEnabled READ postGlowEnabled WRITE setPostGlowEnabled NOTIFY postProcessingChanged)
+    Q_PROPERTY(bool postVignetteEnabled READ postVignetteEnabled WRITE setPostVignetteEnabled NOTIFY postProcessingChanged)
+    Q_PROPERTY(bool postColorAdjustmentsEnabled READ postColorAdjustmentsEnabled WRITE setPostColorAdjustmentsEnabled NOTIFY postProcessingChanged)
+    Q_PROPERTY(double postGlowIntensity READ postGlowIntensity WRITE setPostGlowIntensity NOTIFY postProcessingChanged)
+    Q_PROPERTY(double postVignetteStrength READ postVignetteStrength WRITE setPostVignetteStrength NOTIFY postProcessingChanged)
     Q_PROPERTY(QString sceneTextureUrl READ sceneTextureUrl NOTIFY sceneTextureChanged)
     Q_PROPERTY(QString environmentMapUrl READ environmentMapUrl NOTIFY environmentMapChanged)
     Q_PROPERTY(bool canUndo READ canUndo NOTIFY historyChanged)
@@ -51,6 +56,16 @@ public:
     void setSceneMetalness(double value);
     double sceneRoughness() const;
     void setSceneRoughness(double value);
+    bool postGlowEnabled() const;
+    void setPostGlowEnabled(bool value);
+    bool postVignetteEnabled() const;
+    void setPostVignetteEnabled(bool value);
+    bool postColorAdjustmentsEnabled() const;
+    void setPostColorAdjustmentsEnabled(bool value);
+    double postGlowIntensity() const;
+    void setPostGlowIntensity(double value);
+    double postVignetteStrength() const;
+    void setPostVignetteStrength(double value);
     QString sceneTextureUrl() const;
     QString environmentMapUrl() const;
     Q_INVOKABLE bool importEnvironmentMap();
@@ -73,6 +88,7 @@ signals:
     void userPresetsChanged();
     void sceneMetalnessChanged();
     void sceneRoughnessChanged();
+    void postProcessingChanged();
     void sceneTextureChanged();
     void environmentMapChanged();
     void historyChanged();

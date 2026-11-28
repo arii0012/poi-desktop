@@ -174,6 +174,40 @@ void AppSettings::setSceneMetalness(double v) { v = qBound(0.0, v, 1.0); if (qFu
 double AppSettings::sceneRoughness() const { return m_settings.value("scene/roughness", 0.19).toDouble(); }
 void AppSettings::setSceneRoughness(double v) { v = qBound(0.02, v, 1.0); if (qFuzzyCompare(v + 1.0, sceneRoughness() + 1.0)) return; m_settings.setValue("scene/roughness", v); emit sceneRoughnessChanged(); }
 
+bool AppSettings::postGlowEnabled() const { return m_settings.value("postfx/glowEnabled", false).toBool(); }
+void AppSettings::setPostGlowEnabled(bool value) {
+    if (value == postGlowEnabled()) return;
+    m_settings.setValue("postfx/glowEnabled", value);
+    emit postProcessingChanged();
+}
+bool AppSettings::postVignetteEnabled() const { return m_settings.value("postfx/vignetteEnabled", false).toBool(); }
+void AppSettings::setPostVignetteEnabled(bool value) {
+    if (value == postVignetteEnabled()) return;
+    m_settings.setValue("postfx/vignetteEnabled", value);
+    emit postProcessingChanged();
+}
+bool AppSettings::postColorAdjustmentsEnabled() const { return m_settings.value("postfx/colorAdjustmentsEnabled", false).toBool(); }
+void AppSettings::setPostColorAdjustmentsEnabled(bool value) {
+    if (value == postColorAdjustmentsEnabled()) return;
+    m_settings.setValue("postfx/colorAdjustmentsEnabled", value);
+    emit postProcessingChanged();
+}
+double AppSettings::postGlowIntensity() const { return m_settings.value("postfx/glowIntensity", 1.1).toDouble(); }
+void AppSettings::setPostGlowIntensity(double value) {
+    value = qBound(0.0, value, 4.0);
+    if (qFuzzyCompare(value + 1.0, postGlowIntensity() + 1.0)) return;
+    m_settings.setValue("postfx/glowIntensity", value);
+    emit postProcessingChanged();
+}
+double AppSettings::postVignetteStrength() const { return m_settings.value("postfx/vignetteStrength", 0.35).toDouble(); }
+void AppSettings::setPostVignetteStrength(double value) {
+    value = qBound(0.0, value, 1.0);
+    if (qFuzzyCompare(value + 1.0, postVignetteStrength() + 1.0)) return;
+    m_settings.setValue("postfx/vignetteStrength", value);
+    emit postProcessingChanged();
+}
+
+
 QString AppSettings::sceneTextureUrl() const {
     return m_settings.value("scene/textureUrl").toString();
 }

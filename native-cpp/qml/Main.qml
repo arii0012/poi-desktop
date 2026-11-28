@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick3D
+import QtQuick3D.Helpers
 
 ApplicationWindow {
     id: root
@@ -182,7 +183,25 @@ ApplicationWindow {
         View3D {
             anchors.fill: parent
             camera: camera
-            environment: SceneEnvironment { id: sceneEnvironment; backgroundMode: SceneEnvironment.Color; clearColor: "#0a1020"; lightProbe: appSettings.environmentMapUrl.length > 0 ? environmentTexture : null; antialiasingMode: appSettings.performance === "eco" ? SceneEnvironment.NoAA : appSettings.performance === "ultra" ? SceneEnvironment.MSAA : SceneEnvironment.SSAA }
+            environment: ExtendedSceneEnvironment {
+                id: sceneEnvironment
+                backgroundMode: SceneEnvironment.Color
+                clearColor: "#0a1020"
+                lightProbe: appSettings.environmentMapUrl.length > 0 ? environmentTexture : null
+                antialiasingMode: appSettings.performance === "eco" ? SceneEnvironment.NoAA : appSettings.performance === "ultra" ? SceneEnvironment.MSAA : SceneEnvironment.SSAA
+                glowEnabled: appSettings.postGlowEnabled
+                glowBloom: 0.32
+                glowIntensity: appSettings.postGlowIntensity
+                glowStrength: 1.15
+                vignetteEnabled: appSettings.postVignetteEnabled
+                vignetteStrength: appSettings.postVignetteStrength * 15.0
+                vignetteRadius: 0.38
+                vignetteColor: "#050812"
+                colorAdjustmentsEnabled: appSettings.postColorAdjustmentsEnabled
+                adjustmentSaturation: 1.18
+                adjustmentContrast: 1.06
+                fxaaEnabled: appSettings.performance !== "eco"
+            }
             Texture { id: environmentTexture; source: appSettings.environmentMapUrl }
             PerspectiveCamera { id: camera; position: Qt.vector3d(0, 0, 520); clipFar: 3000 }
             Texture { id: sceneTexture; source: featureFlags.isEnabled("scene-texture") ? appSettings.sceneTextureUrl : "" }
@@ -611,6 +630,60 @@ ApplicationWindow {
                                 Slider { visible:root.activePage === "shader"; Layout.fillWidth:true; from:0; to:1; value:appSettings.sceneMetalness; onMoved:appSettings.sceneMetalness=value }
                                 Text { visible:root.activePage === "shader"; text:root.tr("Шероховатость","Roughness")+"  "+Math.round(appSettings.sceneRoughness*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
                                 Slider { visible:root.activePage === "shader"; Layout.fillWidth:true; from:0.02; to:1; value:appSettings.sceneRoughness; onMoved:appSettings.sceneRoughness=value }
+                                Text {
+                                    visible:root.activePage === "shader"
+                                    text:root.tr("ПОСТОБРАБОТКА СЦЕНЫ","SCENE POST-PROCESSING")
+                                    color:"#9bb1d1"
+                                    font.pixelSize:10
+                                    font.bold:true
+                                    font.letterSpacing:1.1
+                                }
+                                CheckBox {
+                                    visible:root.activePage === "shader"
+                                    text:root.tr("Glow / Bloom","Glow / Bloom")
+                                    checked:appSettings.postGlowEnabled
+                                    onToggled:appSettings.postGlowEnabled=checked
+                                }
+                                Text {
+                                    visible:root.activePage === "shader" && appSettings.postGlowEnabled
+                                    text:root.tr("Интенсивность свечения","Glow intensity")+"  "+appSettings.postGlowIntensity.toFixed(1)
+                                    color:"#dce8f8"
+                                    font.pixelSize:11
+                                }
+                                Slider {
+                                    visible:root.activePage === "shader" && appSettings.postGlowEnabled
+                                    Layout.fillWidth:true
+                                    from:0
+                                    to:4
+                                    value:appSettings.postGlowIntensity
+                                    onMoved:appSettings.postGlowIntensity=value
+                                }
+                                CheckBox {
+                                    visible:root.activePage === "shader"
+                                    text:root.tr("Vignette","Vignette")
+                                    checked:appSettings.postVignetteEnabled
+                                    onToggled:appSettings.postVignetteEnabled=checked
+                                }
+                                Text {
+                                    visible:root.activePage === "shader" && appSettings.postVignetteEnabled
+                                    text:root.tr("Сила виньетки","Vignette strength")+"  "+Math.round(appSettings.postVignetteStrength*100)+"%"
+                                    color:"#dce8f8"
+                                    font.pixelSize:11
+                                }
+                                Slider {
+                                    visible:root.activePage === "shader" && appSettings.postVignetteEnabled
+                                    Layout.fillWidth:true
+                                    from:0
+                                    to:1
+                                    value:appSettings.postVignetteStrength
+                                    onMoved:appSettings.postVignetteStrength=value
+                                }
+                                CheckBox {
+                                    visible:root.activePage === "shader"
+                                    text:root.tr("Цветокоррекция","Color adjustments")
+                                    checked:appSettings.postColorAdjustmentsEnabled
+                                    onToggled:appSettings.postColorAdjustmentsEnabled=checked
+                                }
                                 RowLayout {
                                     visible:root.activePage === "shader" && featureFlags.isEnabled("undo-redo")
                                     Layout.fillWidth:true

@@ -54,6 +54,7 @@ Download them from the Artifacts section of a successful workflow run.
 - Scene/material undo and redo history with up to 100 snapshots
 - Native app-window WebM/VP8 recording via Qt Multimedia (backend support must be available)
 - Qt Quick 3D CustomMaterial editor with apply-to-preview and `.frag` source export
+- Native Qt Quick 3D post-processing controls for Glow/Bloom, vignette and color adjustments via ExtendedSceneEnvironment
 - Battery-aware Eco rendering profile and best-effort Now Playing metadata for common Windows music/browser titles
 - Display enumeration and Windows WorkerW wallpaper hosting controls
 - System tray, close-to-tray behavior and current-user Windows autostart

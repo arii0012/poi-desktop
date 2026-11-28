@@ -17,6 +17,7 @@ The original Electron implementation remains available as a behavioral reference
 | Multi-monitor live wallpaper / WorkerW | Win32 WorkerW + per-display Qt Quick 3D windows | Partial: start selected/all displays and stop all are wired; WorkerW parenting requires real Windows desktop testing |
 | Auto-pause fullscreen apps and idle desktop | Win32 foreground-window and input-idle polling | Partial: fullscreen detection and 10-minute idle pause are wired; game-specific filtering remains |
 | Shader editor | Qt Quick 3D CustomMaterial | Partial: apply-to-preview and `.frag` export are wired; actual shader validity/rendering must be runtime-tested on Windows and other graphics backends |
+| Post-processing | Qt Quick 3D ExtendedSceneEnvironment | Partial: persistent Glow/Bloom, vignette and color-adjustment controls are wired; performance and visual quality need device testing |
 | Scene texture import | QFileDialog + Qt Quick 3D Texture | Partial: PNG/JPEG/BMP/WebP texture import, persistence and primary-material binding |
 | HDRI environment lighting | Qt Quick 3D SceneEnvironment lightProbe | Partial: persistent environment-map import and PBR light-probe binding; HDR/EXR decoding depends on installed Qt image plugins |
 | Video export | Qt Multimedia QWindowCapture + QMediaRecorder | Partial: WebM/VP8 capture of the native app window with 30 FPS target; requires Windows FFmpeg backend and runtime acceptance test |
