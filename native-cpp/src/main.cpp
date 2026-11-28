@@ -27,7 +27,7 @@ QFile g_logFile;
 QMutex g_logMutex;
 QtMessageHandler g_defaultMessageHandler = nullptr;
 
-void writeLog(QtMsgType type, const QMessageLogContext &, const QString &message) {
+void writeLog(QtMsgType type, const QMessageLogContext &context, const QString &message) {
     QMutexLocker locker(&g_logMutex);
     if (!g_logFile.isOpen()) {
         if (g_defaultMessageHandler)
