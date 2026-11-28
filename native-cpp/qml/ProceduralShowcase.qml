@@ -95,7 +95,7 @@ Node {
             required property var modelData
             source: modelData.shape
             position: Qt.vector3d(modelData.x * 62, modelData.y * 62, modelData.z * 62)
-            scale: Qt.vector3d(modelData.sx, modelData.sy, modelData.sz) * root.modelScale * 62
+            scale: Qt.vector3d(modelData.sx, modelData.sy, modelData.sz) * root.modelScale * 0.9
             eulerRotation: Qt.vector3d(0, root.paused ? 0 : root.rotationSpeed * 9, 0)
             materials: PrincipledMaterial {
                 baseColor: modelData.color
