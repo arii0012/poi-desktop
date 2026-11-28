@@ -8,6 +8,7 @@
 #include "SystemIntegration.h"
 #include "WallpaperManager.h"
 #include "AudioReactive.h"
+#include "FeatureFlags.h"
 
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
@@ -23,12 +24,19 @@ int main(int argc, char *argv[]) {
     QQmlApplicationEngine engine;
     WallpaperManager wallpaperManager(&displayManager, &engine);
     AudioReactive audioReactive;
+    FeatureFlags featureFlags;
+    QObject::connect(&featureFlags, &FeatureFlags::featureToggled, &audioReactive,
+                     [&audioReactive](const QString &name, bool enabled) {
+        if (name == QStringLiteral("audio-reactive") && !enabled)
+            audioReactive.stop();
+    });
     engine.rootContext()->setContextProperty("windowController", &windowController);
     engine.rootContext()->setContextProperty("appSettings", &settings);
     engine.rootContext()->setContextProperty("displayManager", &displayManager);
     engine.rootContext()->setContextProperty("systemIntegration", &systemIntegration);
     engine.rootContext()->setContextProperty("wallpaperManager", &wallpaperManager);
     engine.rootContext()->setContextProperty("audioReactive", &audioReactive);
+    engine.rootContext()->setContextProperty("featureFlags", &featureFlags);
     engine.loadFromModule("CodeWall", "Main");
     if (engine.rootObjects().isEmpty()) return -1;
 
