@@ -371,7 +371,7 @@ ApplicationWindow {
             DirectionalLight {
                 eulerRotation.x: -35; eulerRotation.y: -25
                 brightness: 2.15 * appSettings.modelLightIntensity * appSettings.modelViewerSettings.environmentIntensity
-                castsShadow: root.activeScene === "Imported Model"
+                castsShadow: root.activeScene === "Imported Model" || root.activeScene === "Sofa"
                 shadowFactor: appSettings.modelViewerSettings.shadowOpacity * 100
                 shadowMapQuality: Light.ShadowMapQualityMedium
                 softShadowQuality: Light.PCF16
@@ -454,8 +454,8 @@ ApplicationWindow {
 
             RuntimeLoader {
                 id: importedModel
-                visible: root.activeScene === "Imported Model" && appSettings.customModelUrl.length > 0
-                source: appSettings.customModelUrl
+                visible: (root.activeScene === "Imported Model" && appSettings.customModelUrl.length > 0) || root.activeScene === "Sofa"
+                source: root.activeScene === "Sofa" ? "qrc:/assets/models/poidester-sofa.gltf" : appSettings.customModelUrl
                 onStatusChanged: {
                     if (status === RuntimeLoader.Success) {
                         root.importedModelStatus = "success"
@@ -491,7 +491,7 @@ ApplicationWindow {
 
 
             Model {
-                visible: root.activeScene === "Imported Model"
+                visible: root.activeScene === "Imported Model" || root.activeScene === "Sofa"
                 source: "#Rectangle"
                 position: Qt.vector3d(0, appSettings.modelViewerSettings.offsetY * 100 - 24, 0)
                 eulerRotation.x: -90
@@ -605,7 +605,7 @@ ApplicationWindow {
                     root.viewerTiltDelta = Math.max(-35, Math.min(65, root.viewerTiltDelta + dy * 0.35))
                 }
                 onReleased: {
-                    if (root.activeScene === "Imported Model" && appSettings.modelViewerSettings.autoRotate)
+                    if ((root.activeScene === "Imported Model" || root.activeScene === "Sofa") && appSettings.modelViewerSettings.autoRotate)
                         autoRotateDelayTimer.restart()
                 }
                 onWheel: function(wheel) {
@@ -955,7 +955,7 @@ ApplicationWindow {
                                     root.viewerTiltDelta = 0
                                     root.cameraDistance = 430
                                     root.autoRotationReady = false
-                                    if (root.activeScene === "Imported Model" && appSettings.modelViewerSettings.autoRotate)
+                                    if ((root.activeScene === "Imported Model" || root.activeScene === "Sofa") && appSettings.modelViewerSettings.autoRotate)
                                         autoRotateDelayTimer.restart()
                                 }
                             }
