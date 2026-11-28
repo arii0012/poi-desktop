@@ -53,7 +53,7 @@ void DisplayManager::setActiveScreenIndex(int index) {
     const auto availableScreens = QGuiApplication::screens();
     QScreen *nextScreen = nullptr;
     if (!availableScreens.isEmpty()) {
-        index = qBound(0, index, availableScreens.size() - 1);
+        index = qBound(0, index, static_cast<int>(availableScreens.size()) - 1);
         nextScreen = availableScreens.at(index);
     }
     if (m_activeScreen == nextScreen) return;
