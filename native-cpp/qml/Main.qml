@@ -26,6 +26,7 @@ ApplicationWindow {
     property bool scenePaused: previewPaused || autoPaused
     property var presets: ["Cosmic Sphere", "Ocean Dusk", "Aurora Night", "Event Horizon", "Cyber Glitch", "Forest Planet", "Autumn Drift", "Golden Hour", "Minimal", "Neuro Tunnel", "Snow Calm", "Party Reactive", "Asteroid Field"]
     property bool settingsOpen: false
+    property int previewFps: renderFrameMeter.smoothFrameTime > 0 ? Math.round(1.0 / renderFrameMeter.smoothFrameTime) : 0
     property string presetIoMessage: ""
     property string wallpaperError: ""
     property var scenes: {
@@ -121,6 +122,7 @@ ApplicationWindow {
         }
     }
     Connections { target: wallpaperManager; function onOperationFailed(reason) { root.wallpaperError = reason } }
+    FrameAnimation { id: renderFrameMeter; running: root.visible && root.visibility !== Window.Minimized }
     Shortcut {
         sequence: "Ctrl+H"
         context: Qt.WindowShortcut
@@ -493,7 +495,7 @@ ApplicationWindow {
                                 RowLayout { Layout.fillWidth:true
                                     Text { text:root.tr("ПРЕДПРОСМОТР","LIVE PREVIEW"); color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.5 }
                                     Item { Layout.fillWidth:true }
-                                    Text { text:"●  60 FPS"; color:"#7eddb4"; font.pixelSize:10 }
+                                    Text { text:"●  " + root.previewFps + " FPS"; color:root.previewFps >= 45 ? "#7eddb4" : "#e5bd70"; font.pixelSize:10 }
                                 }
                                 Item { Layout.fillWidth:true; Layout.fillHeight:true }
                                 ColumnLayout { Layout.alignment:Qt.AlignHCenter; spacing:5
