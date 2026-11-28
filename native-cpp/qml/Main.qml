@@ -77,6 +77,8 @@ ApplicationWindow {
     }
     onActiveSceneChanged: {
         appSettings.currentScene = activeScene
+        if (["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone"].indexOf(activeScene) < 0)
+            appSettings.pixelModelMode = false
         viewerYawDelta = 0
         viewerTiltDelta = 0
         autoRotationReady = false
