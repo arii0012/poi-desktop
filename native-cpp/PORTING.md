@@ -24,6 +24,10 @@ The original Electron implementation remains available as a behavioral reference
 | RU/EN localization | Qt Linguist | Partial: language selector and primary navigation/page headings; full translation catalog remains |
 | Portable ZIP and per-user Windows installer | windeployqt + NSIS | Workflow packaging configured; successful full build and clean-machine install/uninstall test required |
 
+## Feature registry
+
+`FeatureFlags` now reserves all 64 bits of a stable `uint64_t` registry. The original bits 0–15 are kept in place for settings compatibility. The registry names cover weather, audio, wallpaper hosting, scene families, post-effects, desktop widgets, hardware monitoring, power policies, color/material tools, history and capture. A registry entry is a switch contract, not a claim that the corresponding subsystem is already implemented; the table above remains the source of truth for implementation status.
+
 ## Acceptance gates
 
 1. Clean Windows x64 configure and Release build.
