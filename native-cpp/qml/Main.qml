@@ -388,7 +388,7 @@ ApplicationWindow {
                                            appSettings.modelViewerSettings.startAngle + root.viewerYawDelta, 0)
                 clipFar: 5000
             }
-            Texture { id: sceneTexture; source: featureFlags.isEnabled("scene-texture") ? appSettings.sceneTextureUrl : "" }
+            Texture { id: sceneTexture; source: appSettings.sceneTextureUrl }
             DirectionalLight {
                 eulerRotation.x: -35; eulerRotation.y: -25
                 brightness: 2.15 * appSettings.modelLightIntensity * appSettings.modelViewerSettings.environmentIntensity
@@ -402,7 +402,7 @@ ApplicationWindow {
             PrincipledMaterial {
                 id: standardSphereMaterial
                 baseColor: root.activeScene === "Ocean" ? "#167ebc" : root.activeScene === "Planet" ? "#368c64" : appSettings.sceneColor
-                baseColorMap: featureFlags.isEnabled("scene-texture") && appSettings.sceneTextureUrl.length > 0 ? sceneTexture : null
+                baseColorMap: appSettings.sceneTextureUrl.length > 0 ? sceneTexture : null
                 metalness: appSettings.sceneMetalness
                 roughness: appSettings.sceneRoughness
                 emissiveFactor: Qt.vector3d(0.12 + audioReactive.bass*0.28,0.18 + audioReactive.mid*0.30,0.32 + audioReactive.high*0.42)
