@@ -170,6 +170,30 @@ void AppSettings::toggleFavoriteScene(const QString &scene) {
     m_settings.setValue(QStringLiteral("wallpapers/favorites"), favorites);
     emit favoritesChanged();
 }
+QStringList AppSettings::widgetOrder() const {
+    const QStringList defaults{
+        QStringLiteral("clock"), QStringLiteral("calendar"), QStringLiteral("quote"),
+        QStringLiteral("system"), QStringLiteral("music"), QStringLiteral("pomodoro"),
+        QStringLiteral("atmosphere")
+    };
+    const QStringList stored = m_settings.value(QStringLiteral("widgets/order")).toStringList();
+    QStringList result;
+    for (const QString &id : stored)
+        if (defaults.contains(id) && !result.contains(id)) result.append(id);
+    for (const QString &id : defaults)
+        if (!result.contains(id)) result.append(id);
+    return result;
+}
+void AppSettings::moveWidgetItem(const QString &widgetId, int direction) {
+    if (direction != -1 && direction != 1) return;
+    QStringList order = widgetOrder();
+    const int from = order.indexOf(widgetId);
+    const int to = from + direction;
+    if (from < 0 || to < 0 || to >= order.size()) return;
+    order.move(from, to);
+    m_settings.setValue(QStringLiteral("widgets/order"), order);
+    emit widgetLayoutChanged();
+}
 QVariantList AppSettings::userPresets() const {
     QVariantList result;
     const QJsonArray presets = readPresetArray();
