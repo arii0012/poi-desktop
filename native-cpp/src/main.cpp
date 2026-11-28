@@ -25,6 +25,7 @@
 #include "FeatureFlags.h"
 #include "ProductivityManager.h"
 #include "NotificationManager.h"
+#include "UpdateChecker.h"
 #include "ShaderCompiler.h"
 
 namespace {
@@ -92,6 +93,7 @@ int main(int argc, char *argv[]) {
     FeatureFlags featureFlags;
     ProductivityManager productivityManager;
     NotificationManager notificationManager;
+    UpdateChecker updateChecker;
     auto updateAutoPause = [&featureFlags, &systemMonitor, &wallpaperManager]() {
         const bool pause =
             (featureFlags.isEnabled(QStringLiteral("fullscreen-pause")) && systemMonitor.fullscreenAppActive()) ||
@@ -125,6 +127,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("featureFlags", &featureFlags);
     engine.rootContext()->setContextProperty("productivityManager", &productivityManager);
     engine.rootContext()->setContextProperty("notificationManager", &notificationManager);
+    engine.rootContext()->setContextProperty("updateChecker", &updateChecker);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [&app](const QUrl &url) {
         qCritical().noquote() << "QML root creation failed:" << url;
