@@ -41,6 +41,10 @@ HWND findDesktopWorkerWindow() {
 WallpaperManager::WallpaperManager(DisplayManager *displays, QQmlEngine *engine, QObject *parent)
     : QObject(parent), m_displays(displays), m_engine(engine) {}
 
+WallpaperManager::~WallpaperManager() {
+    stopAll();
+}
+
 bool WallpaperManager::running() const {
     return activeWallpaperCount() > 0;
 }
