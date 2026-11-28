@@ -5,6 +5,9 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QStandardPaths>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QUrl>
 AppSettings::AppSettings(QObject *parent) : QObject(parent), m_settings("CodeWall", "CodeWall3D") {}
 QString AppSettings::theme() const { return m_settings.value("interface/theme", "liquid").toString(); }
 void AppSettings::setTheme(const QString &v) { if (v == theme()) return; m_settings.setValue("interface/theme", v); emit themeChanged(); }
@@ -83,3 +86,37 @@ double AppSettings::sceneMetalness() const { return m_settings.value("scene/meta
 void AppSettings::setSceneMetalness(double v) { v = qBound(0.0, v, 1.0); if (qFuzzyCompare(v + 1.0, sceneMetalness() + 1.0)) return; m_settings.setValue("scene/metalness", v); emit sceneMetalnessChanged(); }
 double AppSettings::sceneRoughness() const { return m_settings.value("scene/roughness", 0.19).toDouble(); }
 void AppSettings::setSceneRoughness(double v) { v = qBound(0.02, v, 1.0); if (qFuzzyCompare(v + 1.0, sceneRoughness() + 1.0)) return; m_settings.setValue("scene/roughness", v); emit sceneRoughnessChanged(); }
+
+QString AppSettings::sceneTextureUrl() const {
+    return m_settings.value("scene/textureUrl").toString();
+}
+
+bool AppSettings::importSceneTexture() {
+    const QString fileName = QFileDialog::getOpenFileName(
+        nullptr,
+        tr("Import scene texture"),
+        QString(),
+        tr("Image textures (*.png *.jpg *.jpeg *.bmp *.webp)")
+    );
+    if (fileName.isEmpty())
+        return false;
+
+    const QFileInfo info(fileName);
+    if (!info.exists() || !info.isFile())
+        return false;
+
+    const QString url = QUrl::fromLocalFile(info.absoluteFilePath()).toString();
+    if (url == sceneTextureUrl())
+        return true;
+
+    m_settings.setValue("scene/textureUrl", url);
+    emit sceneTextureChanged();
+    return true;
+}
+
+void AppSettings::clearSceneTexture() {
+    if (sceneTextureUrl().isEmpty())
+        return;
+    m_settings.remove("scene/textureUrl");
+    emit sceneTextureChanged();
+}
