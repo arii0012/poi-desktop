@@ -67,6 +67,7 @@ Item {
         (root.categoryFilter === "All" || root.categoryFor(name) === root.categoryFilter) &&
         (root.modelSearch.length === 0 || root.modelLabel(name).toLowerCase().indexOf(root.modelSearch.toLowerCase()) >= 0 || name.toLowerCase().indexOf(root.modelSearch.toLowerCase()) >= 0))
     property bool primitiveSelected: ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone"].indexOf(modelType) >= 0
+    property bool materialControlsVisible: primitiveSelected || root.categoryFor(root.modelType) !== "Other"
     function setViewerValue(key, value) {
         var next = Object.assign({}, appSettings.modelViewerSettings)
         next[key] = value
@@ -229,7 +230,7 @@ Item {
                     Slider { Layout.fillWidth: true; from: 0.55; to: 1.65; value: appSettings.modelScale; onMoved: appSettings.modelScale = value }
                     RowLayout {
                         Layout.fillWidth: true
-                        Text { visible: root.primitiveSelected; text: root.tr("Металличность", "Metalness"); color: "#eaf1ff"; font.pixelSize: 10 }
+                        Text { visible: root.materialControlsVisible; text: root.tr("Металличность", "Metalness"); color: "#eaf1ff"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: Math.round(appSettings.sceneMetalness * 100) + "%"; color: root.accent; font.pixelSize: 10 }
                     }
