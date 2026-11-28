@@ -45,7 +45,7 @@ ApplicationWindow {
         return items
     }
     onActiveSceneChanged: appSettings.currentScene = activeScene
-    property var themes: ["Liquid Glass", "Midnight", "Aurora", "Neon Pulse", "Minimal"]
+    property var themes: ["Liquid Glass", "Midnight", "Aurora", "Neon Pulse", "Minimal", "Sunset Ember", "Arctic"]
     function tr(ru, en) { return appSettings.language === "ru" ? ru : en }
     function applyBuiltinPreset(index) {
         const i = (index + root.presets.length) % root.presets.length
@@ -193,13 +193,19 @@ ApplicationWindow {
     property color themeAccent: appSettings.theme === "aurora" ? "#42cfa8"
         : appSettings.theme === "neon" ? "#d66cff"
         : appSettings.theme === "minimal" ? "#aebbd0"
-        : appSettings.theme === "midnight" ? "#58b8e8" : "#6e9fff"
+        : appSettings.theme === "midnight" ? "#58b8e8"
+        : appSettings.theme === "sunset" ? "#ff9a68"
+        : appSettings.theme === "arctic" ? "#8bdcff" : "#6e9fff"
     property color themeSelection: Qt.darker(themeAccent, 2.0)
-    property color themeSurface: appSettings.theme === "minimal" ? "#151b25" : "#111b2c"
+    property color themeSurface: appSettings.theme === "minimal" ? "#151b25"
+        : appSettings.theme === "sunset" ? "#2a171c"
+        : appSettings.theme === "arctic" ? "#142536" : "#111b2c"
     property color themeWindow: appSettings.theme === "aurora" ? "#081711"
         : appSettings.theme === "neon" ? "#160b20"
         : appSettings.theme === "minimal" ? "#10141b"
-        : appSettings.theme === "midnight" ? "#07121d" : "#0a0e18"
+        : appSettings.theme === "midnight" ? "#07121d"
+        : appSettings.theme === "sunset" ? "#1b1017"
+        : appSettings.theme === "arctic" ? "#091722" : "#0a0e18"
 
     Rectangle {
         anchors.fill: parent; radius: 20; color: root.themeWindow
@@ -1178,12 +1184,27 @@ ApplicationWindow {
                         delegate: Rectangle {
                             required property string modelData
                             Layout.fillWidth:true; height:48; radius:12
-                            color:appSettings.theme===modelData.toLowerCase().split(" ")[0]?"#2c4d78":"#202f45"
-                            Row { anchors.fill:parent; anchors.leftMargin:14; spacing:12
-                                Text { text:"◈"; color:"#91bdff"; anchors.verticalCenter:parent.verticalCenter }
-                                Text { text:modelData; color:"#e5edfb"; anchors.verticalCenter:parent.verticalCenter; font.pixelSize:13 }
+                            property string themeId: modelData.toLowerCase().split(" ")[0]
+                            property bool selected: appSettings.theme === themeId
+                            color: selected ? Qt.darker(root.themeAccent, 3.0) : root.themeSurface
+                            border.width: selected ? 1 : 0
+                            border.color: selected ? root.themeAccent : "transparent"
+                            Behavior on color { ColorAnimation { duration: 180 } }
+                            Row { anchors.fill:parent; anchors.leftMargin:14; anchors.rightMargin:12; spacing:12
+                                Rectangle {
+                                    width:22; height:22; radius:11; anchors.verticalCenter:parent.verticalCenter
+                                    color: themeId === "sunset" ? "#ff9a68"
+                                        : themeId === "arctic" ? "#8bdcff"
+                                        : themeId === "aurora" ? "#42cfa8"
+                                        : themeId === "neon" ? "#d66cff"
+                                        : themeId === "minimal" ? "#aebbd0"
+                                        : themeId === "midnight" ? "#58b8e8" : "#6e9fff"
+                                    Rectangle { anchors.centerIn:parent; width:8; height:8; radius:4; color:"#ffffff"; opacity:selected?1:0 }
+                                }
+                                Text { text:modelData; color:"#e5edfb"; anchors.verticalCenter:parent.verticalCenter; font.pixelSize:13; Layout.fillWidth:true }
+                                Text { text:selected ? "✓" : ""; color:root.themeAccent; anchors.verticalCenter:parent.verticalCenter; font.pixelSize:15; font.bold:true }
                             }
-                            MouseArea { anchors.fill:parent; onClicked:appSettings.theme=modelData.toLowerCase().split(" ")[0] }
+                            MouseArea { anchors.fill:parent; onClicked:appSettings.theme=parent.themeId }
                         }
                     }
                     Rectangle {
