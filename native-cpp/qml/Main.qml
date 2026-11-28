@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick3D
 import QtQuick3D.Helpers
+import QtQuick.Dialogs
 
 ApplicationWindow {
     id: root
@@ -195,15 +196,7 @@ ApplicationWindow {
             appSettings.weatherFog, appSettings.weatherAurora)
     }
     // The selected visual theme is applied to the native Qt interface, not just stored.
-    property color themeAccent: appSettings.theme === "aurora" ? "#42cfa8"
-        : appSettings.theme === "neon" ? "#d66cff"
-        : appSettings.theme === "minimal" ? "#aebbd0"
-        : appSettings.theme === "midnight" ? "#58b8e8"
-        : appSettings.theme === "sunset" ? "#ff9a68"
-        : appSettings.theme === "arctic" ? "#8bdcff"
-        : appSettings.theme === "graphite" ? "#b7e36a"
-        : appSettings.theme === "rose" ? "#f08bb4"
-        : appSettings.theme === "oceanic" ? "#5fd7d0" : "#6e9fff"
+    property color themeAccent: appSettings.accentColor
     property color themeSelection: Qt.darker(themeAccent, 2.0)
     property color themeSurface: appSettings.theme === "minimal" ? "#151b25"
         : appSettings.theme === "sunset" ? "#2a171c"
@@ -221,9 +214,17 @@ ApplicationWindow {
         : appSettings.theme === "rose" ? "#180f1a"
         : appSettings.theme === "oceanic" ? "#07171e" : "#0a0e18"
 
-    property color themePanel: Qt.lighter(themeSurface, 1.10)
-    property color themeCard: Qt.lighter(themeSurface, 1.22)
-    property color themeBorder: Qt.lighter(themeSurface, 1.75)
+    property color themeSurfaceGlass: Qt.rgba(themeSurface.r, themeSurface.g, themeSurface.b, appSettings.surfaceOpacity)
+    property color themePanel: Qt.rgba(Qt.lighter(themeSurface, 1.10).r, Qt.lighter(themeSurface, 1.10).g, Qt.lighter(themeSurface, 1.10).b, appSettings.surfaceOpacity)
+    property color themeCard: Qt.rgba(Qt.lighter(themeSurface, 1.22).r, Qt.lighter(themeSurface, 1.22).g, Qt.lighter(themeSurface, 1.22).b, appSettings.surfaceOpacity)
+    property color themeBorder: Qt.rgba(themeAccent.r, themeAccent.g, themeAccent.b, 0.42)
+    function accentForTheme(id) {
+        return id === "sunset" ? "#ff9a68" : id === "arctic" ? "#8bdcff"
+            : id === "graphite" ? "#b7e36a" : id === "rose" ? "#f08bb4"
+            : id === "oceanic" ? "#5fd7d0" : id === "aurora" ? "#42cfa8"
+            : id === "neon" ? "#e17cff" : id === "minimal" ? "#c4d2e6"
+            : id === "midnight" ? "#58b8e8" : "#78a8ff"
+    }
     Behavior on themeAccent { ColorAnimation { duration: 420; easing.type: Easing.InOutCubic } }
     Behavior on themeWindow { ColorAnimation { duration: 520; easing.type: Easing.InOutCubic } }
     Behavior on themeSurface { ColorAnimation { duration: 460; easing.type: Easing.InOutCubic } }
@@ -231,7 +232,7 @@ ApplicationWindow {
     Behavior on themeCard { ColorAnimation { duration: 460; easing.type: Easing.InOutCubic } }
 
     Rectangle {
-        anchors.fill: parent; radius: 20; color: root.themeWindow
+        anchors.fill: parent; radius: appSettings.cornerRadius; color: root.themeWindow
         border.color: "#28364d"; border.width: 1; clip: true
         // Native Qt Quick 3D viewport remains behind all interactive controls.
         View3D {
@@ -259,15 +260,15 @@ ApplicationWindow {
             Texture { id: environmentTexture; source: appSettings.environmentMapUrl }
             PerspectiveCamera { id: camera; position: Qt.vector3d(0, 0, 520); clipFar: 3000 }
             Texture { id: sceneTexture; source: featureFlags.isEnabled("scene-texture") ? appSettings.sceneTextureUrl : "" }
-            DirectionalLight { eulerRotation.x: -35; eulerRotation.y: -25; brightness: 1.5 }
-            PointLight { position: Qt.vector3d(-180, 160, 180); color: "#6b9cff"; brightness: 45 }
+            DirectionalLight { eulerRotation.x: -35; eulerRotation.y: -25; brightness: 2.15 }
+            PointLight { position: Qt.vector3d(-180, 160, 180); color: root.themeAccent; brightness: 72 }
             PrincipledMaterial {
                 id: standardSphereMaterial
                 baseColor: root.activeScene === "Ocean" ? "#167ebc" : root.activeScene === "Planet" ? "#368c64" : appSettings.sceneColor
                 baseColorMap: featureFlags.isEnabled("scene-texture") && appSettings.sceneTextureUrl.length > 0 ? sceneTexture : null
                 metalness: appSettings.sceneMetalness
                 roughness: appSettings.sceneRoughness
-                emissiveFactor: Qt.vector3d(0.025 + audioReactive.bass*0.15,0.07 + audioReactive.mid*0.15,0.2 + audioReactive.high*0.3)
+                emissiveFactor: Qt.vector3d(0.12 + audioReactive.bass*0.28,0.18 + audioReactive.mid*0.30,0.32 + audioReactive.high*0.42)
             }
             CustomMaterial {
                 id: customSphereMaterial
@@ -277,14 +278,42 @@ ApplicationWindow {
             Model {
                 id: sphere
                 source: "#Sphere"; visible: root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean"
-                scale: (root.activeScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : root.activeScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(1.35, 1.35, 1.35)) * (1.0 + audioReactive.average * 0.18)
+                scale: (root.activeScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : root.activeScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(1.58, 1.58, 1.58)) * (1.0 + audioReactive.average * 0.22)
                 materials: [shaderCompiler.hasAppliedShader ? customSphereMaterial : standardSphereMaterial]
                 NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000; loops: Animation.Infinite; running: !root.scenePaused }
                 NumberAnimation on position.y { from:-9; to:9; duration:6800; loops:Animation.Infinite; running:!root.scenePaused; easing.type:Easing.InOutSine }
             }
             Model {
                 source: "#Sphere"; visible: root.activeScene === "PBR Sphere"; scale: Qt.vector3d(1.58,1.58,1.58)
-                materials: PrincipledMaterial { lighting: PrincipledMaterial.NoLighting; baseColor: "#294f9b"; opacity: 0.12; cullMode: PrincipledMaterial.NoCulling }
+                materials: PrincipledMaterial { lighting: PrincipledMaterial.NoLighting; baseColor: root.themeAccent; emissiveFactor: Qt.vector3d(0.24,0.36,0.62); opacity: 0.20; cullMode: PrincipledMaterial.NoCulling }
+            }
+            Model {
+                visible: root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean"
+                source: "#Torus"
+                scale: Qt.vector3d(2.18, 2.18, 2.18)
+                eulerRotation: Qt.vector3d(68, 0, 18)
+                materials: PrincipledMaterial {
+                    lighting: PrincipledMaterial.NoLighting
+                    baseColor: root.themeAccent
+                    emissiveFactor: Qt.vector3d(0.42, 0.62, 1.0)
+                    metalness: 0.35
+                    roughness: 0.22
+                }
+                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 26000; loops: Animation.Infinite; running: !root.scenePaused }
+            }
+            Model {
+                visible: root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean"
+                source: "#Torus"
+                scale: Qt.vector3d(2.42, 2.42, 2.42)
+                eulerRotation: Qt.vector3d(112, 0, -24)
+                materials: PrincipledMaterial {
+                    lighting: PrincipledMaterial.NoLighting
+                    baseColor: "#6ee7ff"
+                    emissiveFactor: Qt.vector3d(0.28, 0.52, 0.92)
+                    metalness: 0.25
+                    roughness: 0.18
+                }
+                NumberAnimation on eulerRotation.z { from: -24; to: 336; duration: 34000; loops: Animation.Infinite; running: !root.scenePaused }
             }
             Model {
                 visible: root.activeScene === "Black Hole"
@@ -334,8 +363,8 @@ ApplicationWindow {
                     required property int index
                     source: "#Sphere"
                     position: Qt.vector3d(Math.sin(index*2.4)*190, Math.cos(index*1.7)*130, Math.cos(index*2.1)*90)
-                    scale: Qt.vector3d(0.10,0.10,0.10)
-                    materials: PrincipledMaterial { baseColor: "#7cbcff"; emissiveFactor: Qt.vector3d(0.2,0.4,0.9) }
+                    scale: Qt.vector3d(0.15,0.15,0.15)
+                    materials: PrincipledMaterial { baseColor: index % 2 === 0 ? root.themeAccent : "#9deaff"; emissiveFactor: Qt.vector3d(0.42,0.62,1.0) }
                 }
             }
         }
@@ -533,7 +562,7 @@ ApplicationWindow {
                     RowLayout {
                         Layout.fillWidth:true; Layout.fillHeight:true; spacing:16
                         Rectangle {
-                            Layout.fillWidth:true; Layout.fillHeight:true; radius:18; color:root.themePanel; opacity:0.97; border.color:root.themeBorder
+                            Layout.fillWidth:true; Layout.fillHeight:true; radius:appSettings.cornerRadius; color:root.themePanel; opacity:1.0; border.color:root.themeBorder
                             ColumnLayout { anchors.fill:parent; anchors.margins:18; spacing:14; visible:root.activePage !== "widgets"
                                 RowLayout { Layout.fillWidth:true
                                     Text { text:root.tr("ПРЕДПРОСМОТР","LIVE PREVIEW"); color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.5 }
@@ -581,7 +610,7 @@ ApplicationWindow {
                             }
                         }
                         Rectangle {
-                            Layout.preferredWidth:268; Layout.fillHeight:true; radius:18; color:root.themePanel; opacity:0.97; border.color:root.themeBorder
+                            Layout.preferredWidth:268; Layout.fillHeight:true; radius:appSettings.cornerRadius; color:root.themePanel; opacity:1.0; border.color:root.themeBorder
                             ColumnLayout { anchors.fill:parent; anchors.margins:17; spacing:13
                                 Text { text:root.activePage === "weather" ? "WEATHER EFFECTS" : root.activePage === "widgets" ? "DESKTOP WIDGETS" : "SCENE SETTINGS"; color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.2 }
                                 Text { visible:root.activePage !== "weather" && root.activePage !== "displays" && root.activePage !== "widgets"; text:root.tr("Выберите сцену","Choose a scene"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
@@ -1214,15 +1243,43 @@ ApplicationWindow {
             anchors.fill:parent; visible:root.settingsOpen; color:"#99040a14"; z:20
             MouseArea { anchors.fill:parent; onClicked:root.settingsOpen=false }
             Rectangle {
-                width:560; height:850; anchors.centerIn:parent; radius:22; color:"#172338"; border.color:"#3b5275"
+                width:Math.min(parent.width-32,760); height:Math.min(parent.height-32,840); anchors.centerIn:parent; radius:appSettings.cornerRadius; color:"#172338"; border.color:root.themeBorder
                 MouseArea { anchors.fill:parent; onClicked:function(mouse){mouse.accepted=true} }
-                ColumnLayout { anchors.fill:parent; anchors.margins:26; spacing:16
+                Flickable {
+                    anchors.fill:parent; anchors.margins:18; clip:true
+                    contentWidth:width; contentHeight:settingsColumn.implicitHeight
+                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                    ColumnLayout { id:settingsColumn; width:parent.width; spacing:14
                     RowLayout { Layout.fillWidth:true
                         Text { text:root.tr("Внешний вид интерфейса","Interface appearance"); color:"#f0f5ff"; font.pixelSize:21; font.bold:true }
                         Item { Layout.fillWidth:true }
                         Text { text:"×"; color:"#aebed5"; font.pixelSize:22; MouseArea{anchors.fill:parent;onClicked:root.settingsOpen=false} }
                     }
                     Text { text:root.tr("Выберите оформление CodeWall","Choose the visual language for CodeWall"); color:"#92a4bf"; font.pixelSize:12 }
+                    Text { text:root.tr("ЦВЕТ АКЦЕНТА","ACCENT COLOR"); color:root.themeAccent; font.pixelSize:10; font.bold:true; font.letterSpacing:1.2 }
+                    Flow {
+                        Layout.fillWidth:true; spacing:9
+                        Repeater {
+                            model:["#78a8ff","#42cfa8","#e17cff","#ff9a68","#8bdcff","#b7e36a","#f08bb4","#5fd7d0","#f2c66d","#f4f6fb","#f05d72","#9a83ff"]
+                            delegate: Rectangle {
+                                required property string modelData
+                                width:34; height:34; radius:17
+                                color:modelData
+                                border.width:appSettings.accentColor===modelData?3:1
+                                border.color:appSettings.accentColor===modelData?"#ffffff":"#66758c"
+                                scale:appSettings.accentColor===modelData?1.08:1.0
+                                Behavior on scale { NumberAnimation { duration:140 } }
+                                MouseArea { anchors.fill:parent; onClicked:appSettings.accentColor=parent.modelData }
+                            }
+                        }
+                        Button { text:root.tr("Свой цвет…","Custom color…"); onClicked:accentPicker.open() }
+                    }
+                    Text { text:root.tr("ПРОЗРАЧНОСТЬ ПАНЕЛЕЙ","PANEL OPACITY"); color:"#cbd8eb"; font.pixelSize:11; font.bold:true }
+                    Slider { Layout.fillWidth:true; from:0.55; to:1.0; value:appSettings.surfaceOpacity; onMoved:appSettings.surfaceOpacity=value }
+                    Text { text:Math.round(appSettings.surfaceOpacity*100)+"%"; color:root.themeAccent; font.pixelSize:10 }
+                    Text { text:root.tr("СКРУГЛЕНИЕ УГЛОВ","CORNER ROUNDNESS"); color:"#cbd8eb"; font.pixelSize:11; font.bold:true }
+                    Slider { Layout.fillWidth:true; from:8; to:30; stepSize:1; value:appSettings.cornerRadius; onMoved:appSettings.cornerRadius=Math.round(value) }
+                    Text { text:appSettings.cornerRadius+" px"; color:root.themeAccent; font.pixelSize:10 }
                     Text { text:root.tr("Язык интерфейса","Interface language"); color:"#cbd8eb"; font.pixelSize:12 }
                     CheckBox {
                         visible:Qt.platform.os === "windows"
@@ -1256,7 +1313,7 @@ ApplicationWindow {
                             Layout.fillWidth:true; height:48; radius:12
                             property string themeId: modelData === "Rose Quartz" ? "rose" : modelData === "Graphite Lime" ? "graphite" : modelData === "Oceanic" ? "oceanic" : modelData.toLowerCase().split(" ")[0]
                             property bool selected: appSettings.theme === themeId
-                            color: selected ? Qt.darker(root.themeAccent, 3.0) : root.themeSurface
+                            color: selected ? Qt.darker(root.themeAccent, 3.0) : root.themeSurfaceGlass
                             border.width: selected ? 1 : 0
                             border.color: selected ? root.themeAccent : "transparent"
                             Behavior on color { ColorAnimation { duration: 180 } }
@@ -1277,7 +1334,7 @@ ApplicationWindow {
                                 Text { text:modelData; color:"#e5edfb"; anchors.verticalCenter:parent.verticalCenter; font.pixelSize:13; Layout.fillWidth:true }
                                 Text { text:selected ? "✓" : ""; color:root.themeAccent; anchors.verticalCenter:parent.verticalCenter; font.pixelSize:15; font.bold:true }
                             }
-                            MouseArea { anchors.fill:parent; onClicked:appSettings.theme=parent.themeId }
+                            MouseArea { anchors.fill:parent; onClicked:{ appSettings.theme=parent.themeId; appSettings.accentColor=root.accentForTheme(parent.themeId) } }
                         }
                     }
                     Rectangle {
@@ -1327,8 +1384,16 @@ ApplicationWindow {
                         Text { anchors.centerIn:parent; text:root.tr("Готово","Done"); color:"white"; font.bold:true }
                         MouseArea { anchors.fill:parent; onClicked:root.settingsOpen=false }
                     }
+                    }
                 }
             }
         }
     }
+    ColorDialog {
+        id: accentPicker
+        title: root.tr("Выбери цвет акцента","Choose an accent color")
+        selectedColor: appSettings.accentColor
+        onAccepted: appSettings.accentColor = selectedColor
+    }
+
 }
