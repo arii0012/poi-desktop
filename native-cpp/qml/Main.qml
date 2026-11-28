@@ -556,6 +556,7 @@ ApplicationWindow {
                                 textColor: "#f2f6ff"
                                 mutedColor: "#91a3bd"
                                 monitorData: systemMonitor
+                                frameRate: root.previewFps
                                 musicData: nowPlaying
                                 wallpaperData: wallpaperManager
                                 flagsData: featureFlags
