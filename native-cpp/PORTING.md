@@ -11,7 +11,7 @@ The original Electron implementation remains available as a behavioral reference
 | Built-in and user presets | QML + JSON storage | Partial: user presets save/load/delete scene, theme, color and material settings |
 | Color Studio | C++ settings + QML | Partial: palette, metalness and roughness controls; full lighting editor remains |
 | Weather effects | Qt Quick overlays and scene environment | Partial: rain/snow overlays and fog/aurora toggles; volumetric effects and sun rays remain |
-| Audio-reactive rendering | Qt Multimedia audio input + radix-2 FFT | Partial: bass/mid/high bands from the default input device drive the 3D preview; system playback requires an available loopback input such as Stereo Mix |
+| Audio-reactive rendering | Qt Multimedia audio input + radix-2 FFT | Partial: bass/mid/high bands from the default input or Windows WASAPI render-loopback endpoint drive the 3D preview; loopback still requires Windows runtime/device testing |
 | Now Playing metadata | Windows media session APIs | Pending |
 | Display detection and selection | QGuiApplication + QScreen | Partial: connected screens, primary status, resolution and geometry |
 | Multi-monitor live wallpaper / WorkerW | Win32 WorkerW + per-display Qt Quick 3D windows | Partial: start selected/all displays and stop all are wired; WorkerW parenting requires real Windows desktop testing |

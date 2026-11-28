@@ -1,4 +1,5 @@
 #include "AudioReactive.h"
+#include "AudioLoopbackWorker.h"
 
 #include <QAudioDevice>
 #include <QAudioSource>
@@ -63,7 +64,45 @@ bool AudioReactive::start() {
     return true;
 }
 
+bool AudioReactive::startLoopback() {
+    stop();
+    m_error.clear();
+    emit errorChanged();
+#ifdef Q_OS_WIN
+    m_loopback = new AudioLoopbackWorker(this);
+    connect(m_loopback, &AudioLoopbackWorker::captureStarted, this, [this](int sampleRate) {
+        m_format = QAudioFormat();
+        m_format.setSampleRate(sampleRate);
+        m_format.setChannelCount(1);
+        m_format.setSampleFormat(QAudioFormat::Float);
+        m_samples.clear();
+        if (!m_active) { m_active = true; emit activeChanged(); }
+        m_error.clear();
+        emit errorChanged();
+    });
+    connect(m_loopback, &AudioLoopbackWorker::audioDataReady, this,
+            [this](const QByteArray &bytes) { appendLoopbackSamples(bytes); });
+    connect(m_loopback, &AudioLoopbackWorker::captureFailed, this, [this](const QString &reason) {
+        m_error = reason;
+        if (m_active) { m_active = false; emit activeChanged(); }
+        emit errorChanged();
+    });
+    m_loopback->start();
+    return true;
+#else
+    m_error = tr("WASAPI loopback capture is available only on Windows.");
+    emit errorChanged();
+    return false;
+#endif
+}
+
 void AudioReactive::stop() {
+    if (m_loopback) {
+        m_loopback->requestStop();
+        m_loopback->wait();
+        delete m_loopback;
+        m_loopback = nullptr;
+    }
     if (m_source) {
         m_source->stop();
         delete m_source;
@@ -74,9 +113,21 @@ void AudioReactive::stop() {
     m_active = false;
     m_samples.clear();
     m_bass = m_mid = m_high = 0.0;
-    if (wasActive) {
-        emit activeChanged();
-        emit levelsChanged();
+    if (wasActive) { emit activeChanged(); emit levelsChanged(); }
+}
+
+void AudioReactive::appendLoopbackSamples(const QByteArray &bytes) {
+    if (!m_active || bytes.size() < static_cast<qsizetype>(sizeof(float)))
+        return;
+    const qsizetype count = bytes.size() / static_cast<qsizetype>(sizeof(float));
+    for (qsizetype i = 0; i < count; ++i) {
+        float sample = 0.0f;
+        std::memcpy(&sample, bytes.constData() + i * static_cast<qsizetype>(sizeof(float)), sizeof(float));
+        m_samples.append(qBound(-1.0f, sample, 1.0f));
+    }
+    while (m_samples.size() >= WindowSize) {
+        analyzeWindow();
+        m_samples.remove(0, HopSize);
     }
 }
 

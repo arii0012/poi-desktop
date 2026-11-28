@@ -20,6 +20,8 @@ qt_add_executable(CodeWall3D
   src/WallpaperManager.cpp
   src/AudioReactive.h
   src/AudioReactive.cpp
+  src/AudioLoopbackWorker.h
+  src/AudioLoopbackWorker.cpp
   src/FeatureFlags.h
   src/FeatureFlags.cpp
 )
@@ -29,6 +31,9 @@ qt_add_qml_module(CodeWall3D
   QML_FILES qml/Main.qml qml/WallpaperView.qml qml/HelpTip.qml
 )
 target_link_libraries(CodeWall3D PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Quick3D Qt6::Widgets Qt6::Multimedia)
+if(WIN32)
+  target_link_libraries(CodeWall3D PRIVATE ole32 uuid)
+endif()
 if(WIN32)
   set_target_properties(CodeWall3D PROPERTIES WIN32_EXECUTABLE TRUE)
 endif()

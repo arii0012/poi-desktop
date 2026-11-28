@@ -343,8 +343,27 @@ ApplicationWindow {
                                     description:root.tr("FFT разделяет сигнал на низкие, средние и высокие частоты. Сейчас используется входное устройство; системный loopback будет добавлен отдельно.","FFT separates the signal into bass, mid and high bands. The current source is an input device; system loopback capture is a separate upcoming implementation.")
                                     accentColor:root.themeAccent
                                 }
-                                Text { visible:root.activePage === "audio"; text:root.tr("Анализ входного устройства Windows. Для системного звука пока требуется доступный loopback-вход, например Stereo Mix.","Analyzes a Windows input device. System playback currently requires an available loopback input such as Stereo Mix."); color:"#92a4bf"; font.pixelSize:10; wrapMode:Text.WordWrap; Layout.fillWidth:true }
-                                Button { visible:root.activePage === "audio"; Layout.fillWidth:true; enabled:featureFlags.isEnabled("audio-reactive"); text:audioReactive.active ? root.tr("Остановить анализ","Stop audio analysis") : root.tr("Начать анализ","Start audio analysis"); onClicked:audioReactive.active ? audioReactive.stop() : audioReactive.start() }
+                                Text { visible:root.activePage === "audio"; text:root.tr("Можно анализировать микрофон или системный звук через WASAPI Loopback. Для второго режима включи переключатель в настройках.","Analyze microphone input or system playback through WASAPI Loopback. Enable its switch in Settings for the second mode."); color:"#92a4bf"; font.pixelSize:10; wrapMode:Text.WordWrap; Layout.fillWidth:true }
+                                Button {
+                                    visible:root.activePage === "audio"
+                                    Layout.fillWidth:true
+                                    enabled:featureFlags.isEnabled("audio-reactive") && !audioReactive.active
+                                    text:root.tr("Анализ микрофона / входа","Analyze microphone / input")
+                                    onClicked:audioReactive.start()
+                                }
+                                Button {
+                                    visible:root.activePage === "audio"
+                                    Layout.fillWidth:true
+                                    enabled:featureFlags.isEnabled("audio-reactive") && featureFlags.isEnabled("audio-loopback") && !audioReactive.active
+                                    text:root.tr("Захват системного звука (WASAPI)","Capture system audio (WASAPI)")
+                                    onClicked:audioReactive.startLoopback()
+                                }
+                                Button {
+                                    visible:root.activePage === "audio" && audioReactive.active
+                                    Layout.fillWidth:true
+                                    text:root.tr("Остановить анализ","Stop analysis")
+                                    onClicked:audioReactive.stop()
+                                }
                                 Text { visible:root.activePage === "audio" && audioReactive.error.length > 0; text:audioReactive.error; color:"#ff9b9b"; font.pixelSize:10; wrapMode:Text.WordWrap; Layout.fillWidth:true }
                                 Text { visible:root.activePage === "audio"; text:"Bass  "+Math.round(audioReactive.bass*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
                                 ProgressBar { visible:root.activePage === "audio"; Layout.fillWidth:true; from:0; to:1; value:audioReactive.bass }
@@ -652,6 +671,7 @@ ApplicationWindow {
                         CheckBox { Layout.fillWidth:true; text:root.tr("Туман","Fog"); checked:featureFlags.isEnabled("weather-fog"); onToggled:featureFlags.setEnabled("weather-fog",checked); palette.windowText:"#e1eaf8" }
                         CheckBox { Layout.fillWidth:true; text:root.tr("Сияние","Aurora"); checked:featureFlags.isEnabled("weather-aurora"); onToggled:featureFlags.setEnabled("weather-aurora",checked); palette.windowText:"#e1eaf8" }
                         CheckBox { Layout.fillWidth:true; text:root.tr("Аудио-реакция","Audio reactive"); checked:featureFlags.isEnabled("audio-reactive"); onToggled:featureFlags.setEnabled("audio-reactive",checked); palette.windowText:"#e1eaf8" }
+                        CheckBox { Layout.fillWidth:true; text:root.tr("Системный звук (WASAPI)","System audio (WASAPI)"); checked:featureFlags.isEnabled("audio-loopback"); onToggled:featureFlags.setEnabled("audio-loopback",checked); palette.windowText:"#e1eaf8" }
                         CheckBox { Layout.fillWidth:true; text:root.tr("Живые обои","Live wallpaper"); checked:featureFlags.isEnabled("live-wallpaper"); onToggled:featureFlags.setEnabled("live-wallpaper",checked); palette.windowText:"#e1eaf8" }
                         CheckBox { Layout.fillWidth:true; text:root.tr("Частицы","Particles"); checked:featureFlags.isEnabled("scene-particles"); onToggled:featureFlags.setEnabled("scene-particles",checked); palette.windowText:"#e1eaf8" }
                         CheckBox { Layout.fillWidth:true; text:root.tr("Текстуры","Textures"); checked:featureFlags.isEnabled("scene-texture"); onToggled:featureFlags.setEnabled("scene-texture",checked); palette.windowText:"#e1eaf8" }
