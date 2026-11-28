@@ -60,7 +60,9 @@ Item {
                     {id:"unread",ru:"Новые",en:"Unread"},
                     {id:"system",ru:"Система",en:"System"},
                     {id:"wallpaper",ru:"Обои",en:"Wallpapers"},
-                    {id:"audio",ru:"Аудио",en:"Audio"}
+                    {id:"audio",ru:"Аудио",en:"Audio"},
+                    {id:"capture",ru:"Запись",en:"Capture"},
+                    {id:"error",ru:"Ошибки",en:"Errors"}
                 ]
                 delegate: Rectangle {
                     required property var modelData
@@ -132,6 +134,7 @@ Item {
                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: "◌"; color: root.accent; font.pixelSize: 34 }
                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.tr("Здесь пока тихо", "Nothing here yet"); color: "#eaf1ff"; font.pixelSize: 14; font.bold: true }
                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.tr("События приложения появятся в этой ленте.", "App events will appear in this feed."); color: "#8194af"; font.pixelSize: 10 }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; visible: productivityManager.quietMode; text: root.tr("Тихий режим включён — новые события скрываются.", "Quiet Mode is on — new events are suppressed."); color: "#e5bd70"; font.pixelSize: 10 }
             }
         }
     }
