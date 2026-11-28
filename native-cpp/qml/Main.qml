@@ -52,7 +52,7 @@ ApplicationWindow {
     property var taskSnapshot: []
     property var scenes: {
         featureFlags.mask
-        let items = ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone"]
+        let items = ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa"]
         if (appSettings.customModelUrl.length > 0) items.push("Imported Model")
         if (featureFlags.isEnabled("scene-planet")) items.push("Planet")
         if (featureFlags.isEnabled("scene-ocean")) items.push("Ocean")
@@ -67,14 +67,14 @@ ApplicationWindow {
         viewerYawDelta = 0
         viewerTiltDelta = 0
         autoRotationReady = false
-        if (activeScene === "Imported Model" && appSettings.modelViewerSettings.autoRotate)
+        if ((activeScene === "Imported Model" || activeScene === "Sofa") && appSettings.modelViewerSettings.autoRotate)
             autoRotateDelayTimer.restart()
     }
     Timer {
         id: autoRotateDelayTimer
         interval: Math.max(0, appSettings.modelViewerSettings.autoRotateDelay * 1000)
         repeat: false
-        running: root.activeScene === "Imported Model" && appSettings.modelViewerSettings.autoRotate
+        running: (root.activeScene === "Imported Model" || root.activeScene === "Sofa") && appSettings.modelViewerSettings.autoRotate
         onTriggered: root.autoRotationReady = true
     }
     property var themes: ["Liquid Glass", "Black Aura", "Midnight", "Aurora", "Neon Pulse", "Minimal", "Sunset Ember", "Arctic", "Graphite Lime", "Rose Quartz", "Oceanic"]
@@ -464,7 +464,7 @@ ApplicationWindow {
                         root.importedModelStatus = "error"
                         root.importedModelError = errorString
                     } else {
-                        root.importedModelStatus = appSettings.customModelUrl.length > 0 ? "loading" : "empty"
+                        root.importedModelStatus = (root.activeScene === "Sofa" || appSettings.customModelUrl.length > 0) ? "loading" : "empty"
                         root.importedModelError = ""
                     }
                 }
@@ -506,7 +506,7 @@ ApplicationWindow {
             }
             Model {
                 id: importedModelContactShadow
-                visible: root.activeScene === "Imported Model" && appSettings.modelViewerSettings.shadowOpacity > 0
+                visible: (root.activeScene === "Imported Model" || root.activeScene === "Sofa") && appSettings.modelViewerSettings.shadowOpacity > 0
                 source: "#Cylinder"
                 position: Qt.vector3d(0, appSettings.modelViewerSettings.offsetY * 100 - 18, 0)
                 scale: Qt.vector3d(importedModel.modelExtent > 0.001 ? importedModel.fitScale * importedModel.modelExtent * 0.62 : 1.25,
@@ -590,7 +590,7 @@ ApplicationWindow {
                 onPressed: function(mouse) {
                     previousX = mouse.x
                     previousY = mouse.y
-                    if (root.activeScene === "Imported Model" && appSettings.modelViewerSettings.autoRotate) {
+                    if ((root.activeScene === "Imported Model" || root.activeScene === "Sofa") && appSettings.modelViewerSettings.autoRotate) {
                         root.autoRotationReady = false
                         autoRotateDelayTimer.restart()
                     }
