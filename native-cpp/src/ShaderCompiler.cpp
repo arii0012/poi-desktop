@@ -6,6 +6,7 @@
 #include <QFileDialog>
 #include <QProcess>
 #include <QSaveFile>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 
 ShaderCompiler::ShaderCompiler(QObject *parent) : QObject(parent) {}
