@@ -45,6 +45,7 @@ ApplicationWindow {
             camera: camera
             environment: SceneEnvironment { backgroundMode: SceneEnvironment.Color; clearColor: "#0a1020"; antialiasingMode: appSettings.performance === "eco" ? SceneEnvironment.NoAA : appSettings.performance === "ultra" ? SceneEnvironment.MSAA : SceneEnvironment.SSAA }
             PerspectiveCamera { id: camera; position: Qt.vector3d(0, 0, 520); clipFar: 3000 }
+            Texture { id: sceneTexture; source: appSettings.sceneTextureUrl }
             DirectionalLight { eulerRotation.x: -35; eulerRotation.y: -25; brightness: 1.5 }
             PointLight { position: Qt.vector3d(-180, 160, 180); color: "#6b9cff"; brightness: 45 }
             Model {
