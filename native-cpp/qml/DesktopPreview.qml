@@ -6,6 +6,9 @@ Item {
     id: root
     property string language: "ru"
     property color accent: "#78a8ff"
+    property color surface: "#17243a"
+    property color borderColor: "#344a69"
+    property int cornerRadius: 18
     property bool editMode: false
     property bool orbitMode: false
     property real orbitPhase: 0
@@ -20,8 +23,8 @@ Item {
         return words.length > 1 ? (words[0][0] + words[1][0]).toUpperCase() : name.slice(0,2).toUpperCase()
     }
     Rectangle {
-        anchors.fill: parent; radius: 22; color: "#0c1423"; border.color: "#31445f"; clip: true
-        Rectangle { anchors.fill: parent; opacity: 0.42; gradient: Gradient { GradientStop { position: 0; color: "#1d3150" } GradientStop { position: 0.55; color: "#111b30" } GradientStop { position: 1; color: "#17142b" } } }
+        anchors.fill: parent; radius: root.cornerRadius + 4; color: Qt.darker(root.surface, 1.28); border.color: root.borderColor; clip: true
+        Rectangle { anchors.fill: parent; opacity: 0.42; gradient: Gradient { GradientStop { position: 0; color: Qt.lighter(root.surface, 1.24) } GradientStop { position: 0.55; color: Qt.darker(root.surface, 1.08) } GradientStop { position: 1; color: Qt.darker(root.surface, 1.22) } } }
         ColumnLayout {
             anchors.fill: parent; anchors.margins: 20; spacing: 14
             RowLayout {
