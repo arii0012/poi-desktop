@@ -81,6 +81,10 @@ public:
     QVariantMap modelViewerSettings() const;
     void setModelViewerSettings(const QVariantMap &settings);
     Q_INVOKABLE bool importModel();
+    Q_INVOKABLE QString logFilePath() const;
+    Q_INVOKABLE QString readLogTail(int maxLines = 250) const;
+    Q_INVOKABLE bool openLogFolder() const;
+    Q_INVOKABLE bool copyLogsToClipboard() const;
     QString currentScene() const;
     void setCurrentScene(const QString &value);
     QString language() const;
