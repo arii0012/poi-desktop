@@ -9,6 +9,7 @@
 #include <cmath>
 
 namespace {
+constexpr double Pi = 3.14159265358979323846;
 constexpr int WindowSize = 512;
 constexpr int HopSize = 256;
 }
@@ -136,7 +137,7 @@ void AudioReactive::analyzeWindow() {
         double imaginary = 0.0;
 
         for (int sampleIndex = 0; sampleIndex < WindowSize; ++sampleIndex) {
-            const double window = 0.5 - 0.5 * std::cos(2.0 * M_PI * sampleIndex / (WindowSize - 1));
+            const double window = 0.5 - 0.5 * std::cos(2.0 * Pi * sampleIndex / (WindowSize - 1));
             const double value = m_samples.at(sampleIndex) * window;
             const double angle = 2.0 * M_PI * bin * sampleIndex / WindowSize;
             real += value * std::cos(angle);
