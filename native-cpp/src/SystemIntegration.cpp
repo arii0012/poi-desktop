@@ -17,6 +17,7 @@
 #include <QStandardPaths>
 #include <QVariantMap>
 #include <QSet>
+#include <algorithm>
 
 namespace {
 QString startupRegistryPath() {
@@ -132,6 +133,8 @@ QVariantList SystemIntegration::allDesktopApplications() const {
     QVariantList result;
 #ifdef Q_OS_WIN
     QSet<QString> seen;
+    QSettings hiddenSettings;
+    const QStringList hidden = hiddenSettings.value(QStringLiteral("desktopIcons/hidden")).toStringList();
     const QStringList roots = QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation);
     for (const QString &rootPath : roots) {
         const QString root = QDir(rootPath).canonicalPath();
@@ -147,8 +150,6 @@ QVariantList SystemIntegration::allDesktopApplications() const {
                 name.contains(QStringLiteral("uninstall"), Qt::CaseInsensitive) ||
                 name.contains(QStringLiteral("readme"), Qt::CaseInsensitive)) continue;
             seen.insert(path);
-            QSettings hiddenSettings;
-            const QStringList hidden = hiddenSettings.value(QStringLiteral("desktopIcons/hidden")).toStringList();
             QVariantMap app;
             app.insert(QStringLiteral("name"), name);
             app.insert(QStringLiteral("path"), path);
