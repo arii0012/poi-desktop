@@ -950,6 +950,14 @@ ApplicationWindow {
                                 importedError: root.importedModelError
                                 models: root.scenes
                                 onModelSelected: function(modelName) { root.activeScene = modelName }
+                                onResetViewRequested: {
+                                    root.viewerYawDelta = 0
+                                    root.viewerTiltDelta = 0
+                                    root.cameraDistance = 430
+                                    root.autoRotationReady = false
+                                    if (root.activeScene === "Imported Model" && appSettings.modelViewerSettings.autoRotate)
+                                        autoRotateDelayTimer.restart()
+                                }
                             }
                             AppearanceStudio {
                                 anchors.fill: parent
