@@ -15,6 +15,7 @@ class AppSettings final : public QObject {
     Q_PROPERTY(double surfaceOpacity READ surfaceOpacity WRITE setSurfaceOpacity NOTIFY appearanceChanged)
     Q_PROPERTY(int cornerRadius READ cornerRadius WRITE setCornerRadius NOTIFY appearanceChanged)
     Q_PROPERTY(double interfaceScale READ interfaceScale WRITE setInterfaceScale NOTIFY appearanceChanged)
+    Q_PROPERTY(QString uiDensity READ uiDensity WRITE setUiDensity NOTIFY appearanceChanged)
     Q_PROPERTY(QString currentScene READ currentScene WRITE setCurrentScene NOTIFY currentSceneChanged)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
     Q_PROPERTY(QString performance READ performance WRITE setPerformance NOTIFY performanceChanged)
@@ -54,6 +55,8 @@ public:
     void setCornerRadius(int value);
     double interfaceScale() const;
     void setInterfaceScale(double value);
+    QString uiDensity() const;
+    void setUiDensity(const QString &value);
     QString currentScene() const;
     void setCurrentScene(const QString &value);
     QString language() const;
