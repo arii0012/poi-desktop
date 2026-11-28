@@ -32,7 +32,11 @@ AppSettings::AppSettings(QObject *parent) : QObject(parent), m_settings("CodeWal
 }
 QString AppSettings::theme() const { return m_settings.value("interface/theme", "liquid").toString(); }
 void AppSettings::setTheme(const QString &v) { if (v == theme()) return; m_settings.setValue("interface/theme", v); emit themeChanged(); }
-QString AppSettings::currentScene() const { return m_settings.value("scene/current", "PBR Sphere").toString(); }
+QString AppSettings::currentScene() const {
+    static const QStringList allowed{"PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
+    const QString stored = m_settings.value("scene/current", "PBR Sphere").toString();
+    return allowed.contains(stored) ? stored : QStringLiteral("PBR Sphere");
+}
 void AppSettings::setCurrentScene(const QString &v) {
     static const QStringList allowed{"PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
     const QString scene = allowed.contains(v) ? v : QStringLiteral("PBR Sphere");
@@ -93,7 +97,10 @@ QVariantList AppSettings::userPresets() const {
 
 bool AppSettings::savePreset(const QString &name, const QString &scene, const QString &theme, const QColor &color, double metalness, double roughness, bool rain, bool snow, bool fog, bool aurora) {
     const QString cleanName = name.trimmed();
-    if (cleanName.isEmpty() || cleanName.size() > 48 || scene.isEmpty() || !color.isValid()) return false;
+    static const QStringList allowedScenes{"PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
+    static const QStringList allowedThemes{"liquid", "midnight", "aurora", "neon", "minimal"};
+    if (cleanName.isEmpty() || cleanName.size() > 48 || !allowedScenes.contains(scene) ||
+        !allowedThemes.contains(theme) || !color.isValid()) return false;
     QJsonArray presets = readPresetArray();
     if (presets.size() >= 100) return false;
     QJsonObject preset;
@@ -156,8 +163,10 @@ bool AppSettings::importPresets() {
         const QColor color(p.value("color").toString());
         const QJsonValue metal = p.value("metalness");
         const QJsonValue rough = p.value("roughness");
-        if (name.isEmpty() || name.size() > 48 || scene.isEmpty() || scene.size() > 64 ||
-            theme.isEmpty() || theme.size() > 64 || !color.isValid() ||
+        static const QStringList allowedScenes{"PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
+        static const QStringList allowedThemes{"liquid", "midnight", "aurora", "neon", "minimal"};
+        if (name.isEmpty() || name.size() > 48 || !allowedScenes.contains(scene) ||
+            !allowedThemes.contains(theme) || !color.isValid() ||
             !metal.isDouble() || !rough.isDouble() ||
             !p.value("rain").isBool() || !p.value("snow").isBool() ||
             !p.value("fog").isBool() || !p.value("aurora").isBool()) return false;

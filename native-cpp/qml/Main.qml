@@ -24,7 +24,7 @@ ApplicationWindow {
     property bool batteryMode: false
     property string performanceBeforeBattery: ""
     property bool scenePaused: previewPaused || autoPaused
-    property var presets: ["Cosmic Sphere", "Ocean Dusk", "Aurora Night", "Event Horizon", "Cyber Glitch", "Forest Planet", "Autumn Drift", "Golden Hour", "Minimal", "Neuro Tunnel", "Snow Calm", "Party Reactive"]
+    property var presets: ["Cosmic Sphere", "Ocean Dusk", "Aurora Night", "Event Horizon", "Cyber Glitch", "Forest Planet", "Autumn Drift", "Golden Hour", "Minimal", "Neuro Tunnel", "Snow Calm", "Party Reactive", "Asteroid Field"]
     property bool settingsOpen: false
     property string presetIoMessage: ""
     property string wallpaperError: ""
@@ -46,7 +46,8 @@ ApplicationWindow {
         const i = (index + root.presets.length) % root.presets.length
         root.builtinPresetIndex = i
         root.activeScene = i === 1 ? "Ocean" : i === 3 ? "Black Hole"
-            : i === 5 ? "Planet" : (i === 4 || i === 9 || i === 11) ? "Particles" : "PBR Sphere"
+            : i === 5 ? "Planet" : i === 9 ? "Neuro Tunnel"
+            : (i === 4 || i === 11) ? "Particles" : i === 12 ? "Asteroids" : "PBR Sphere"
         appSettings.weatherRain = i === 10
         appSettings.weatherSnow = i === 10
         appSettings.weatherFog = i === 2 || i === 5
@@ -63,7 +64,7 @@ ApplicationWindow {
         } else if (i === 3) {
             appSettings.theme = "midnight"; appSettings.sceneColor = "#171b2b"
             appSettings.sceneMetalness = 1.0; appSettings.sceneRoughness = 0.02
-        } else if (i === 4 || i === 9 || i === 11) {
+        } else if (i === 4 || i === 9 || i === 11 || i === 12) {
             appSettings.theme = "neon"; appSettings.sceneColor = "#d66cff"
             appSettings.sceneMetalness = 0.82; appSettings.sceneRoughness = 0.14
         } else if (i === 8) {
