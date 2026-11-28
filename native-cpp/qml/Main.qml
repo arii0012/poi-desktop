@@ -3,7 +3,6 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick3D
 import QtQuick3D.Helpers
-import QtQuick.Dialogs
 
 ApplicationWindow {
     id: root
@@ -1272,7 +1271,7 @@ ApplicationWindow {
                                 MouseArea { anchors.fill:parent; onClicked:appSettings.accentColor=parent.modelData }
                             }
                         }
-                        Button { text:root.tr("Свой цвет…","Custom color…"); onClicked:accentPicker.open() }
+                        Button { text:root.tr("Свой цвет…","Custom color…"); onClicked:appSettings.chooseAccentColor() }
                     }
                     Text { text:root.tr("ПРОЗРАЧНОСТЬ ПАНЕЛЕЙ","PANEL OPACITY"); color:"#cbd8eb"; font.pixelSize:11; font.bold:true }
                     Slider { Layout.fillWidth:true; from:0.55; to:1.0; value:appSettings.surfaceOpacity; onMoved:appSettings.surfaceOpacity=value }
@@ -1388,12 +1387,6 @@ ApplicationWindow {
                 }
             }
         }
-    }
-    ColorDialog {
-        id: accentPicker
-        title: root.tr("Выбери цвет акцента","Choose an accent color")
-        selectedColor: appSettings.accentColor
-        onAccepted: appSettings.accentColor = selectedColor
     }
 
 }
