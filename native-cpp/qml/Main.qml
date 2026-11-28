@@ -365,7 +365,15 @@ ApplicationWindow {
                 clipFar: 5000
             }
             Texture { id: sceneTexture; source: featureFlags.isEnabled("scene-texture") ? appSettings.sceneTextureUrl : "" }
-            DirectionalLight { eulerRotation.x: -35; eulerRotation.y: -25; brightness: 2.15 * appSettings.modelLightIntensity * appSettings.modelViewerSettings.environmentIntensity }
+            DirectionalLight {
+                eulerRotation.x: -35; eulerRotation.y: -25
+                brightness: 2.15 * appSettings.modelLightIntensity * appSettings.modelViewerSettings.environmentIntensity
+                castsShadow: root.activeScene === "Imported Model"
+                shadowFactor: appSettings.modelViewerSettings.shadowOpacity * 100
+                shadowMapQuality: Light.ShadowMapQualityMedium
+                softShadowQuality: Light.PCF16
+                pcfFactor: 5.0
+            }
             PointLight { position: Qt.vector3d(-180, 160, 180); color: root.themeAccent; brightness: 72 * appSettings.modelLightIntensity * appSettings.modelViewerSettings.environmentIntensity }
             PrincipledMaterial {
                 id: standardSphereMaterial
@@ -466,6 +474,21 @@ ApplicationWindow {
                 }
             }
 
+
+            Model {
+                visible: root.activeScene === "Imported Model"
+                source: "#Rectangle"
+                position: Qt.vector3d(0, appSettings.modelViewerSettings.offsetY * 100 - 24, 0)
+                eulerRotation.x: -90
+                scale: Qt.vector3d(4.0, 4.0, 4.0)
+                receivesShadows: true
+                castsShadows: false
+                materials: PrincipledMaterial {
+                    baseColor: root.themeWindow
+                    roughness: 1.0
+                    opacity: 0.16
+                }
+            }
             Model {
                 id: importedModelContactShadow
                 visible: root.activeScene === "Imported Model" && appSettings.modelViewerSettings.shadowOpacity > 0
