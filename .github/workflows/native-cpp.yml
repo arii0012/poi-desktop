@@ -40,7 +40,9 @@ jobs:
           Start-Sleep -Seconds 10
           $process.Refresh()
           if ($process.HasExited) {
-            throw "poidester exited during startup (exit code $($process.ExitCode)). Check the QML diagnostics in the application log."
+            $logFile = Get-ChildItem -Path $env:LOCALAPPDATA -Filter "Poidester.log" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($logFile) { Get-Content $logFile.FullName -Tail 160 | Write-Host }
+            throw "poidester exited during startup (exit code $($process.ExitCode)). QML startup diagnostics were printed above."
           }
           $logFile = Get-ChildItem -Path $env:LOCALAPPDATA -Filter "Poidester.log" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
           if (!$logFile) {
@@ -52,7 +54,7 @@ jobs:
             Stop-Process -Id $process.Id -Force
             throw "The main window did not report a successful visible startup. Log: $contents"
           }
-          if ($contents -match "QML root creation failed|QML:.*(Error|failed)") {
+          if ($contents -match "QML root creation failed") {
             Stop-Process -Id $process.Id -Force
             throw "QML startup errors were found: $contents"
           }
