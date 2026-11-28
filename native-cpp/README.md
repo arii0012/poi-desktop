@@ -62,7 +62,7 @@ This is useful when reporting startup, QML or graphics-backend problems.
 - PBR material profiles with live metalness and roughness controls
 - Scene/material undo and redo history with up to 100 snapshots
 - Native app-window WebM/VP8 recording via Qt Multimedia (backend support must be available)
-- Qt Quick 3D CustomMaterial editor with apply-to-preview and `.frag` source export
+- Qt Quick 3D CustomMaterial editor with one-click Dither, Hologram, Liquid Light and Prism starter snippets, apply-to-preview and `.frag` source export
 - Native Qt Quick 3D post-processing controls for Glow/Bloom, vignette and color adjustments via ExtendedSceneEnvironment
 - CRT scanline and animated Glitch overlays with persistent toggles and intensity control in the studio and live wallpaper
 - Battery-aware Eco rendering profile and best-effort Now Playing metadata for common Windows music/browser titles
@@ -70,10 +70,12 @@ This is useful when reporting startup, QML or graphics-backend problems.
 - Persistent scene selection shared between the studio and live wallpaper; expanded Neuro Tunnel and Asteroids 3D scenes
 - System tray, close-to-tray behavior and current-user Windows autostart
 - Ten selectable interface themes, custom accent colors, panel transparency, corner radius and interface scale
-- Desktop widget dashboard with live clock/calendar, rotating thoughts, system status, Now Playing, FPS meter and a 25/5-minute Pomodoro timer with progress
+- Desktop widget dashboard with live clock/calendar, rotating thoughts, system status, Now Playing, FPS meter and a 25/5-minute Pomodoro timer with an animated comet progress dial
 - Searchable wallpaper gallery with category tabs, flip-to-read cards and instant scene selection
-- Persistent ambient layers: boids-like particles, animated beams, interactive grid, moving gradient, shooting stars, zigzag waves and cursor glow; shared by studio and live wallpaper
+- Persistent ambient layers: boids-like particles, animated beams, interactive grid, moving gradient, shooting stars, zigzag waves, cursor glow, plasma waves, flux lines, liquid glow clouds, luminous dot field and orbital rings; shared by studio and live wallpaper, with a saved global intensity control
 - Animated Comet-style FPS dial in the ambient-effects panel
-- PC desktop preview frame that discovers Start Menu shortcuts, supports icon visibility configuration and launches a shortcut on double-click
+- PC desktop preview frame with grid and rotating 3D-orbit layouts; discovers Start Menu shortcuts, supports icon visibility configuration and launches a shortcut on double-click. It can optionally copy a shortcut file to the real Windows desktop and only removes shortcuts that CodeWall itself created
+- Productivity panel with Gaming / Study / Work / Relax workspace profiles, persistent notes and tasks, minimal mode (`Ctrl+Shift+M`) and Quick Actions links to relevant Windows Settings pages. Quick Actions open Settings pages rather than silently changing OS radios or hardware state
+- Electric animated app mark, hover-magnified gradient brand text, animated hover-sweep action buttons and fluid sliding category tabs in the wallpaper gallery
 
 The PC desktop preview is an interactive mock-up, not a virtual machine or a replacement for the Windows desktop. It lists Start Menu shortcuts that Windows exposes through Qt and opens the selected shortcut through the Windows shell. Some advanced Electron features are still being ported. See [PORTING.md](PORTING.md) for the feature-by-feature status. WorkerW behavior, audio device behavior, recording, and installer startup/uninstall flows still require real-device smoke testing; a successful CI build alone does not certify those runtime behaviors.
