@@ -182,7 +182,7 @@ ipcMain.handle('set-wallpaper', async (_event, dataUrl) => {
 
 ipcMain.handle('preset-save-dialog', async (_e, json) => {
   const { filePath, canceled } = await dialog.showSaveDialog(mainWindow, {
-    title: 'Save CodeWall Preset',
+    title: 'Save poidester preset',
     defaultPath: 'poidester-preset.json',
     filters: [{ name: 'JSON', extensions: ['json'] }],
   });
@@ -193,7 +193,7 @@ ipcMain.handle('preset-save-dialog', async (_e, json) => {
 
 ipcMain.handle('preset-open-dialog', async () => {
   const { filePaths, canceled } = await dialog.showOpenDialog(mainWindow, {
-    title: 'Load CodeWall Preset',
+    title: 'Load poidester preset',
     filters: [{ name: 'JSON', extensions: ['json'] }],
     properties: ['openFile'],
   });
