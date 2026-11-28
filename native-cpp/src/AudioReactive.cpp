@@ -84,7 +84,12 @@ bool AudioReactive::startLoopback() {
             [this](const QByteArray &bytes) { appendLoopbackSamples(bytes); });
     connect(m_loopback, &AudioLoopbackWorker::captureFailed, this, [this](const QString &reason) {
         m_error = reason;
-        if (m_active) { m_active = false; emit activeChanged(); }
+        const bool wasActive = m_active;
+        const bool hadLevels = m_bass != 0.0 || m_mid != 0.0 || m_high != 0.0;
+        m_active = false;
+        m_bass = m_mid = m_high = 0.0;
+        if (wasActive) emit activeChanged();
+        if (hadLevels) emit levelsChanged();
         emit errorChanged();
     });
     m_loopback->start();
@@ -110,10 +115,12 @@ void AudioReactive::stop() {
         m_input = nullptr;
     }
     const bool wasActive = m_active;
+    const bool hadLevels = m_bass != 0.0 || m_mid != 0.0 || m_high != 0.0;
     m_active = false;
     m_samples.clear();
     m_bass = m_mid = m_high = 0.0;
-    if (wasActive) { emit activeChanged(); emit levelsChanged(); }
+    if (wasActive) emit activeChanged();
+    if (wasActive || hadLevels) emit levelsChanged();
 }
 
 void AudioReactive::appendLoopbackSamples(const QByteArray &bytes) {
