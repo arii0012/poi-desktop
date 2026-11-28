@@ -173,6 +173,11 @@ ApplicationWindow {
         onActivated: quickHub.opened ? quickHub.close() : quickHub.open()
     }
     Shortcut {
+        sequence: "Ctrl+Shift+N"
+        context: Qt.WindowShortcut
+        onActivated: root.activePage = "notifications"
+    }
+    Shortcut {
         sequence: "Ctrl+Shift+M"
         context: Qt.WindowShortcut
         onActivated: productivityManager.toggleMinimalMode()
