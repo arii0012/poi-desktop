@@ -77,11 +77,11 @@ Item {
                     width: scroll.width
                     spacing: 18
                     Item {
-                        Layout.preferredWidth: 292
+                        Layout.preferredWidth: 386
                         Layout.preferredHeight: 38
                         Rectangle {
                             id: activeTabPill
-                            x: root.category === "all" ? 0 : root.category === "space" ? 98 : 196
+                            x: root.category === "all" ? 0 : root.category === "space" ? 98 : root.category === "abstract" ? 196 : 294
                             y: 1
                             width: 92
                             height: 36
@@ -96,7 +96,8 @@ Item {
                                 model: [
                                     {id:"all",label:root.tr("Все","All")},
                                     {id:"space",label:root.tr("Космос","Space")},
-                                    {id:"abstract",label:root.tr("Абстракция","Abstract")}
+                                    {id:"abstract",label:root.tr("Абстракция","Abstract")},
+                                    {id:"favorites",label:root.tr("Избранное","Saved")}
                                 ]
                                 delegate: Item {
                                     required property var modelData
@@ -123,7 +124,11 @@ Item {
                             model: root.scenes.filter(function(s) {
                                 const matchesSearch = s.toLowerCase().indexOf(root.searchText.toLowerCase()) >= 0
                                 const space = ["Planet","Black Hole","Asteroids"].indexOf(s) >= 0
-                                const matchesCategory = root.category === "all" || (root.category === "space" ? space : !space)
+                                const favorite = appSettings.favoriteScenes.indexOf(s) >= 0
+                                const matchesCategory = root.category === "all" ||
+                                    (root.category === "space" ? space :
+                                     root.category === "abstract" ? !space :
+                                     root.category === "favorites" ? favorite : true)
                                 return matchesSearch && matchesCategory
                             })
                             delegate: Item {
@@ -181,6 +186,15 @@ Item {
                                         }
                                     }
                                     ToolButton {
+                                        anchors.left: parent.left
+                                        anchors.top: parent.top
+                                        anchors.margins: 8
+                                        z: 3
+                                        text: appSettings.favoriteScenes.indexOf(modelData) >= 0 ? "★" : "☆"
+                                        palette.buttonText: appSettings.favoriteScenes.indexOf(modelData) >= 0 ? root.accent : "#c5d3e7"
+                                        onClicked: appSettings.toggleFavoriteScene(modelData)
+                                    }
+                                    ToolButton {
                                         anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8
                                         text: "i"; z: 2
                                         onClicked: cardDelegate.flipped = !cardDelegate.flipped
@@ -215,7 +229,7 @@ Item {
                             ColumnLayout {
                                 spacing: 3
                                 Text { text: root.tr("Сцена применяется сразу","The scene is applied instantly"); color: "#eaf1ff"; font.pixelSize: 12; font.bold: true }
-                                Text { text: root.tr("Для установки на рабочий стол открой вкладку «Мониторы» и нажми «Запустить обои».","To attach it to the desktop, open Displays and choose Start wallpaper."); color: "#91a4c1"; font.pixelSize: 10; wrapMode: Text.WordWrap }
+                                Text { text: root.tr("Нажми ☆, чтобы сохранить сцену в избранное. Для запуска на рабочем столе открой «Мониторы».","Tap ☆ to save a scene. To run it on the desktop, open Displays."); color: "#91a4c1"; font.pixelSize: 10; wrapMode: Text.WordWrap }
                             }
                         }
                     }
