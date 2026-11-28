@@ -10,6 +10,7 @@
 #include <QFileDialog>
 #include <QColorDialog>
 #include <QFileInfo>
+#include <QImageReader>
 #include <QJsonValue>
 #include <QUrl>
 #include <QDesktopServices>
@@ -526,10 +527,20 @@ bool AppSettings::importSceneTexture() {
         return false;
 
     const QFileInfo info(fileName);
-    if (!info.exists() || !info.isFile())
+    if (!info.exists() || !info.isFile() || info.size() <= 0 || info.size() > 128LL * 1024 * 1024)
         return false;
 
-    const QString url = QUrl::fromLocalFile(info.absoluteFilePath()).toString();
+    // Decode once before storing the path: an arbitrary file with an image extension
+    // must not become a broken texture in the 3D viewport.
+    QImageReader reader(info.absoluteFilePath());
+    reader.setAutoTransform(true);
+    const QSize dimensions = reader.size();
+    if (!dimensions.isValid() || dimensions.width() > 16384 || dimensions.height() > 16384 ||
+        dimensions.width() * static_cast<qint64>(dimensions.height()) > 100000000LL ||
+        !reader.canRead())
+        return false;
+
+    const QString url = QUrl::fromLocalFile(info.canonicalFilePath()).toString();
     if (url == sceneTextureUrl())
         return true;
 
