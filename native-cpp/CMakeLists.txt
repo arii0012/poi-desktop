@@ -4,7 +4,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
-find_package(Qt6 6.6 REQUIRED COMPONENTS Quick QuickControls2 Quick3D QuickTimeline Widgets Multimedia)
+find_package(Qt6 6.6 REQUIRED COMPONENTS Quick QuickControls2 Quick3D QuickTimeline Widgets Multimedia Network)
 qt_standard_project_setup(REQUIRES 6.6)
 qt_add_executable(poidester
   src/main.cpp
@@ -36,13 +36,15 @@ qt_add_executable(poidester
   src/ProductivityManager.cpp
   src/NotificationManager.h
   src/NotificationManager.cpp
+  src/UpdateChecker.h
+  src/UpdateChecker.cpp
 )
 qt_add_qml_module(poidester
   URI Poidester
   VERSION 1.0
   QML_FILES qml/Main.qml qml/WallpaperView.qml qml/HelpTip.qml qml/WidgetsDashboard.qml qml/ProductivityPanel.qml qml/AmbientEffects.qml qml/WallpaperGallery.qml qml/EffectsPanel.qml qml/DesktopPreview.qml qml/ElectricLogo.qml qml/HoverGradientText.qml qml/AnimatedActionButton.qml qml/CometDial.qml qml/WidgetLayoutEditor.qml qml/AppearanceStudio.qml qml/ModelStudio.qml qml/NotificationCenter.qml qml/NotificationToast.qml qml/DiagnosticsPanel.qml qml/ProceduralShowcase.qml qml/DownloadActionButton.qml qml/GlideSelect.qml
 )
-target_link_libraries(poidester PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Quick3D Qt6::QuickTimeline Qt6::Widgets Qt6::Multimedia)
+target_link_libraries(poidester PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Quick3D Qt6::QuickTimeline Qt6::Widgets Qt6::Multimedia Qt6::Network)
 if(WIN32)
   target_link_libraries(poidester PRIVATE ole32 uuid)
 endif()
