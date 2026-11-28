@@ -115,8 +115,9 @@ bool WallpaperManager::startOnScreen(QScreen *screen) {
     window->setProperty("paused", m_paused);
     window->setFlags(Qt::FramelessWindowHint | Qt::Tool);
     window->setGeometry(screen->geometry());
+    // A desktop wallpaper must never take keyboard focus away from the user's
+    // foreground application. SetWindowPos below also uses SWP_NOACTIVATE.
     window->show();
-    window->requestActivate();
 
     HWND worker = findDesktopWorkerWindow();
     HWND hwnd = reinterpret_cast<HWND>(window->winId());
