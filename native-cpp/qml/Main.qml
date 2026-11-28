@@ -46,6 +46,7 @@ ApplicationWindow {
     property var scenes: {
         featureFlags.mask
         let items = ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone"]
+        if (appSettings.customModelUrl.length > 0) items.push("Imported Model")
         if (featureFlags.isEnabled("scene-planet")) items.push("Planet")
         if (featureFlags.isEnabled("scene-ocean")) items.push("Ocean")
         if (featureFlags.isEnabled("scene-black-hole")) items.push("Black Hole")
@@ -338,8 +339,8 @@ ApplicationWindow {
             Texture { id: environmentTexture; source: appSettings.environmentMapUrl }
             PerspectiveCamera { id: camera; position: Qt.vector3d(0, 0, 430); clipFar: 3000 }
             Texture { id: sceneTexture; source: featureFlags.isEnabled("scene-texture") ? appSettings.sceneTextureUrl : "" }
-            DirectionalLight { eulerRotation.x: -35; eulerRotation.y: -25; brightness: 2.15 }
-            PointLight { position: Qt.vector3d(-180, 160, 180); color: root.themeAccent; brightness: 72 }
+            DirectionalLight { eulerRotation.x: -35; eulerRotation.y: -25; brightness: 2.15 * appSettings.modelLightIntensity }
+            PointLight { position: Qt.vector3d(-180, 160, 180); color: root.themeAccent; brightness: 72 * appSettings.modelLightIntensity }
             PrincipledMaterial {
                 id: standardSphereMaterial
                 baseColor: root.activeScene === "Ocean" ? "#167ebc" : root.activeScene === "Planet" ? "#368c64" : appSettings.sceneColor
@@ -358,7 +359,7 @@ ApplicationWindow {
                 source: "#Sphere"; visible: !appSettings.pixelModelMode && (root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean")
                 scale: (root.activeScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : root.activeScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(1.82, 1.82, 1.82)) * appSettings.modelScale * (1.0 + audioReactive.average * 0.25)
                 materials: [shaderCompiler.hasAppliedShader ? customSphereMaterial : standardSphereMaterial]
-                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000; loops: Animation.Infinite; running: !root.scenePaused }
+                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused }
                 NumberAnimation on position.y { from:-9; to:9; duration:6800; loops:Animation.Infinite; running:!root.scenePaused; easing.type:Easing.InOutSine }
             }
             Model {
@@ -377,7 +378,7 @@ ApplicationWindow {
                     metalness: 0.35
                     roughness: 0.22
                 }
-                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 26000; loops: Animation.Infinite; running: !root.scenePaused }
+                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 26000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused }
             }
             Model {
                 visible: root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean"
@@ -391,7 +392,7 @@ ApplicationWindow {
                     metalness: 0.25
                     roughness: 0.18
                 }
-                NumberAnimation on eulerRotation.z { from: -24; to: 336; duration: 34000; loops: Animation.Infinite; running: !root.scenePaused }
+                NumberAnimation on eulerRotation.z { from: -24; to: 336; duration: 34000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused }
             }
             Model {
                 visible: !appSettings.pixelModelMode && root.activeScene === "Black Hole"
@@ -413,9 +414,21 @@ ApplicationWindow {
                 NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 14000; loops: Animation.Infinite; running: !root.scenePaused }
             }
 
-            Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cube"; source: "#Cube"; scale: Qt.vector3d(1.55,1.55,1.55) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 18000; loops: Animation.Infinite; running: !root.scenePaused } }
-            Model { visible: !appSettings.pixelModelMode && root.activeScene === "Torus"; source: "#Torus"; scale: Qt.vector3d(2.05,2.05,2.05) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 15000; loops: Animation.Infinite; running: !root.scenePaused } }
-            Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cylinder"; source: "#Cylinder"; scale: Qt.vector3d(1.55,1.8,1.55) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 17000; loops: Animation.Infinite; running: !root.scenePaused } }
+
+            Model {
+                visible: root.activeScene === "Imported Model" && appSettings.customModelUrl.length > 0
+                source: appSettings.customModelUrl
+                scale: Qt.vector3d(1,1,1) * appSettings.modelScale
+                NumberAnimation on eulerRotation.y {
+                    from: 0; to: 360
+                    duration: 24000 / appSettings.modelRotationSpeed
+                    loops: Animation.Infinite
+                    running: !root.scenePaused
+                }
+            }
+            Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cube"; source: "#Cube"; scale: Qt.vector3d(1.55,1.55,1.55) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 18000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused } }
+            Model { visible: !appSettings.pixelModelMode && root.activeScene === "Torus"; source: "#Torus"; scale: Qt.vector3d(2.05,2.05,2.05) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 15000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused } }
+            Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cylinder"; source: "#Cylinder"; scale: Qt.vector3d(1.55,1.8,1.55) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 17000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused } }
             Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cone"; source: "#Cone"; scale: Qt.vector3d(1.65,1.9,1.65) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 17000; loops: Animation.Infinite; running: !root.scenePaused } }
             Repeater3D {
                 model: appSettings.pixelModelMode ? 343 : 0
