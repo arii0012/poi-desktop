@@ -982,7 +982,7 @@ ApplicationWindow {
                                     root.viewerTiltDelta = 0
                                     root.cameraDistance = 430
                                     root.autoRotationReady = false
-                                    if ((root.activeScene === "Imported Model" || root.activeScene === "Sofa") && appSettings.modelViewerSettings.autoRotate)
+                                    if (root.isModelAssetScene(root.activeScene) && appSettings.modelViewerSettings.autoRotate)
                                         autoRotateDelayTimer.restart()
                                 }
                             }
