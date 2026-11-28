@@ -1759,7 +1759,22 @@ ApplicationWindow {
                                 Text { text:modelData; color:"#e5edfb"; anchors.verticalCenter:parent.verticalCenter; font.pixelSize:13; Layout.fillWidth:true }
                                 Text { text:selected ? "✓" : ""; color:root.themeAccent; anchors.verticalCenter:parent.verticalCenter; font.pixelSize:15; font.bold:true }
                             }
-                            MouseArea { anchors.fill:parent; onClicked:{ appSettings.theme=parent.themeId; appSettings.accentColor=root.accentForTheme(parent.themeId); appSettings.cardStyle=parent.themeId === "black-aura" ? "solid" : "glass"; appSettings.surfaceOpacity=parent.themeId === "black-aura" ? 0.96 : parent.themeId === "liquid-glass" ? 0.80 : appSettings.surfaceOpacity } }
+                            MouseArea { anchors.fill:parent; onClicked: {
+                                appSettings.theme = parent.themeId
+                                appSettings.accentColor = root.accentForTheme(parent.themeId)
+                                appSettings.cardStyle = parent.themeId === "black-aura" ? "solid" : "glass"
+                                if (parent.themeId === "black-aura") {
+                                    appSettings.surfaceOpacity = 0.96
+                                    appSettings.cornerRadius = 12
+                                    appSettings.navigationStyle = "gooey"
+                                    appSettings.uiDensity = "compact"
+                                } else if (parent.themeId === "liquid-glass") {
+                                    appSettings.surfaceOpacity = 0.80
+                                    appSettings.cornerRadius = 24
+                                    appSettings.navigationStyle = "glass"
+                                    appSettings.uiDensity = "comfortable"
+                                }
+                            } }
                         }
                     }
                     Rectangle {
