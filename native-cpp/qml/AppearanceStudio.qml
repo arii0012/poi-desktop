@@ -151,6 +151,44 @@ Item {
 
             Rectangle {
                 Layout.fillWidth: true
+                Layout.preferredHeight: 126
+                radius: 18
+                color: "#111d30"
+                border.color: root.borderColor
+                ColumnLayout {
+                    anchors.fill: parent; anchors.margins: 16; spacing: 10
+                    Text { text: root.tr("ПЛОТНОСТЬ ИНТЕРФЕЙСА", "INTERFACE DENSITY"); color: "#eaf1ff"; font.pixelSize: 12; font.bold: true }
+                    Text { text: root.tr("Меняет высоту пунктов боковой панели.", "Changes the height of sidebar navigation items."); color: "#91a4c0"; font.pixelSize: 10 }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        Repeater {
+                            model: [
+                                {id:"compact",ru:"Компактно",en:"Compact",hint:"38 px"},
+                                {id:"comfortable",ru:"Обычно",en:"Comfort",hint:"44 px"},
+                                {id:"spacious",ru:"Свободно",en:"Spacious",hint:"50 px"}
+                            ]
+                            delegate: Rectangle {
+                                required property var modelData
+                                Layout.fillWidth: true; Layout.preferredHeight: 42
+                                radius: 10
+                                color: appSettings.uiDensity === modelData.id ? Qt.rgba(root.accent.r,root.accent.g,root.accent.b,0.2) : "#17243a"
+                                border.width: appSettings.uiDensity === modelData.id ? 2 : 1
+                                border.color: appSettings.uiDensity === modelData.id ? root.accent : "#30435e"
+                                Column {
+                                    anchors.centerIn: parent; spacing: 2
+                                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.language === "ru" ? modelData.ru : modelData.en; color: "#edf3ff"; font.pixelSize: 10; font.bold: true }
+                                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.hint; color: "#91a4c0"; font.pixelSize: 8 }
+                                }
+                                MouseArea { anchors.fill: parent; onClicked: appSettings.uiDensity = modelData.id }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
                 Layout.preferredHeight: 246
                 radius: 18
                 color: "#111d30"
@@ -202,6 +240,7 @@ Item {
                         appSettings.cornerRadius = 18
                         appSettings.surfaceOpacity = 0.94
                         appSettings.interfaceScale = 1.0
+                        appSettings.uiDensity = "comfortable"
                     }
                 }
             }
