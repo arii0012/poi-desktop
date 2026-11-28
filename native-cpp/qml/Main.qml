@@ -11,6 +11,10 @@ ApplicationWindow {
     property string activePage: "studio"
     property string activeScene: "PBR Sphere"
     property bool previewPaused: false
+    property bool weatherRain: false
+    property bool weatherSnow: false
+    property bool weatherFog: false
+    property bool weatherAurora: false
     property var presets: ["Cosmic Sphere", "Ocean Dusk", "Aurora Night", "Event Horizon", "Cyber Glitch", "Forest Planet", "Autumn Drift", "Golden Hour", "Minimal", "Neuro Tunnel", "Snow Calm", "Party Reactive"]
     property bool settingsOpen: false
     property var scenes: ["PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel"]
@@ -72,6 +76,63 @@ ApplicationWindow {
             }
         }
         Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0; color: "#171e35"; } GradientStop { position: 1; color: "#070a12"; } } opacity: 0.30 }
+        Rectangle {
+            anchors.fill: parent
+            visible: root.weatherFog
+            color: "#9bb6cf"
+            opacity: 0.10
+        }
+        Rectangle {
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width * 0.9
+            height: parent.height * 0.48
+            visible: root.weatherAurora
+            opacity: 0.28
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#183e58" }
+                GradientStop { position: 0.45; color: "#236e64" }
+                GradientStop { position: 1.0; color: "#10172b" }
+            }
+        }
+        Repeater {
+            model: root.weatherRain ? 34 : 0
+            delegate: Rectangle {
+                required property int index
+                width: 2
+                height: 24 + (index % 5) * 5
+                radius: 1
+                x: (index * 79 + 23) % Math.max(1, root.width)
+                color: "#a9d8ff"
+                opacity: 0.42
+                NumberAnimation on y {
+                    from: -70
+                    to: root.height + 70
+                    duration: 850 + (index % 8) * 115
+                    loops: Animation.Infinite
+                    running: !root.previewPaused
+                }
+            }
+        }
+        Repeater {
+            model: root.weatherSnow ? 30 : 0
+            delegate: Rectangle {
+                required property int index
+                width: 4 + (index % 4) * 2
+                height: width
+                radius: width / 2
+                x: (index * 97 + 31) % Math.max(1, root.width)
+                color: "#e5f4ff"
+                opacity: 0.72
+                NumberAnimation on y {
+                    from: -35
+                    to: root.height + 35
+                    duration: 4200 + (index % 7) * 550
+                    loops: Animation.Infinite
+                    running: !root.previewPaused
+                }
+            }
+        }
         ColumnLayout {
             anchors.fill: parent; spacing: 0
             // Custom frameless title bar
@@ -169,9 +230,39 @@ ApplicationWindow {
                         Rectangle {
                             Layout.preferredWidth:268; Layout.fillHeight:true; radius:18; color:"#111b2c"; opacity:0.96; border.color:"#2b3d58"
                             ColumnLayout { anchors.fill:parent; anchors.margins:17; spacing:13
-                                Text { text:"SCENE SETTINGS"; color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.2 }
-                                Text { text:"Choose a scene"; color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Text { text:root.activePage === "weather" ? "WEATHER EFFECTS" : "SCENE SETTINGS"; color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.2 }
+                                Text { visible:root.activePage !== "weather"; text:"Choose a scene"; color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Text { visible:root.activePage === "weather"; text:"Atmosphere"; color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                CheckBox {
+                                    visible:root.activePage === "weather"
+                                    text:"Rain"
+                                    checked:root.weatherRain
+                                    onToggled:root.weatherRain=checked
+                                    palette.windowText:"#dce8f8"
+                                }
+                                CheckBox {
+                                    visible:root.activePage === "weather"
+                                    text:"Snow"
+                                    checked:root.weatherSnow
+                                    onToggled:root.weatherSnow=checked
+                                    palette.windowText:"#dce8f8"
+                                }
+                                CheckBox {
+                                    visible:root.activePage === "weather"
+                                    text:"Fog"
+                                    checked:root.weatherFog
+                                    onToggled:root.weatherFog=checked
+                                    palette.windowText:"#dce8f8"
+                                }
+                                CheckBox {
+                                    visible:root.activePage === "weather"
+                                    text:"Aurora glow"
+                                    checked:root.weatherAurora
+                                    onToggled:root.weatherAurora=checked
+                                    palette.windowText:"#dce8f8"
+                                }
                                 Repeater {
+                                    visible:root.activePage !== "weather"
                                     model: root.activePage === "presets" ? root.presets : root.scenes
                                     delegate: Rectangle {
                                         required property string modelData
