@@ -5,6 +5,7 @@ Item {
     property color accent: "#78a8ff"
     property int frame: 0
     Canvas {
+        id: logoCanvas
         anchors.fill: parent
         onPaint: {
             const c = getContext("2d")
@@ -28,5 +29,5 @@ Item {
             c.shadowBlur = 0
         }
     }
-    Timer { interval: 60; repeat: true; running: root.visible; onTriggered: { root.frame = (root.frame+1)%10000; parent.children[0].requestPaint() } }
+    Timer { interval: 60; repeat: true; running: root.visible; onTriggered: { root.frame = (root.frame+1)%10000; logoCanvas.requestPaint() } }
 }
