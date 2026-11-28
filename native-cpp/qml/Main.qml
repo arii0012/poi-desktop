@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick3D
 import QtQuick3D.Helpers
+import QtQuick3D.AssetUtils
 
 ApplicationWindow {
     id: root
@@ -41,6 +42,8 @@ ApplicationWindow {
     property real viewerTiltDelta: 0
     property real cameraDistance: 430
     property bool autoRotationReady: false
+    property string importedModelStatus: "empty"
+    property string importedModelError: ""
     property var presets: ["Cosmic Sphere", "Ocean Dusk", "Aurora Night", "Event Horizon", "Cyber Glitch", "Forest Planet", "Autumn Drift", "Golden Hour", "Minimal", "Neuro Tunnel", "Snow Calm", "Party Reactive", "Asteroid Field"]
     property bool settingsOpen: false
     property int previewFps: renderFrameMeter.smoothFrameTime > 0 ? Math.round(1.0 / renderFrameMeter.smoothFrameTime) : 0
@@ -449,10 +452,25 @@ ApplicationWindow {
             }
 
 
-            Model {
+            RuntimeLoader {
                 id: importedModel
                 visible: root.activeScene === "Imported Model" && appSettings.customModelUrl.length > 0
                 source: appSettings.customModelUrl
+                onStatusChanged: {
+                    if (status === RuntimeLoader.Success) {
+                        root.importedModelStatus = "success"
+                        root.importedModelError = ""
+                    } else if (status === RuntimeLoader.Error) {
+                        root.importedModelStatus = "error"
+                        root.importedModelError = errorString
+                    } else if (status === RuntimeLoader.Loading) {
+                        root.importedModelStatus = "loading"
+                        root.importedModelError = ""
+                    } else {
+                        root.importedModelStatus = "empty"
+                        root.importedModelError = ""
+                    }
+                }
                 property real modelExtent: Math.max(bounds.maximum.x - bounds.minimum.x,
                                                     bounds.maximum.y - bounds.minimum.y,
                                                     bounds.maximum.z - bounds.minimum.z)
