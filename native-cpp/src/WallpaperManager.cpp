@@ -127,13 +127,47 @@ bool WallpaperManager::startOnScreen(QScreen *screen) {
         return false;
     }
 
-    SetParent(hwnd, worker);
+    // SetParent returns the previous parent, which may legitimately be NULL.
+    // Clear last-error first so that a NULL return can be distinguished from failure.
+    SetLastError(ERROR_SUCCESS);
+    const HWND previousParent = SetParent(hwnd, worker);
+    const DWORD parentError = GetLastError();
+    if (!previousParent && parentError != ERROR_SUCCESS) {
+        window->close();
+        window->deleteLater();
+        emit operationFailed(
+            tr("Windows could not attach the wallpaper to the desktop (error %1).")
+                .arg(static_cast<qulonglong>(parentError)));
+        return false;
+    }
+
     const LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_STYLE);
+    SetLastError(ERROR_SUCCESS);
     SetWindowLongPtrW(hwnd, GWL_STYLE, (style & ~WS_POPUP) | WS_CHILD);
+    const DWORD styleError = GetLastError();
+    if (style == 0 && styleError != ERROR_SUCCESS) {
+        SetParent(hwnd, previousParent);
+        window->close();
+        window->deleteLater();
+        emit operationFailed(
+            tr("Windows could not configure the wallpaper window (error %1).")
+                .arg(static_cast<qulonglong>(styleError)));
+        return false;
+    }
+
     const QRect geometry = screen->geometry();
-    SetWindowPos(hwnd, HWND_BOTTOM, geometry.x(), geometry.y(),
-                 geometry.width(), geometry.height(),
-                 SWP_NOACTIVATE | SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+    if (!SetWindowPos(hwnd, HWND_BOTTOM, geometry.x(), geometry.y(),
+                      geometry.width(), geometry.height(),
+                      SWP_NOACTIVATE | SWP_FRAMECHANGED | SWP_SHOWWINDOW)) {
+        const DWORD positionError = GetLastError();
+        SetParent(hwnd, previousParent);
+        window->close();
+        window->deleteLater();
+        emit operationFailed(
+            tr("Windows could not position the wallpaper window (error %1).")
+                .arg(static_cast<qulonglong>(positionError)));
+        return false;
+    }
 
     m_windows.append(QPointer<QQuickWindow>(window));
     connect(window, &QObject::destroyed, this, [this]() { emit runningChanged(); });
