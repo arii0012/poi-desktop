@@ -10,7 +10,7 @@ Item {
     property color borderColor: "#344a69"
     property int frameRate: 0
     function tr(ru, en) { return language === "ru" ? ru : en }
-    function enabled(name) { return !!appSettings.backgroundEffects[name] }
+    function effectOn(name) { return !!appSettings.backgroundEffects[name] }
     function setEnabled(name, value) { appSettings.setBackgroundEffectEnabled(name, value) }
 
     Flickable {
@@ -79,9 +79,9 @@ Item {
                         required property var modelData
                         Layout.fillWidth: true; Layout.preferredHeight: 86
                         radius: 16
-                        color: enabled(modelData.id) ? Qt.rgba(root.accent.r,root.accent.g,root.accent.b,0.12) : "#111d30"
-                        border.width: enabled(modelData.id) ? 1.5 : 1
-                        border.color: enabled(modelData.id) ? root.accent : root.borderColor
+                        color: effectOn(modelData.id) ? Qt.rgba(root.accent.r,root.accent.g,root.accent.b,0.12) : "#111d30"
+                        border.width: effectOn(modelData.id) ? 1.5 : 1
+                        border.color: effectOn(modelData.id) ? root.accent : root.borderColor
                         RowLayout {
                             anchors.fill: parent; anchors.margins: 13; spacing: 12
                             Text { text: modelData.icon; color: root.accent; font.pixelSize: 25; Layout.preferredWidth: 32 }
@@ -90,7 +90,7 @@ Item {
                                 Text { text: root.language === "ru" ? modelData.ru : modelData.title; color: "#eff4ff"; font.pixelSize: 12; font.bold: true }
                                 Text { text: modelData.desc; color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                             }
-                            Switch { checked: enabled(modelData.id); onToggled: setEnabled(modelData.id, checked) }
+                            Switch { checked: effectOn(modelData.id); onToggled: setEnabled(modelData.id, checked) }
                         }
                     }
                 }
