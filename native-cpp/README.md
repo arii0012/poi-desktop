@@ -70,7 +70,7 @@ This is useful when reporting startup, QML or graphics-backend problems.
 - Persistent scene selection shared between the studio and live wallpaper; expanded Neuro Tunnel and Asteroids 3D scenes
 - System tray, close-to-tray behavior and current-user Windows autostart
 - Ten selectable interface themes, custom accent colors, panel transparency, corner radius and interface scale
-- Desktop widget dashboard with live clock/calendar, rotating thoughts, system status, Now Playing, FPS meter and a 25/5-minute Pomodoro timer with an animated comet progress dial
+- Desktop widget dashboard with live clock/calendar, rotating thoughts, system status, Now Playing, FPS meter and a 25/5-minute Pomodoro timer with an animated comet progress dial. A dedicated layout editor reorders the actual dashboard grid, toggles widget visibility and persists the arrangement
 - Searchable wallpaper gallery with fluid category tabs, flip-to-read cards, instant scene selection and persistent saved favorites
 - Persistent ambient layers: boids-like particles, animated beams, interactive grid, moving gradient, shooting stars, zigzag waves, cursor glow, plasma waves, flux lines, liquid glow clouds, luminous dot field and orbital rings; shared by studio and live wallpaper, with a saved global intensity control
 - Animated Comet-style Pomodoro progress dial and a brightness-adjustable ambient-effects panel
