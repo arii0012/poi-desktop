@@ -4,6 +4,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QUuid>
+#include <QStringList>
 
 NotificationManager::NotificationManager(QObject *parent)
     : QObject(parent), m_settings(QStringLiteral("CodeWall"), QStringLiteral("CodeWall3D")) {}
@@ -114,5 +115,5 @@ void NotificationManager::removeNotification(const QString &id) {
 }
 
 void NotificationManager::clearAll() {
-    if (!readArray().isEmpty()) writeArray({});
+    if (!readArray().isEmpty()) writeArray(QJsonArray{});
 }
