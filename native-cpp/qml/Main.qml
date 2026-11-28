@@ -118,7 +118,25 @@ ApplicationWindow {
             appSettings.weatherAurora = true; featureFlags.setEnabled("widget-music", true)
         }
     }
-    Component.onCompleted: { root.applySavedWorkspace(); root.updateAutoPause(); root.updateBatteryProfile() }
+    Component.onCompleted: {
+        root.applySavedWorkspace()
+        root.updateAutoPause()
+        root.updateBatteryProfile()
+        if (notificationManager.notifications.length === 0)
+            notificationManager.addNotification("system", "CodeWall 3D", root.tr("Нативная версия успешно запущена.", "Native desktop session started."))
+    }
+    Connections {
+        target: videoCapture
+        function onRecordingChanged() {
+            notificationManager.addNotification("capture",
+                videoCapture.recording ? root.tr("Запись началась", "Recording started") : root.tr("Запись завершена", "Recording finished"),
+                videoCapture.recording ? root.tr("Захват окна активен.", "Window capture is active.") : videoCapture.outputLocation)
+        }
+        function onErrorChanged() {
+            if (videoCapture.error.length > 0)
+                notificationManager.addNotification("error", root.tr("Ошибка записи", "Capture error"), videoCapture.error)
+        }
+    }
     Connections {
         target: systemMonitor
         function onFullscreenAppActiveChanged() { root.updateAutoPause() }
