@@ -25,7 +25,7 @@ Item {
             "Neuro Tunnel": tr("Глубокий неоновый тоннель с эффектом движения.","A deep neon tunnel with a sense of motion."),
             "Asteroids": tr("Космическое поле с астероидами и медленным дрейфом.","A space field with asteroids and slow drift.")
         }
-        return d[name] || tr("Анимированная сцена CodeWall.","An animated CodeWall scene.")
+        return d[name] || tr("Анимированная сцена poidester.","An animated poidester scene.")
     }
     function glyph(name) {
         const g = {"PBR Sphere":"◉","Planet":"◌","Ocean":"≈","Black Hole":"◎","Particles":"✧","Neuro Tunnel":"⌁","Asteroids":"✦"}
