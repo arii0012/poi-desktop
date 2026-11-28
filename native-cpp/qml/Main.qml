@@ -11,10 +11,6 @@ ApplicationWindow {
     property string activePage: "studio"
     property string activeScene: "PBR Sphere"
     property bool previewPaused: false
-    property bool weatherRain: false
-    property bool weatherSnow: false
-    property bool weatherFog: false
-    property bool weatherAurora: false
     property var presets: ["Cosmic Sphere", "Ocean Dusk", "Aurora Night", "Event Horizon", "Cyber Glitch", "Forest Planet", "Autumn Drift", "Golden Hour", "Minimal", "Neuro Tunnel", "Snow Calm", "Party Reactive"]
     property bool settingsOpen: false
     property var scenes: ["PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel"]
@@ -78,7 +74,7 @@ ApplicationWindow {
         Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0; color: "#171e35"; } GradientStop { position: 1; color: "#070a12"; } } opacity: 0.30 }
         Rectangle {
             anchors.fill: parent
-            visible: root.weatherFog
+            visible: appSettings.weatherFog
             color: "#9bb6cf"
             opacity: 0.10
         }
@@ -87,7 +83,7 @@ ApplicationWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width * 0.9
             height: parent.height * 0.48
-            visible: root.weatherAurora
+            visible: appSettings.weatherAurora
             opacity: 0.28
             gradient: Gradient {
                 GradientStop { position: 0.0; color: "#183e58" }
@@ -96,7 +92,7 @@ ApplicationWindow {
             }
         }
         Repeater {
-            model: root.weatherRain ? 34 : 0
+            model: appSettings.weatherRain ? 34 : 0
             delegate: Rectangle {
                 required property int index
                 width: 2
@@ -115,7 +111,7 @@ ApplicationWindow {
             }
         }
         Repeater {
-            model: root.weatherSnow ? 30 : 0
+            model: appSettings.weatherSnow ? 30 : 0
             delegate: Rectangle {
                 required property int index
                 width: 4 + (index % 4) * 2
@@ -236,29 +232,29 @@ ApplicationWindow {
                                 CheckBox {
                                     visible:root.activePage === "weather"
                                     text:"Rain"
-                                    checked:root.weatherRain
-                                    onToggled:root.weatherRain=checked
+                                    checked:appSettings.weatherRain
+                                    onToggled:appSettings.weatherRain=checked
                                     palette.windowText:"#dce8f8"
                                 }
                                 CheckBox {
                                     visible:root.activePage === "weather"
                                     text:"Snow"
-                                    checked:root.weatherSnow
-                                    onToggled:root.weatherSnow=checked
+                                    checked:appSettings.weatherSnow
+                                    onToggled:appSettings.weatherSnow=checked
                                     palette.windowText:"#dce8f8"
                                 }
                                 CheckBox {
                                     visible:root.activePage === "weather"
                                     text:"Fog"
-                                    checked:root.weatherFog
-                                    onToggled:root.weatherFog=checked
+                                    checked:appSettings.weatherFog
+                                    onToggled:appSettings.weatherFog=checked
                                     palette.windowText:"#dce8f8"
                                 }
                                 CheckBox {
                                     visible:root.activePage === "weather"
                                     text:"Aurora glow"
-                                    checked:root.weatherAurora
-                                    onToggled:root.weatherAurora=checked
+                                    checked:appSettings.weatherAurora
+                                    onToggled:appSettings.weatherAurora=checked
                                     palette.windowText:"#dce8f8"
                                 }
                                 Repeater {
