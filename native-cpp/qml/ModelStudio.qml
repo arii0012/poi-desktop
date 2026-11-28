@@ -12,6 +12,18 @@ Item {
     property var models: ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Imported Model", "Planet", "Ocean", "Black Hole", "Neuro Tunnel", "Asteroids", "Particles"]
     signal modelSelected(string modelName)
     function tr(ru, en) { return language === "ru" ? ru : en }
+    function setViewerValue(key, value) {
+        var next = Object.assign({}, appSettings.modelViewerSettings)
+        next[key] = value
+        appSettings.modelViewerSettings = next
+    }
+    function resetViewer() {
+        appSettings.modelViewerSettings = {
+            startAngle: -30, tilt: 14, environmentIntensity: 1.8,
+            autoRotateDelay: 4.1, shadowOpacity: 0.7, offsetY: 0.34,
+            exposure: 2, autoRotateSpeed: 0.3, autoRotate: true, floating: true
+        }
+    }
 
     Flickable {
         anchors.fill: parent
@@ -141,6 +153,85 @@ Item {
                     }
                     Slider { Layout.fillWidth: true; from: 0.25; to: 2.5; value: appSettings.modelLightIntensity; onMoved: appSettings.modelLightIntensity = value }
 
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 790
+                radius: 20; color: root.surface; border.color: root.borderColor
+                ColumnLayout {
+                    anchors.fill: parent; anchors.margins: 16; spacing: 9
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("КАМЕРА И ОКРУЖЕНИЕ", "CAMERA & ENVIRONMENT"); color: "#eaf1ff"; font.pixelSize: 11; font.bold: true }
+                        Item { Layout.fillWidth: true }
+                        Button { text: root.tr("Сбросить", "Reset"); onClicked: root.resetViewer() }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("Начальный угол", "Start angle"); color: "#cbd8eb"; font.pixelSize: 10 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: Math.round(appSettings.modelViewerSettings.startAngle) + "°"; color: root.accent; font.pixelSize: 10 }
+                    }
+                    Slider { Layout.fillWidth: true; from: -180; to: 180; value: appSettings.modelViewerSettings.startAngle; onMoved: root.setViewerValue("startAngle", value) }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("Наклон камеры", "Camera tilt"); color: "#cbd8eb"; font.pixelSize: 10 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: Math.round(appSettings.modelViewerSettings.tilt) + "°"; color: root.accent; font.pixelSize: 10 }
+                    }
+                    Slider { Layout.fillWidth: true; from: -25; to: 75; value: appSettings.modelViewerSettings.tilt; onMoved: root.setViewerValue("tilt", value) }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("Интенсивность окружения", "Environment intensity"); color: "#cbd8eb"; font.pixelSize: 10 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: appSettings.modelViewerSettings.environmentIntensity.toFixed(2) + "×"; color: root.accent; font.pixelSize: 10 }
+                    }
+                    Slider { Layout.fillWidth: true; from: 0; to: 4; value: appSettings.modelViewerSettings.environmentIntensity; onMoved: root.setViewerValue("environmentIntensity", value) }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("Экспозиция", "Exposure"); color: "#cbd8eb"; font.pixelSize: 10 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: appSettings.modelViewerSettings.exposure.toFixed(2); color: root.accent; font.pixelSize: 10 }
+                    }
+                    Slider { Layout.fillWidth: true; from: 0.25; to: 4; value: appSettings.modelViewerSettings.exposure; onMoved: root.setViewerValue("exposure", value) }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("Прозрачность контактной тени", "Contact shadow opacity"); color: "#cbd8eb"; font.pixelSize: 10 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: Math.round(appSettings.modelViewerSettings.shadowOpacity * 100) + "%"; color: root.accent; font.pixelSize: 10 }
+                    }
+                    Slider { Layout.fillWidth: true; from: 0; to: 1; value: appSettings.modelViewerSettings.shadowOpacity; onMoved: root.setViewerValue("shadowOpacity", value) }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("Вертикальное смещение", "Vertical offset"); color: "#cbd8eb"; font.pixelSize: 10 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: appSettings.modelViewerSettings.offsetY.toFixed(2); color: root.accent; font.pixelSize: 10 }
+                    }
+                    Slider { Layout.fillWidth: true; from: -2; to: 2; value: appSettings.modelViewerSettings.offsetY; onMoved: root.setViewerValue("offsetY", value) }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("Задержка автоповорота", "Auto-rotate delay"); color: "#cbd8eb"; font.pixelSize: 10 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: appSettings.modelViewerSettings.autoRotateDelay.toFixed(1) + " s"; color: root.accent; font.pixelSize: 10 }
+                    }
+                    Slider { Layout.fillWidth: true; from: 0; to: 30; value: appSettings.modelViewerSettings.autoRotateDelay; onMoved: root.setViewerValue("autoRotateDelay", value) }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("Скорость автоповорота", "Auto-rotate speed"); color: "#cbd8eb"; font.pixelSize: 10 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: appSettings.modelViewerSettings.autoRotateSpeed.toFixed(2) + "×"; color: root.accent; font.pixelSize: 10 }
+                    }
+                    Slider { Layout.fillWidth: true; from: 0.05; to: 2; value: appSettings.modelViewerSettings.autoRotateSpeed; onMoved: root.setViewerValue("autoRotateSpeed", value) }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Switch { checked: appSettings.modelViewerSettings.autoRotate; onToggled: root.setViewerValue("autoRotate", checked) }
+                        Text { text: root.tr("Автоматическое вращение", "Auto rotation"); color: "#cbd8eb"; font.pixelSize: 10 }
+                        Item { Layout.fillWidth: true }
+                        Switch { checked: appSettings.modelViewerSettings.floating; onToggled: root.setViewerValue("floating", checked) }
+                        Text { text: root.tr("Плавание", "Float"); color: "#cbd8eb"; font.pixelSize: 10 }
+                    }
                 }
             }
             RowLayout {
