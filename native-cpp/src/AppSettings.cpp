@@ -220,12 +220,12 @@ bool AppSettings::importModel() {
 
 
 QString AppSettings::currentScene() const {
-    static const QStringList allowed{"PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa", "Imported Model", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
+    static const QStringList allowed{"PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa", "Armchair", "Coffee Table", "Desk Lamp", "Indoor Plant", "Imported Model", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
     const QString stored = m_settings.value("scene/current", "PBR Sphere").toString();
     return allowed.contains(stored) ? stored : QStringLiteral("PBR Sphere");
 }
 void AppSettings::setCurrentScene(const QString &v) {
-    static const QStringList allowed{"PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Imported Model", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
+    static const QStringList allowed{"PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa", "Armchair", "Coffee Table", "Desk Lamp", "Indoor Plant", "Imported Model", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
     const QString scene = allowed.contains(v) ? v : QStringLiteral("PBR Sphere");
     if (scene == currentScene()) return;
     m_settings.setValue("scene/current", scene);
@@ -278,7 +278,7 @@ QStringList AppSettings::favoriteScenes() const {
 }
 void AppSettings::toggleFavoriteScene(const QString &scene) {
     static const QStringList allowed{
-        QStringLiteral("PBR Sphere"), QStringLiteral("Planet"), QStringLiteral("Ocean"),
+        QStringLiteral("PBR Sphere"), QStringLiteral("Sofa"), QStringLiteral("Armchair"), QStringLiteral("Coffee Table"), QStringLiteral("Desk Lamp"), QStringLiteral("Indoor Plant"), QStringLiteral("Planet"), QStringLiteral("Ocean"),
         QStringLiteral("Black Hole"), QStringLiteral("Particles"),
         QStringLiteral("Neuro Tunnel"), QStringLiteral("Asteroids")
     };
@@ -324,7 +324,7 @@ QVariantList AppSettings::userPresets() const {
 
 bool AppSettings::savePreset(const QString &name, const QString &scene, const QString &theme, const QColor &color, double metalness, double roughness, bool rain, bool snow, bool fog, bool aurora) {
     const QString cleanName = name.trimmed();
-    static const QStringList allowedScenes{"PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Imported Model", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
+    static const QStringList allowedScenes{"PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa", "Armchair", "Coffee Table", "Desk Lamp", "Indoor Plant", "Imported Model", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
     static const QStringList allowedThemes{"liquid", "liquid-glass", "black-aura", "midnight", "aurora", "neon", "minimal", "sunset", "arctic", "graphite", "rose", "oceanic"};
     if (cleanName.isEmpty() || cleanName.size() > 48 || !allowedScenes.contains(scene) ||
         !allowedThemes.contains(theme) || !color.isValid()) return false;
@@ -391,7 +391,7 @@ bool AppSettings::importPresets() {
         const QColor color(p.value("color").toString());
         const QJsonValue metal = p.value("metalness");
         const QJsonValue rough = p.value("roughness");
-        static const QStringList allowedScenes{"PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Imported Model", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
+        static const QStringList allowedScenes{"PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa", "Armchair", "Coffee Table", "Desk Lamp", "Indoor Plant", "Imported Model", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
         static const QStringList allowedThemes{"liquid", "liquid-glass", "black-aura", "midnight", "aurora", "neon", "minimal", "sunset", "arctic", "graphite", "rose", "oceanic"};
         if (name.isEmpty() || name.size() > 48 || !allowedScenes.contains(scene) ||
             !allowedThemes.contains(theme) || !color.isValid() ||
