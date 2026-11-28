@@ -551,7 +551,7 @@ ApplicationWindow {
                         anchors.fill: parent; anchors.margins: 16; spacing: 10
                         Text { text: root.tr("РАБОЧЕЕ ПРОСТРАНСТВО","WORKSPACE"); color: "#657895"; font.pixelSize: 10; font.bold: true; Layout.bottomMargin: 8 }
                         Repeater {
-                            model: [{name:root.tr("Обзор","Overview"),key:"studio",ico:"◈"},{name:root.tr("Каталог обоев","Wallpaper gallery"),key:"gallery",ico:"▧"},{name:root.tr("Предпросмотр ПК","PC desktop preview"),key:"desktop",ico:"▣"},{name:root.tr("Фоны и эффекты","Background effects"),key:"effects",ico:"✺"},{name:root.tr("Сцены","Scenes"),key:"scenes",ico:"✧"},{name:root.tr("Цветовая студия","Color Studio"),key:"color",ico:"◉"},{name:root.tr("Пресеты","Presets"),key:"presets",ico:"▦"},{name:root.tr("Погода","Weather"),key:"weather",ico:"☼"},{name:root.tr("Аудио","Audio Reactive"),key:"audio",ico:"♫"},{name:root.tr("Редактор шейдеров","Shader Lab"),key:"shader",ico:"⌘"},{name:root.tr("Мониторы","Displays"),key:"displays",ico:"▣"},{name:root.tr("Виджеты","Widgets"),key:"widgets",ico:"▦"},{name:root.tr("Макет виджетов","Widget layout"),key:"widget-layout",ico:"▤"}, {name:root.tr("Продуктивность","Productivity"),key:"productivity",ico:"✦"}]
+                            model: [{name:root.tr("Обзор","Overview"),key:"studio",ico:"◈"},{name:root.tr("Каталог обоев","Wallpaper gallery"),key:"gallery",ico:"▧"},{name:root.tr("Предпросмотр ПК","PC desktop preview"),key:"desktop",ico:"▣"},{name:root.tr("Фоны и эффекты","Background effects"),key:"effects",ico:"✺"},{name:root.tr("Сцены","Scenes"),key:"scenes",ico:"✧"},{name:root.tr("Цветовая студия","Color Studio"),key:"color",ico:"◉"},{name:root.tr("Пресеты","Presets"),key:"presets",ico:"▦"},{name:root.tr("Погода","Weather"),key:"weather",ico:"☼"},{name:root.tr("Аудио","Audio Reactive"),key:"audio",ico:"♫"},{name:root.tr("Редактор шейдеров","Shader Lab"),key:"shader",ico:"⌘"},{name:root.tr("Мониторы","Displays"),key:"displays",ico:"▣"},{name:root.tr("Виджеты","Widgets"),key:"widgets",ico:"▦"},{name:root.tr("Макет виджетов","Widget layout"),key:"widget-layout",ico:"▤"}, {name:root.tr("Внешний вид","Appearance"),key:"appearance",ico:"◐"}, {name:root.tr("Продуктивность","Productivity"),key:"productivity",ico:"✦"}]
                             delegate: Rectangle {
                                 required property var modelData
                                 Layout.fillWidth: true; height: 44; radius: 12
@@ -578,7 +578,7 @@ ApplicationWindow {
                     RowLayout {
                         Layout.fillWidth: true
                         ColumnLayout { spacing: 4
-                            Text { text: root.activePage==="studio"?root.tr("Новый взгляд на рабочий стол","Your desktop, reimagined"):root.activePage==="gallery"?root.tr("Каталог живых обоев","Live wallpaper gallery"):root.activePage==="desktop"?root.tr("Предпросмотр рабочего стола ПК","PC desktop preview"):root.activePage==="effects"?root.tr("Фоны и эффекты","Background effects"):root.activePage==="color"?root.tr("Цветовая студия","Color Studio"):root.activePage==="presets"?root.tr("Пресеты","Presets"):root.activePage==="weather"?root.tr("Погода","Weather"):root.activePage==="shader"?root.tr("Редактор шейдеров","Shader Lab"):root.activePage==="displays"?root.tr("Мониторы","Displays"):root.activePage==="widgets"?root.tr("Виджеты рабочего стола","Desktop widgets"):root.activePage==="widget-layout"?root.tr("Редактор макета виджетов","Widget layout editor"):root.activePage==="productivity"?root.tr("Твоё пространство","Your workspace"):root.tr("Сцены","Scenes"); color:"#f2f6ff"; font.pixelSize:25; font.bold:true }
+                            Text { text: root.activePage==="studio"?root.tr("Новый взгляд на рабочий стол","Your desktop, reimagined"):root.activePage==="gallery"?root.tr("Каталог живых обоев","Live wallpaper gallery"):root.activePage==="desktop"?root.tr("Предпросмотр рабочего стола ПК","PC desktop preview"):root.activePage==="effects"?root.tr("Фоны и эффекты","Background effects"):root.activePage==="color"?root.tr("Цветовая студия","Color Studio"):root.activePage==="presets"?root.tr("Пресеты","Presets"):root.activePage==="weather"?root.tr("Погода","Weather"):root.activePage==="shader"?root.tr("Редактор шейдеров","Shader Lab"):root.activePage==="displays"?root.tr("Мониторы","Displays"):root.activePage==="widgets"?root.tr("Виджеты рабочего стола","Desktop widgets"):root.activePage==="widget-layout"?root.tr("Редактор макета виджетов","Widget layout editor"):root.activePage==="appearance"?root.tr("Студия внешнего вида","Appearance studio"):root.activePage==="productivity"?root.tr("Твоё пространство","Your workspace"):root.tr("Сцены","Scenes"); color:"#f2f6ff"; font.pixelSize:25; font.bold:true }
                             Text { text:root.tr("Создавайте 3D-сцены и живые обои","Create immersive scenes and live wallpapers"); color:"#8393ad"; font.pixelSize:12 }
                         }
                         Item { Layout.fillWidth:true }
@@ -595,7 +595,7 @@ ApplicationWindow {
                                 ? Qt.rgba(root.themeSurface.r,root.themeSurface.g,root.themeSurface.b,0.20)
                                 : root.themePanel
                             opacity:1.0; border.color:root.themeBorder
-                            ColumnLayout { anchors.fill:parent; anchors.margins:18; spacing:14; visible:root.activePage !== "widgets" && root.activePage !== "gallery" && root.activePage !== "effects" && root.activePage !== "desktop" && root.activePage !== "widget-layout"
+                            ColumnLayout { anchors.fill:parent; anchors.margins:18; spacing:14; visible:root.activePage !== "widgets" && root.activePage !== "gallery" && root.activePage !== "effects" && root.activePage !== "desktop" && root.activePage !== "widget-layout" && root.activePage !== "appearance"
                                 RowLayout { Layout.fillWidth:true
                                     Text { text:root.tr("ПРЕДПРОСМОТР","LIVE PREVIEW"); color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.5 }
                                     Item { Layout.fillWidth:true }
@@ -685,9 +685,18 @@ ApplicationWindow {
                                 textColor: "#f2f6ff"
                                 mutedColor: "#91a3bd"
                             }
+                            AppearanceStudio {
+                                anchors.fill: parent
+                                anchors.margins: 16
+                                visible: root.activePage === "appearance"
+                                language: appSettings.language
+                                accent: root.themeAccent
+                                surface: root.themeCard
+                                borderColor: root.themeBorder
+                            }
                         }
                         Rectangle {
-                            Layout.preferredWidth:(root.activePage === "productivity" || root.activePage === "widget-layout") ? 0 : 268; Layout.fillHeight:true; visible:root.activePage !== "productivity" && root.activePage !== "gallery" && root.activePage !== "effects" && root.activePage !== "desktop" && root.activePage !== "widget-layout"; radius:appSettings.cornerRadius; color:root.themePanel; opacity:1.0; border.color:root.themeBorder
+                            Layout.preferredWidth:(root.activePage === "productivity" || root.activePage === "widget-layout" || root.activePage === "appearance") ? 0 : 268; Layout.fillHeight:true; visible:root.activePage !== "productivity" && root.activePage !== "gallery" && root.activePage !== "effects" && root.activePage !== "desktop" && root.activePage !== "widget-layout" && root.activePage !== "appearance"; radius:appSettings.cornerRadius; color:root.themePanel; opacity:1.0; border.color:root.themeBorder
                             ColumnLayout { anchors.fill:parent; anchors.margins:17; spacing:13
                                 Text { text:root.activePage === "weather" ? "WEATHER EFFECTS" : root.activePage === "widgets" ? "DESKTOP WIDGETS" : root.activePage === "gallery" ? "WALLPAPER GALLERY" : root.activePage === "desktop" ? "PC DESKTOP" : root.activePage === "effects" ? "AMBIENT EFFECTS" : "SCENE SETTINGS"; color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.2 }
                                 Text { visible:root.activePage !== "weather" && root.activePage !== "displays" && root.activePage !== "widgets"; text:root.tr("Выберите сцену","Choose a scene"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
