@@ -62,10 +62,12 @@ ApplicationWindow {
         "Vase": "qrc:/assets/models/poidester-vase.gltf"
     })
     function isBuiltinModelScene(sceneName) { return builtinModelUrls[sceneName] !== undefined }
+    property var proceduralModelNames: ["Gaming PC","Retro Console","Laptop","Tablet","Smartphone","Mechanical Keyboard","Studio Monitor","Headphones","Camera","Drone","Refrigerator","Microwave","Coffee Machine","Desk Fan","Robot Vacuum","Washing Machine","Smart Speaker","Projector","Game Controller","VR Headset","Modern Desk","Office Chair","Bookshelf XL","Bed","Wardrobe","Dining Table","Dining Chair","Floor Lamp","Wall Clock","Sofa XL","Plant Pot","Table Vase","Desk Organizer","Pendant Light","Fish Tank","Skateboard","Bicycle","Sports Car","Rocket","Satellite","Robot Character","Astronaut","Alien","Knight","Cute Monster","Voxel Hero","Training Dummy","Crystal","Mini Planet","Portal"]
+    function isShowcaseModelScene(sceneName) { return proceduralModelNames.indexOf(sceneName) >= 0 }
     function isModelAssetScene(sceneName) { return sceneName === "Imported Model" || isBuiltinModelScene(sceneName) }
     property var scenes: {
         featureFlags.mask
-        let items = ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa", "Armchair", "Coffee Table", "Desk Lamp", "Indoor Plant", "Bookshelf", "Floor Speaker", "Bar Stool", "Vase"]
+        let items = ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa", "Armchair", "Coffee Table", "Desk Lamp", "Indoor Plant", "Bookshelf", "Floor Speaker", "Bar Stool", "Vase"].concat(root.proceduralModelNames)
         if (appSettings.customModelUrl.length > 0) items.push("Imported Model")
         if (featureFlags.isEnabled("scene-planet")) items.push("Planet")
         if (featureFlags.isEnabled("scene-ocean")) items.push("Ocean")
@@ -470,6 +472,14 @@ ApplicationWindow {
                 NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 14000; loops: Animation.Infinite; running: !root.scenePaused }
             }
 
+
+            ProceduralShowcase {
+                visible: root.isShowcaseModelScene(root.activeScene)
+                modelName: root.activeScene
+                modelScale: appSettings.modelScale
+                rotationSpeed: appSettings.modelRotationSpeed
+                paused: root.scenePaused
+            }
 
             RuntimeLoader {
                 id: importedModel
