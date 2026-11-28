@@ -68,6 +68,12 @@ This is useful when reporting startup, QML or graphics-backend problems.
 - Battery-aware Eco rendering profile and best-effort Now Playing metadata for common Windows music/browser titles
 - Display enumeration and Windows WorkerW wallpaper hosting controls
 - Persistent scene selection shared between the studio and live wallpaper; expanded Neuro Tunnel and Asteroids 3D scenes
-- System tray, close-to-tray behavior and current-user Windows autostart\n- Ten selectable interface themes with animated palette transitions\n- Desktop widget dashboard with live clock/calendar, rotating thoughts, system status, Now Playing, FPS meter and a 25/5-minute Pomodoro timer with progress
+- System tray, close-to-tray behavior and current-user Windows autostart
+- Ten selectable interface themes, custom accent colors, panel transparency, corner radius and interface scale
+- Desktop widget dashboard with live clock/calendar, rotating thoughts, system status, Now Playing, FPS meter and a 25/5-minute Pomodoro timer with progress
+- Searchable wallpaper gallery with category tabs, flip-to-read cards and instant scene selection
+- Persistent ambient layers: boids-like particles, animated beams, interactive grid, moving gradient, shooting stars, zigzag waves and cursor glow; shared by studio and live wallpaper
+- Animated Comet-style FPS dial in the ambient-effects panel
+- PC desktop preview frame that discovers Start Menu shortcuts, supports icon visibility configuration and launches a shortcut on double-click
 
-Some advanced Electron features are still being ported. See [PORTING.md](PORTING.md) for the feature-by-feature status. WorkerW behavior, audio device behavior, recording, and installer startup/uninstall flows still require real-device smoke testing; a successful CI build alone does not certify those runtime behaviors.
+The PC desktop preview is an interactive mock-up, not a virtual machine or a replacement for the Windows desktop. It lists Start Menu shortcuts that Windows exposes through Qt and opens the selected shortcut through the Windows shell. Some advanced Electron features are still being ported. See [PORTING.md](PORTING.md) for the feature-by-feature status. WorkerW behavior, audio device behavior, recording, and installer startup/uninstall flows still require real-device smoke testing; a successful CI build alone does not certify those runtime behaviors.
