@@ -34,7 +34,7 @@ ApplicationWindow {
         View3D {
             anchors.fill: parent
             camera: camera
-            environment: SceneEnvironment { backgroundMode: SceneEnvironment.Color; clearColor: "#0a1020"; antialiasingMode: SceneEnvironment.MSAA }
+            environment: SceneEnvironment { backgroundMode: SceneEnvironment.Color; clearColor: "#0a1020"; antialiasingMode: appSettings.performance === "eco" ? SceneEnvironment.NoAA : appSettings.performance === "ultra" ? SceneEnvironment.MSAA : SceneEnvironment.SSAA }
             PerspectiveCamera { id: camera; position: Qt.vector3d(0, 0, 520); clipFar: 3000 }
             DirectionalLight { eulerRotation.x: -35; eulerRotation.y: -25; brightness: 1.5 }
             PointLight { position: Qt.vector3d(-180, 160, 180); color: "#6b9cff"; brightness: 45 }
@@ -42,7 +42,7 @@ ApplicationWindow {
                 id: sphere
                 source: "#Sphere"; visible: root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean"
                 scale: root.activeScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : root.activeScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(1.35, 1.35, 1.35)
-                materials: PrincipledMaterial { baseColor: root.activeScene === "Ocean" ? "#167ebc" : root.activeScene === "Planet" ? "#368c64" : "#477be9"; metalness: 0.72; roughness: 0.19; emissiveFactor: Qt.vector3d(0.025,0.07,0.2) }
+                materials: PrincipledMaterial { baseColor: root.activeScene === "Ocean" ? "#167ebc" : root.activeScene === "Planet" ? "#368c64" : appSettings.sceneColor; metalness: 0.72; roughness: 0.19; emissiveFactor: Qt.vector3d(0.025,0.07,0.2) }
                 NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000; loops: Animation.Infinite; running: !root.previewPaused }
             }
             Model {
@@ -229,6 +229,28 @@ ApplicationWindow {
                                 Text { text:root.activePage === "weather" ? "WEATHER EFFECTS" : "SCENE SETTINGS"; color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.2 }
                                 Text { visible:root.activePage !== "weather"; text:"Choose a scene"; color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
                                 Text { visible:root.activePage === "weather"; text:"Atmosphere"; color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Text { visible:root.activePage === "color"; text:"Scene base color"; color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
+                                Repeater {
+                                    visible:root.activePage === "color"
+                                    model:["#477be9","#42cfa8","#d66cff","#ff9f68","#e7c75a","#e9edf5","#3b8f79","#c15d79"]
+                                    delegate: Rectangle {
+                                        required property string modelData
+                                        Layout.fillWidth:true
+                                        height:34
+                                        radius:9
+                                        color:"#1b2940"
+                                        border.color:appSettings.sceneColor === modelData ? "#ffffff" : "#31445f"
+                                        border.width:appSettings.sceneColor === modelData ? 2 : 1
+                                        Row {
+                                            anchors.fill:parent
+                                            anchors.leftMargin:10
+                                            spacing:10
+                                            Rectangle { width:18; height:18; radius:9; color:modelData; anchors.verticalCenter:parent.verticalCenter }
+                                            Text { text:modelData; color:"#dce8f8"; font.pixelSize:11; anchors.verticalCenter:parent.verticalCenter }
+                                        }
+                                        MouseArea { anchors.fill:parent; onClicked:appSettings.sceneColor=modelData }
+                                    }
+                                }
                                 CheckBox {
                                     visible:root.activePage === "weather"
                                     text:"Rain"
@@ -258,7 +280,7 @@ ApplicationWindow {
                                     palette.windowText:"#dce8f8"
                                 }
                                 Repeater {
-                                    visible:root.activePage !== "weather"
+                                    visible:root.activePage !== "weather" && root.activePage !== "color"
                                     model: root.activePage === "presets" ? root.presets : root.scenes
                                     delegate: Rectangle {
                                         required property string modelData
