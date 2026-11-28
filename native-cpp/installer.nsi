@@ -1,14 +1,14 @@
 Unicode true
-Name "CodeWall 3D Native"
-OutFile "CodeWall3D-Setup-x64.exe"
-InstallDir "$LOCALAPPDATA\Programs\CodeWall3D"
+Name "poidester Native"
+OutFile "poidester-Setup-x64.exe"
+InstallDir "$LOCALAPPDATA\Programs\poidester"
 RequestExecutionLevel user
 ; Fast solid compression keeps CI packaging time reasonable for the bundled Qt runtime.
 SetCompressor /SOLID zlib
 
-!define APP_NAME "CodeWall 3D"
+!define APP_NAME "poidester"
 !define APP_VERSION "2.0.0"
-!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CodeWall3D"
+!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\poidester"
 
 Page directory
 Page instfiles
@@ -19,9 +19,9 @@ Section "Install"
   SetOutPath "$INSTDIR"
   File /r "build\Release\*.*"
 
-  CreateDirectory "$SMPROGRAMS\CodeWall 3D"
-  CreateShortcut "$SMPROGRAMS\CodeWall 3D\CodeWall 3D.lnk" "$INSTDIR\CodeWall3D.exe"
-  CreateShortcut "$DESKTOP\CodeWall 3D.lnk" "$INSTDIR\CodeWall3D.exe"
+  CreateDirectory "$SMPROGRAMS\poidester"
+  CreateShortcut "$SMPROGRAMS\poidester\poidester.lnk" "$INSTDIR\poidester.exe"
+  CreateShortcut "$DESKTOP\poidester.lnk" "$INSTDIR\poidester.exe"
 
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP_NAME}"
@@ -33,9 +33,9 @@ Section "Install"
 SectionEnd
 
 Section "Uninstall"
-  Delete "$DESKTOP\CodeWall 3D.lnk"
-  Delete "$SMPROGRAMS\CodeWall 3D\CodeWall 3D.lnk"
-  RMDir "$SMPROGRAMS\CodeWall 3D"
+  Delete "$DESKTOP\poidester.lnk"
+  Delete "$SMPROGRAMS\poidester\poidester.lnk"
+  RMDir "$SMPROGRAMS\poidester"
   DeleteRegKey HKCU "${UNINSTALL_KEY}"
   RMDir /r "$INSTDIR"
 SectionEnd
