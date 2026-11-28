@@ -286,14 +286,14 @@ ApplicationWindow {
                                 Button {
                                     visible:root.activePage === "displays"
                                     Layout.fillWidth:true
-                                    enabled:Qt.platform.os === "windows"
+                                    enabled:Qt.platform.os === "windows" && featureFlags.isEnabled("live-wallpaper")
                                     text:root.tr("Запустить обои на выбранном экране","Start wallpaper on selected display")
                                     onClicked:{ root.wallpaperError=""; wallpaperManager.startSelected() }
                                 }
                                 Button {
                                     visible:root.activePage === "displays"
                                     Layout.fillWidth:true
-                                    enabled:Qt.platform.os === "windows"
+                                    enabled:Qt.platform.os === "windows" && featureFlags.isEnabled("live-wallpaper")
                                     text:root.tr("Запустить на всех экранах","Start on all displays")
                                     onClicked:{ root.wallpaperError=""; wallpaperManager.startAll() }
                                 }
@@ -504,7 +504,7 @@ ApplicationWindow {
             anchors.fill:parent; visible:root.settingsOpen; color:"#99040a14"; z:20
             MouseArea { anchors.fill:parent; onClicked:root.settingsOpen=false }
             Rectangle {
-                width:560; height:790; anchors.centerIn:parent; radius:22; color:"#172338"; border.color:"#3b5275"
+                width:560; height:850; anchors.centerIn:parent; radius:22; color:"#172338"; border.color:"#3b5275"
                 MouseArea { anchors.fill:parent; onClicked:function(mouse){mouse.accepted=true} }
                 ColumnLayout { anchors.fill:parent; anchors.margins:26; spacing:16
                     RowLayout { Layout.fillWidth:true
