@@ -189,6 +189,43 @@ Item {
 
             Rectangle {
                 Layout.fillWidth: true
+                Layout.preferredHeight: 128
+                radius: 18
+                color: "#111d30"
+                border.color: root.borderColor
+                ColumnLayout {
+                    anchors.fill: parent; anchors.margins: 16; spacing: 9
+                    Text { text: root.tr("СТИЛЬ ПОВЕРХНОСТЕЙ", "SURFACE TREATMENT"); color: "#eaf1ff"; font.pixelSize: 12; font.bold: true }
+                    Text { text: root.tr("Меняет оформление панелей и карточек во всём интерфейсе.", "Changes panels and cards throughout the interface."); color: "#91a4c0"; font.pixelSize: 10 }
+                    RowLayout {
+                        Layout.fillWidth: true; spacing: 8
+                        Repeater {
+                            model: [
+                                {id:"glass",ru:"Стекло",en:"Glass",hint:"Soft / translucent"},
+                                {id:"solid",ru:"Плотный",en:"Solid",hint:"Opaque / bold"},
+                                {id:"outline",ru:"Контур",en:"Outline",hint:"Thin / airy"}
+                            ]
+                            delegate: Rectangle {
+                                required property var modelData
+                                Layout.fillWidth: true; Layout.preferredHeight: 48
+                                radius: 11
+                                color: appSettings.cardStyle === modelData.id ? Qt.rgba(root.accent.r,root.accent.g,root.accent.b,0.2) : "#17243a"
+                                border.width: appSettings.cardStyle === modelData.id ? 2 : 1
+                                border.color: appSettings.cardStyle === modelData.id ? root.accent : "#30435e"
+                                Column {
+                                    anchors.centerIn: parent; spacing: 2
+                                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.language === "ru" ? modelData.ru : modelData.en; color: "#edf3ff"; font.pixelSize: 10; font.bold: true }
+                                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.hint; color: "#91a4c0"; font.pixelSize: 8 }
+                                }
+                                MouseArea { anchors.fill: parent; onClicked: appSettings.cardStyle = modelData.id }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
                 Layout.preferredHeight: 246
                 radius: 18
                 color: "#111d30"
@@ -241,6 +278,7 @@ Item {
                         appSettings.surfaceOpacity = 0.94
                         appSettings.interfaceScale = 1.0
                         appSettings.uiDensity = "comfortable"
+                        appSettings.cardStyle = "glass"
                     }
                 }
             }
