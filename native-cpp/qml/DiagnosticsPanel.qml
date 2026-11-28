@@ -36,8 +36,33 @@ Item {
                 Text { text: root.tr("Последние события приложения и сообщения Qt.", "Recent application events and Qt messages."); color: "#91a3bd"; font.pixelSize: 10 }
             }
             Button { text: root.tr("Обновить", "Refresh"); onClicked: root.refreshLogs() }
+            Button { text: updateChecker.checking ? root.tr("Проверка…", "Checking…") : root.tr("Проверить обновления", "Check updates"); enabled: !updateChecker.checking; onClicked: updateChecker.checkForUpdates() }
             Button { text: root.tr("Копировать", "Copy"); onClicked: root.statusText = appSettings.copyLogsToClipboard() ? root.tr("Журнал скопирован", "Log copied") : root.tr("Не удалось скопировать журнал", "Could not copy log") }
             Button { text: root.tr("Папка", "Folder"); onClicked: root.statusText = appSettings.openLogFolder() ? root.tr("Папка открыта", "Folder opened") : root.tr("Не удалось открыть папку", "Could not open folder") }
+        }
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 76
+            radius: root.cornerRadius
+            color: root.surface
+            border.color: root.borderColor
+            RowLayout {
+                anchors.fill: parent
+                anchors.margins: 12
+                spacing: 10
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 3
+                    Text { text: root.tr("ОБНОВЛЕНИЯ POIDESTER", "POIDESTER UPDATES"); color: root.accent; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.1 }
+                    Text { Layout.fillWidth: true; text: updateChecker.status.length > 0 ? updateChecker.status : root.tr("Проверь наличие нового релиза на GitHub.", "Check GitHub for a new release."); color: "#c5d4e8"; font.pixelSize: 10; wrapMode: Text.WordWrap }
+                    Text { visible: updateChecker.latestVersion.length > 0; text: root.tr("Версия: ", "Version: ") + updateChecker.latestVersion; color: "#8fa6c4"; font.pixelSize: 9 }
+                }
+                Button {
+                    visible: updateChecker.updateAvailable && updateChecker.releaseUrl.length > 0
+                    text: root.tr("Открыть релиз", "Open release")
+                    onClicked: updateChecker.openReleasePage()
+                }
+            }
         }
         Rectangle {
             Layout.fillWidth: true
