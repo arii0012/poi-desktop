@@ -35,7 +35,7 @@ Item {
                     Layout.preferredWidth: 150
                     Layout.preferredHeight: 112
                     radius: 18
-                    color: "#101a2b"
+                    color: Qt.darker(root.surface, 1.12)
                     border.color: root.borderColor
                     Column {
                         anchors.centerIn: parent
@@ -50,7 +50,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 166
                 radius: 20
-                color: "#101a2b"
+                color: Qt.darker(root.surface, 1.12)
                 border.color: root.borderColor
                 ColumnLayout {
                     anchors.fill: parent
@@ -99,7 +99,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 236
                 radius: 18
-                color: "#111d30"
+                color: root.surface
                 border.color: root.borderColor
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 16; spacing: 12
@@ -154,7 +154,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 126
                 radius: 18
-                color: "#111d30"
+                color: root.surface
                 border.color: root.borderColor
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 16; spacing: 10
@@ -192,7 +192,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 128
                 radius: 18
-                color: "#111d30"
+                color: root.surface
                 border.color: root.borderColor
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 16; spacing: 9
@@ -229,7 +229,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 112
                 radius: 18
-                color: "#111d30"
+                color: root.surface
                 border.color: root.borderColor
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 16; spacing: 9
@@ -256,7 +256,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 246
                 radius: 18
-                color: "#111d30"
+                color: root.surface
                 border.color: root.borderColor
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 16; spacing: 12
@@ -303,7 +303,7 @@ Item {
                         appSettings.theme = "liquid"
                         appSettings.accentColor = "#78a8ff"
                         appSettings.cornerRadius = 18
-                        appSettings.surfaceOpacity = 0.94
+                        appSettings.surfaceOpacity = 0.82
                         appSettings.interfaceScale = 1.0
                         appSettings.uiDensity = "comfortable"
                         appSettings.cardStyle = "glass"
