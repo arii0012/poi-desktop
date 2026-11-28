@@ -67,18 +67,18 @@ Item {
                 columnSpacing: 12; rowSpacing: 12
                 Repeater {
                     model: [
-                        {id:"boids",title:"Boids ecosystem",ru:"Рой частиц",desc:"Частицы движутся группами и обходят курсор.",icon:"✧"},
-                        {id:"beam",title:"Animated beam",ru:"Световые лучи",desc:"Диагональные лучи проходят через фон.",icon:"╱"},
-                        {id:"grid",title:"Interactive grid",ru:"Интерактивная сетка",desc:"Точки подсвечиваются рядом с курсором.",icon:"▦"},
-                        {id:"gradient",title:"Moving gradient",ru:"Движущийся градиент",desc:"Мягкая цветовая подложка медленно меняется.",icon:"◒"},
-                        {id:"stars",title:"Shooting stars",ru:"Падающие звёзды",desc:"Светящиеся следы пересекают пространство.",icon:"✦"},
-                        {id:"zigzag",title:"Zigzag waves",ru:"Волны-зигзаги",desc:"Тонкие волны создают глубину и движение.",icon:"〰"},
-                        {id:"cursorGlow",title:"Glow cursor",ru:"Свечение курсора",desc:"Мягкое свечение следует за указателем.",icon:"◎"},
-                        {id:"plasma",title:"Plasma wave",ru:"Плазменные волны",desc:"Несколько ярких слоёв плазмы с плавным движением.",icon:"≋"},
-                        {id:"flux",title:"Flux lines",ru:"Потоки энергии",desc:"Тонкие световые нити образуют динамические потоки.",icon:"〰"},
-                        {id:"liquid",title:"Liquid ether",ru:"Жидкий эфир",desc:"Мягкие цветные световые облака движутся по экрану.",icon:"◉"},
-                        {id:"dotfield",title:"Luminous dot field",ru:"Световое поле точек",desc:"Пульсирующие точки реагируют на положение курсора.",icon:"⠿"},
-                        {id:"rings",title:"Magic rings",ru:"Магические кольца",desc:"Объёмные орбитальные кольца медленно вращаются.",icon:"◎"}
+                        {id:"boids",title:"Boids ecosystem",ru:"Рой частиц",desc:"Частицы движутся группами и обходят курсор.",descEn:"Particles move in groups and flow around the cursor.",icon:"✧"},
+                        {id:"beam",title:"Animated beam",ru:"Световые лучи",desc:"Диагональные лучи проходят через фон.",descEn:"Diagonal light beams sweep across the background.",icon:"╱"},
+                        {id:"grid",title:"Interactive grid",ru:"Интерактивная сетка",desc:"Точки подсвечиваются рядом с курсором.",descEn:"Dots glow near the cursor.",icon:"▦"},
+                        {id:"gradient",title:"Moving gradient",ru:"Движущийся градиент",desc:"Мягкая цветовая подложка медленно меняется.",descEn:"A soft color wash shifts slowly.",icon:"◒"},
+                        {id:"stars",title:"Shooting stars",ru:"Падающие звёзды",desc:"Светящиеся следы пересекают пространство.",descEn:"Glowing trails cross the scene.",icon:"✦"},
+                        {id:"zigzag",title:"Zigzag waves",ru:"Волны-зигзаги",desc:"Тонкие волны создают глубину и движение.",descEn:"Thin waves add depth and motion.",icon:"〰"},
+                        {id:"cursorGlow",title:"Glow cursor",ru:"Свечение курсора",desc:"Мягкое свечение следует за указателем.",descEn:"A soft glow follows the pointer.",icon:"◎"},
+                        {id:"plasma",title:"Plasma wave",ru:"Плазменные волны",desc:"Несколько ярких слоёв плазмы с плавным движением.",descEn:"Layered plasma waves move smoothly across the screen.",icon:"≋"},
+                        {id:"flux",title:"Flux lines",ru:"Потоки энергии",desc:"Тонкие световые нити образуют динамические потоки.",descEn:"Fine luminous strands form flowing energy streams.",icon:"〰"},
+                        {id:"liquid",title:"Liquid ether",ru:"Жидкий эфир",desc:"Мягкие цветные световые облака движутся по экрану.",descEn:"Soft colored light clouds drift across the screen.",icon:"◉"},
+                        {id:"dotfield",title:"Luminous dot field",ru:"Световое поле точек",desc:"Пульсирующие точки реагируют на положение курсора.",descEn:"Pulsing dots react to the cursor position.",icon:"⠿"},
+                        {id:"rings",title:"Magic rings",ru:"Магические кольца",desc:"Объёмные орбитальные кольца медленно вращаются.",descEn:"Volumetric orbital rings rotate slowly.",icon:"◎"}
                     ]
                     delegate: Rectangle {
                         required property var modelData
@@ -93,7 +93,7 @@ Item {
                             ColumnLayout {
                                 Layout.fillWidth: true; spacing: 3
                                 Text { text: root.language === "ru" ? modelData.ru : modelData.title; color: "#eff4ff"; font.pixelSize: 12; font.bold: true }
-                                Text { text: root.language === "ru" ? modelData.desc : modelData.desc; color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                                Text { text: root.language === "ru" ? modelData.desc : modelData.descEn; color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                             }
                             Switch { checked: effectOn(modelData.id); onToggled: setEnabled(modelData.id, checked) }
                         }
