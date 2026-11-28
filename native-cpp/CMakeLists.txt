@@ -12,6 +12,8 @@ qt_add_executable(CodeWall3D
   src/WindowController.cpp
   src/AppSettings.h
   src/AppSettings.cpp
+  src/DisplayManager.h
+  src/DisplayManager.cpp
 )
 qt_add_qml_module(CodeWall3D
   URI CodeWall
