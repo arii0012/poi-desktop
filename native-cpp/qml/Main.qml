@@ -37,6 +37,10 @@ ApplicationWindow {
     property bool batteryMode: false
     property string performanceBeforeBattery: ""
     property bool scenePaused: previewPaused || autoPaused
+    property real viewerYawDelta: 0
+    property real viewerTiltDelta: 0
+    property real cameraDistance: 430
+    property bool autoRotationReady: false
     property var presets: ["Cosmic Sphere", "Ocean Dusk", "Aurora Night", "Event Horizon", "Cyber Glitch", "Forest Planet", "Autumn Drift", "Golden Hour", "Minimal", "Neuro Tunnel", "Snow Calm", "Party Reactive", "Asteroid Field"]
     property bool settingsOpen: false
     property int previewFps: renderFrameMeter.smoothFrameTime > 0 ? Math.round(1.0 / renderFrameMeter.smoothFrameTime) : 0
@@ -56,7 +60,21 @@ ApplicationWindow {
         if (featureFlags.isEnabled("scene-asteroids")) items.push("Asteroids")
         return items
     }
-    onActiveSceneChanged: appSettings.currentScene = activeScene
+    onActiveSceneChanged: {
+        appSettings.currentScene = activeScene
+        viewerYawDelta = 0
+        viewerTiltDelta = 0
+        autoRotationReady = false
+        if (activeScene === "Imported Model" && appSettings.modelViewerSettings.autoRotate)
+            autoRotateDelayTimer.restart()
+    }
+    Timer {
+        id: autoRotateDelayTimer
+        interval: Math.max(0, appSettings.modelViewerSettings.autoRotateDelay * 1000)
+        repeat: false
+        running: root.activeScene === "Imported Model" && appSettings.modelViewerSettings.autoRotate
+        onTriggered: root.autoRotationReady = true
+    }
     property var themes: ["Liquid Glass", "Black Aura", "Midnight", "Aurora", "Neon Pulse", "Minimal", "Sunset Ember", "Arctic", "Graphite Lime", "Rose Quartz", "Oceanic"]
     function tr(ru, en) { return appSettings.language === "ru" ? ru : en }
     function applyBuiltinPreset(index) {
@@ -322,6 +340,8 @@ ApplicationWindow {
                 id: sceneEnvironment
                 backgroundMode: SceneEnvironment.Color
                 clearColor: root.themeWindow
+                exposure: appSettings.modelViewerSettings.exposure
+                probeExposure: appSettings.modelViewerSettings.environmentIntensity
                 lightProbe: appSettings.environmentMapUrl.length > 0 ? environmentTexture : null
                 antialiasingMode: appSettings.performance === "eco" ? SceneEnvironment.NoAA : appSettings.performance === "ultra" ? SceneEnvironment.MSAA : SceneEnvironment.SSAA
                 glowEnabled: appSettings.postGlowEnabled
@@ -338,10 +358,16 @@ ApplicationWindow {
                 fxaaEnabled: appSettings.performance !== "eco"
             }
             Texture { id: environmentTexture; source: appSettings.environmentMapUrl }
-            PerspectiveCamera { id: camera; position: Qt.vector3d(0, 0, 430); clipFar: 3000 }
+            PerspectiveCamera {
+                id: camera
+                position: Qt.vector3d(0, 0, root.cameraDistance)
+                eulerRotation: Qt.vector3d(appSettings.modelViewerSettings.tilt + root.viewerTiltDelta,
+                                           appSettings.modelViewerSettings.startAngle + root.viewerYawDelta, 0)
+                clipFar: 5000
+            }
             Texture { id: sceneTexture; source: featureFlags.isEnabled("scene-texture") ? appSettings.sceneTextureUrl : "" }
-            DirectionalLight { eulerRotation.x: -35; eulerRotation.y: -25; brightness: 2.15 * appSettings.modelLightIntensity }
-            PointLight { position: Qt.vector3d(-180, 160, 180); color: root.themeAccent; brightness: 72 * appSettings.modelLightIntensity }
+            DirectionalLight { eulerRotation.x: -35; eulerRotation.y: -25; brightness: 2.15 * appSettings.modelLightIntensity * appSettings.modelViewerSettings.environmentIntensity }
+            PointLight { position: Qt.vector3d(-180, 160, 180); color: root.themeAccent; brightness: 72 * appSettings.modelLightIntensity * appSettings.modelViewerSettings.environmentIntensity }
             PrincipledMaterial {
                 id: standardSphereMaterial
                 baseColor: root.activeScene === "Ocean" ? "#167ebc" : root.activeScene === "Planet" ? "#368c64" : appSettings.sceneColor
@@ -419,12 +445,27 @@ ApplicationWindow {
             Model {
                 visible: root.activeScene === "Imported Model" && appSettings.customModelUrl.length > 0
                 source: appSettings.customModelUrl
+                position: Qt.vector3d(0, appSettings.modelViewerSettings.offsetY * 100, 0)
                 scale: Qt.vector3d(1,1,1) * appSettings.modelScale
                 NumberAnimation on eulerRotation.y {
                     from: 0; to: 360
-                    duration: 24000 / appSettings.modelRotationSpeed
+                    duration: 36000 / appSettings.modelViewerSettings.autoRotateSpeed
                     loops: Animation.Infinite
-                    running: !root.scenePaused
+                    running: !root.scenePaused && appSettings.modelViewerSettings.autoRotate && root.autoRotationReady
+                }
+            }
+
+            Model {
+                id: importedModelContactShadow
+                visible: root.activeScene === "Imported Model" && appSettings.modelViewerSettings.shadowOpacity > 0
+                source: "#Cylinder"
+                position: Qt.vector3d(0, appSettings.modelViewerSettings.offsetY * 100 - 18, 0)
+                scale: Qt.vector3d(1.25, 0.006, 1.25) * appSettings.modelScale
+                materials: PrincipledMaterial {
+                    lighting: PrincipledMaterial.NoLighting
+                    baseColor: "#05070d"
+                    opacity: appSettings.modelViewerSettings.shadowOpacity
+                    cullMode: PrincipledMaterial.NoCulling
                 }
             }
             Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cube"; source: "#Cube"; scale: Qt.vector3d(1.55,1.55,1.55) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 18000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused } }
@@ -486,6 +527,38 @@ ApplicationWindow {
                     position: Qt.vector3d(Math.sin(index*2.4)*190, Math.cos(index*1.7)*130, Math.cos(index*2.1)*90)
                     scale: Qt.vector3d(0.15,0.15,0.15)
                     materials: PrincipledMaterial { baseColor: index % 2 === 0 ? root.themeAccent : "#9deaff"; emissiveFactor: Qt.vector3d(0.42,0.62,1.0) }
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.LeftButton
+                hoverEnabled: true
+                property real previousX: 0
+                property real previousY: 0
+                onPressed: function(mouse) {
+                    previousX = mouse.x
+                    previousY = mouse.y
+                    if (root.activeScene === "Imported Model" && appSettings.modelViewerSettings.autoRotate) {
+                        root.autoRotationReady = false
+                        autoRotateDelayTimer.restart()
+                    }
+                }
+                onPositionChanged: function(mouse) {
+                    if (!(mouse.buttons & Qt.LeftButton)) return
+                    const dx = mouse.x - previousX
+                    const dy = mouse.y - previousY
+                    previousX = mouse.x
+                    previousY = mouse.y
+                    root.viewerYawDelta += dx * 0.45
+                    root.viewerTiltDelta = Math.max(-35, Math.min(65, root.viewerTiltDelta + dy * 0.35))
+                }
+                onReleased: {
+                    if (root.activeScene === "Imported Model" && appSettings.modelViewerSettings.autoRotate)
+                        autoRotateDelayTimer.restart()
+                }
+                onWheel: function(wheel) {
+                    root.cameraDistance = Math.max(180, Math.min(900, root.cameraDistance - wheel.angleDelta.y * 0.28))
                 }
             }
         }
