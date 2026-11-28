@@ -123,6 +123,8 @@ void AudioReactive::appendLoopbackSamples(const QByteArray &bytes) {
     for (qsizetype i = 0; i < count; ++i) {
         float sample = 0.0f;
         std::memcpy(&sample, bytes.constData() + i * static_cast<qsizetype>(sizeof(float)), sizeof(float));
+        if (!std::isfinite(sample))
+            sample = 0.0f;
         m_samples.append(qBound(-1.0f, sample, 1.0f));
     }
     while (m_samples.size() >= WindowSize) {
@@ -150,6 +152,8 @@ float AudioReactive::decodeSample(const char *data) const {
     case QAudioFormat::Float: {
         float value = 0.0f;
         std::memcpy(&value, data, sizeof(value));
+        if (!std::isfinite(value))
+            return 0.0f;
         return qBound(-1.0f, value, 1.0f);
     }
     default:
