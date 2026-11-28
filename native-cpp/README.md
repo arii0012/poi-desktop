@@ -5,6 +5,7 @@ This folder contains the C++20 / Qt 6 native desktop rewrite. The original Elect
 ## Keyboard shortcuts
 
 - `Ctrl+H`: open or close Quick Hub; `Ctrl+Shift+H`: hide or restore the studio controls.
+- `Ctrl+Shift+N`: open the notification center.
 - `Ctrl+Left` / `Ctrl+Right`: switch built-in presets.
 - `Ctrl+Shift+A`: toggle microphone audio analysis.
 - `Ctrl+Shift+E`: start or stop WebM recording.
@@ -73,7 +74,9 @@ This is useful when reporting startup, QML or graphics-backend problems.
 - Desktop widget dashboard with live clock/calendar, rotating thoughts, system status, Now Playing, FPS meter and a 25/5-minute Pomodoro timer with an animated comet progress dial. A dedicated layout editor reorders the actual dashboard grid, toggles widget visibility and persists the arrangement
 - Searchable wallpaper gallery with fluid category tabs, flip-to-read cards, instant scene selection and persistent saved favorites
 - Dedicated widget layout editor with persistent card ordering, per-widget visibility controls and a scrollable dashboard
-- Dedicated Appearance Studio page with live style preview, ten theme swatches, accent color picker, geometry/transparency/scale sliders, compact/comfortable/spacious navigation density and reset controls
+- Dedicated Appearance Studio page with live style preview, ten theme swatches, accent color picker, glass/solid/outline surface treatments applied across the interface, geometry/transparency/scale sliders, compact/comfortable/spacious navigation density and reset controls
+- Persistent notification center with a 100-entry local history, unread counter, category filters, mark-all-read and clear actions; startup and recording events are recorded, wallpaper/capture errors are surfaced, and Quiet Mode suppresses new entries
+- Scrollable sidebar navigation so the expanded page list remains reachable on smaller window heights
 - Persistent ambient layers: boids-like particles, animated beams, interactive grid, moving gradient, shooting stars, zigzag waves, cursor glow, plasma waves, flux lines, liquid glow clouds, luminous dot field and orbital rings; shared by studio and live wallpaper, with a saved global intensity control
 - Animated Comet-style Pomodoro progress dial and a brightness-adjustable ambient-effects panel
 - PC desktop preview frame with grid and rotating 3D-orbit layouts; discovers Start Menu shortcuts, supports icon visibility configuration and launches a shortcut on double-click. It can optionally copy a shortcut file to the real Windows desktop and only removes shortcuts that CodeWall itself created
