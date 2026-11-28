@@ -67,6 +67,7 @@ ScrollView {
         return flags[id] || ""
     }
     function widgetIndex(id) {
+        const flagsMask = root.flagsData ? root.flagsData.mask : 0
         const active = appSettings.widgetOrder.filter(key => key === "atmosphere" ||
             !root.flagsData || root.flagsData.isEnabled(root.widgetFlag(key)))
         return Math.max(0, active.indexOf(id))
