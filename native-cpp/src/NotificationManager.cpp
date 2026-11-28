@@ -52,7 +52,7 @@ void NotificationManager::addNotification(const QString &category, const QString
                                           const QString &message) {
     const QString cleanTitle = title.simplified().left(120);
     const QString cleanMessage = message.simplified().left(500);
-    if (cleanTitle.isEmpty()) return;
+    if (cleanTitle.isEmpty() || m_settings.value(QStringLiteral("productivity/quietMode"), false).toBool()) return;
     static const QStringList allowed{QStringLiteral("system"), QStringLiteral("wallpaper"),
                                      QStringLiteral("audio"), QStringLiteral("capture"),
                                      QStringLiteral("productivity"), QStringLiteral("info"),
