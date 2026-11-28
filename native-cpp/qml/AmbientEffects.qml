@@ -192,7 +192,13 @@ Item {
                 for (let ring = 0; ring < 8; ++ring) {
                     const radius = 22 + ring * 22 + (root.frame * 0.45 % 22)
                     ctx.beginPath()
-                    ctx.ellipse(cx, cy, radius * 1.38, radius * 0.72, t * 0.12 + ring * 0.08, 0, Math.PI * 2)
+                    ctx.save()
+                    ctx.translate(cx, cy)
+                    ctx.rotate(t * 0.12 + ring * 0.08)
+                    ctx.moveTo(radius * 1.38, 0)
+                    ctx.bezierCurveTo(radius * 1.38, radius * 0.72, -radius * 1.38, radius * 0.72, -radius * 1.38, 0)
+                    ctx.bezierCurveTo(-radius * 1.38, -radius * 0.72, radius * 1.38, -radius * 0.72, radius * 1.38, 0)
+                    ctx.restore()
                     ctx.strokeStyle = ring % 2 ? "#d9eaff" : root.accent
                     ctx.lineWidth = ring % 2 ? 0.8 : 1.35
                     ctx.globalAlpha = 0.28 - ring * 0.018
