@@ -4,6 +4,7 @@
 #include <QPointer>
 #include <QSystemTrayIcon>
 #include <QMenu>
+#include <QTimer>
 
 class QQuickWindow;
 
@@ -38,6 +39,7 @@ private:
     QPointer<QQuickWindow> m_window;
     QSystemTrayIcon m_tray;
     QMenu m_trayMenu;
+    QTimer m_trayCheckTimer;
     bool m_trayAvailable = false;
     QString m_autoStartError;
 };

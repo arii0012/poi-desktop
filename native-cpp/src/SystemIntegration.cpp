@@ -35,6 +35,10 @@ SystemIntegration::SystemIntegration(QObject *parent)
         if (reason == QSystemTrayIcon::Trigger || reason == QSystemTrayIcon::DoubleClick)
             showMainWindow();
     });
+    connect(&m_trayCheckTimer, &QTimer::timeout,
+            this, &SystemIntegration::updateTrayAvailability);
+    m_trayCheckTimer.setInterval(2000);
+    m_trayCheckTimer.start();
     updateTrayAvailability();
 }
 
