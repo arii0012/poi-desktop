@@ -4,6 +4,7 @@
 #include <QColor>
 #include <QVariantList>
 #include <QString>
+#include <QStringList>
 #include <QVariantMap>
 #include <QTimer>
 #include <QList>
@@ -23,6 +24,7 @@ class AppSettings final : public QObject {
     Q_PROPERTY(bool weatherAurora READ weatherAurora WRITE setWeatherAurora NOTIFY weatherAuroraChanged)
     Q_PROPERTY(QColor sceneColor READ sceneColor WRITE setSceneColor NOTIFY sceneColorChanged)
     Q_PROPERTY(QVariantList userPresets READ userPresets NOTIFY userPresetsChanged)
+    Q_PROPERTY(QStringList favoriteScenes READ favoriteScenes NOTIFY favoritesChanged)
     Q_PROPERTY(double sceneMetalness READ sceneMetalness WRITE setSceneMetalness NOTIFY sceneMetalnessChanged)
     Q_PROPERTY(double sceneRoughness READ sceneRoughness WRITE setSceneRoughness NOTIFY sceneRoughnessChanged)
     Q_PROPERTY(bool postGlowEnabled READ postGlowEnabled WRITE setPostGlowEnabled NOTIFY postProcessingChanged)
@@ -68,6 +70,8 @@ public:
     QColor sceneColor() const;
     void setSceneColor(const QColor &value);
     QVariantList userPresets() const;
+    QStringList favoriteScenes() const;
+    Q_INVOKABLE void toggleFavoriteScene(const QString &scene);
     Q_INVOKABLE bool chooseAccentColor();
     QVariantMap backgroundEffects() const;
     double backgroundEffectsIntensity() const;
@@ -119,6 +123,7 @@ signals:
     void weatherAuroraChanged();
     void sceneColorChanged();
     void userPresetsChanged();
+    void favoritesChanged();
     void sceneMetalnessChanged();
     void sceneRoughnessChanged();
     void postProcessingChanged();
