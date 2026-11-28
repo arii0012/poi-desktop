@@ -71,6 +71,8 @@ Item {
                         }
                         Rectangle {
                             Layout.fillWidth: true; Layout.preferredHeight: 74; radius: 14
+                            enabled: root.modelType !== "Imported Model"
+                            opacity: enabled ? 1.0 : 0.42
                             color: appSettings.pixelModelMode ? Qt.rgba(root.accent.r,root.accent.g,root.accent.b,0.18) : "#101a2b"
                             border.color: appSettings.pixelModelMode ? root.accent : "#30435e"
                             Column {
@@ -78,7 +80,7 @@ Item {
                                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: "▦"; color: root.accent; font.pixelSize: 24 }
                                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.tr("Пиксельный / voxel", "Pixel / voxel"); color: "#edf3ff"; font.pixelSize: 10 }
                             }
-                            MouseArea { anchors.fill: parent; onClicked: appSettings.pixelModelMode = true }
+                            MouseArea { anchors.fill: parent; enabled: parent.enabled; onClicked: appSettings.pixelModelMode = true }
                         }
                     }
                     Text { text: appSettings.pixelModelMode ? root.tr("Модель перестраивается из объёмных пикселей.", "The model is rebuilt from volumetric pixels.") : root.tr("Гладкая геометрия с PBR-материалами и освещением.", "Smooth geometry with PBR materials and lighting."); color: "#91a4c0"; font.pixelSize: 10 }
@@ -95,7 +97,7 @@ Item {
                         Text { text: root.tr("СВОЯ 3D-МОДЕЛЬ", "CUSTOM 3D MODEL"); color: "#eaf1ff"; font.pixelSize: 11; font.bold: true }
                         Text { text: appSettings.customModelUrl.length > 0 ? root.tr("GLB-модель загружена", "GLB model loaded") : root.tr("Импортируй свою модель в формате GLB.", "Import your own GLB model."); color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap }
                     }
-                    Button { text: root.tr("Импорт GLB…", "Import GLB…"); onClicked: { if (appSettings.importModel()) root.modelSelected("Imported Model") } }
+                    Button { text: root.tr("Импорт GLB…", "Import GLB…"); onClicked: { if (appSettings.importModel()) { appSettings.pixelModelMode = false; root.modelSelected("Imported Model") } } }
                 }
             }
             Rectangle {
