@@ -6,16 +6,27 @@ import QtQuick3D
 ApplicationWindow {
     id: root
     width: 1440; height: 900; minimumWidth: 1050; minimumHeight: 680
-    visible: true; color: "#080b13"; title: "CodeWall 3D"
+    visible: true; color: root.themeWindow; title: "CodeWall 3D"
     flags: Qt.Window | Qt.FramelessWindowHint
     property string activePage: "studio"
     property string activeScene: "PBR Sphere"
     property bool settingsOpen: false
     property var scenes: ["PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel"]
     property var themes: ["Liquid Glass", "Midnight", "Aurora", "Neon Pulse", "Minimal"]
+    // The selected visual theme is applied to the native Qt interface, not just stored.
+    property color themeAccent: appSettings.theme === "aurora" ? "#42cfa8"
+        : appSettings.theme === "neon" ? "#d66cff"
+        : appSettings.theme === "minimal" ? "#aebbd0"
+        : appSettings.theme === "midnight" ? "#58b8e8" : "#6e9fff"
+    property color themeSelection: Qt.darker(themeAccent, 2.0)
+    property color themeSurface: appSettings.theme === "minimal" ? "#151b25" : "#111b2c"
+    property color themeWindow: appSettings.theme === "aurora" ? "#081711"
+        : appSettings.theme === "neon" ? "#160b20"
+        : appSettings.theme === "minimal" ? "#10141b"
+        : appSettings.theme === "midnight" ? "#07121d" : "#0a0e18"
 
     Rectangle {
-        anchors.fill: parent; radius: 20; color: "#0a0e18"
+        anchors.fill: parent; radius: 20; color: root.themeWindow
         border.color: "#28364d"; border.width: 1; clip: true
         // Native Qt Quick 3D viewport remains behind all interactive controls.
         View3D {
@@ -42,7 +53,7 @@ ApplicationWindow {
             // Custom frameless title bar
             Rectangle {
                 Layout.fillWidth: true; Layout.preferredHeight: 58
-                color: "#111827"; opacity: 0.96
+                color: root.themeSurface; opacity: 0.96
                 RowLayout {
                     anchors.fill: parent; anchors.leftMargin: 22; anchors.rightMargin: 12; spacing: 12
                     Rectangle { width: 28; height: 28; radius: 9; gradient: Gradient { GradientStop { position: 0; color: "#72b7ff" } GradientStop { position: 1; color: "#7c5cff" } }
@@ -105,7 +116,7 @@ ApplicationWindow {
                             Text { text:"Create immersive scenes and live wallpapers"; color:"#8393ad"; font.pixelSize:12 }
                         }
                         Item { Layout.fillWidth:true }
-                        Rectangle { width:126; height:40; radius:12; color:"#315b9a"
+                        Rectangle { width:126; height:40; radius:12; color:root.themeAccent
                             Text { anchors.centerIn:parent; text:"＋  New scene"; color:"white"; font.bold:true; font.pixelSize:12 }
                             MouseArea { anchors.fill:parent; onClicked: root.activePage="scenes" }
                         }
