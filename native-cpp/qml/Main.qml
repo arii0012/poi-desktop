@@ -165,9 +165,9 @@ ApplicationWindow {
                     Layout.preferredWidth: 214; Layout.fillHeight: true; color: "#111827"; opacity: 0.92
                     ColumnLayout {
                         anchors.fill: parent; anchors.margins: 16; spacing: 10
-                        Text { text: "WORKSPACE"; color: "#657895"; font.pixelSize: 10; font.bold: true; Layout.bottomMargin: 8 }
+                        Text { text: root.tr("РАБОЧЕЕ ПРОСТРАНСТВО","WORKSPACE"); color: "#657895"; font.pixelSize: 10; font.bold: true; Layout.bottomMargin: 8 }
                         Repeater {
-                            model: [{name:"Overview",key:"studio",ico:"◈"},{name:"Scenes",key:"scenes",ico:"✧"},{name:"Color Studio",key:"color",ico:"◉"},{name:"Presets",key:"presets",ico:"▦"},{name:"Weather",key:"weather",ico:"☼"},{name:"Shader Lab",key:"shader",ico:"⌘"},{name:"Displays",key:"displays",ico:"▣"}]
+                            model: [{name:root.tr("Обзор","Overview"),key:"studio",ico:"◈"},{name:root.tr("Сцены","Scenes"),key:"scenes",ico:"✧"},{name:root.tr("Цветовая студия","Color Studio"),key:"color",ico:"◉"},{name:root.tr("Пресеты","Presets"),key:"presets",ico:"▦"},{name:root.tr("Погода","Weather"),key:"weather",ico:"☼"},{name:root.tr("Редактор шейдеров","Shader Lab"),key:"shader",ico:"⌘"},{name:root.tr("Мониторы","Displays"),key:"displays",ico:"▣"}]
                             delegate: Rectangle {
                                 required property var modelData
                                 Layout.fillWidth: true; height: 44; radius: 12
@@ -194,7 +194,7 @@ ApplicationWindow {
                     RowLayout {
                         Layout.fillWidth: true
                         ColumnLayout { spacing: 4
-                            Text { text: root.activePage==="studio"?"Your desktop, reimagined":root.activePage.charAt(0).toUpperCase()+root.activePage.slice(1); color:"#f2f6ff"; font.pixelSize:25; font.bold:true }
+                            Text { text: root.activePage==="studio"?root.tr("Новый взгляд на рабочий стол","Your desktop, reimagined"):root.activePage==="color"?root.tr("Цветовая студия","Color Studio"):root.activePage==="presets"?root.tr("Пресеты","Presets"):root.activePage==="weather"?root.tr("Погода","Weather"):root.activePage==="shader"?root.tr("Редактор шейдеров","Shader Lab"):root.activePage==="displays"?root.tr("Мониторы","Displays"):root.tr("Сцены","Scenes"); color:"#f2f6ff"; font.pixelSize:25; font.bold:true }
                             Text { text:root.tr("Создавайте 3D-сцены и живые обои","Create immersive scenes and live wallpapers"); color:"#8393ad"; font.pixelSize:12 }
                         }
                         Item { Layout.fillWidth:true }
