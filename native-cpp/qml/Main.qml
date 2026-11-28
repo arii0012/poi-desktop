@@ -279,6 +279,23 @@ ApplicationWindow {
                                     onToggled:appSettings.weatherAurora=checked
                                     palette.windowText:"#dce8f8"
                                 }
+                                TextField {
+                                    id: customPresetName
+                                    visible:root.activePage === "presets"
+                                    Layout.fillWidth:true
+                                    placeholderText:"Name your preset"
+                                    color:"#eaf1ff"
+                                    placeholderTextColor:"#8192ad"
+                                }
+                                Button {
+                                    visible:root.activePage === "presets"
+                                    Layout.fillWidth:true
+                                    text:"Save current preset"
+                                    onClicked: {
+                                        if (appSettings.savePreset(customPresetName.text, root.activeScene, appSettings.theme, appSettings.sceneColor))
+                                            customPresetName.clear();
+                                    }
+                                }
                                 Repeater {
                                     visible:root.activePage !== "weather" && root.activePage !== "color"
                                     model: root.activePage === "presets" ? root.presets : root.scenes
@@ -303,6 +320,37 @@ ApplicationWindow {
                                                     root.activePage="scenes";
                                                 }
                                             }
+                                        }
+                                    }
+                                }
+                                Repeater {
+                                    visible:root.activePage === "presets"
+                                    model:appSettings.userPresets
+                                    delegate: RowLayout {
+                                        required property var modelData
+                                        required property int index
+                                        Layout.fillWidth:true
+                                        spacing:5
+                                        Rectangle {
+                                            Layout.fillWidth:true
+                                            height:36
+                                            radius:9
+                                            color:"#20334d"
+                                            Text { anchors.left:parent.left; anchors.leftMargin:10; anchors.verticalCenter:parent.verticalCenter; text:modelData.name; color:"#e2edff"; font.pixelSize:11; elide:Text.ElideRight; width:parent.width-18 }
+                                            MouseArea {
+                                                anchors.fill:parent
+                                                onClicked: {
+                                                    root.activeScene=modelData.scene;
+                                                    appSettings.theme=modelData.theme;
+                                                    appSettings.sceneColor=modelData.color;
+                                                    root.activePage="studio";
+                                                }
+                                            }
+                                        }
+                                        Button {
+                                            text:"×"
+                                            implicitWidth:34
+                                            onClicked:appSettings.removePreset(index)
                                         }
                                     }
                                 }
