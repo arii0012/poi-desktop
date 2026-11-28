@@ -506,9 +506,8 @@ ApplicationWindow {
                 color: root.themeSurfaceGlass; opacity: 1.0
                 RowLayout {
                     anchors.fill: parent; anchors.leftMargin: 22; anchors.rightMargin: 12; spacing: 12
-                    Rectangle { width: 28; height: 28; radius: 9; gradient: Gradient { GradientStop { position: 0; color: "#72b7ff" } GradientStop { position: 1; color: "#7c5cff" } }
-                        Text { anchors.centerIn: parent; text: "C"; color: "white"; font.bold: true; font.pixelSize: 16 } }
-                    Text { text: "CODEWALL"; color: "#f2f6ff"; font.pixelSize: 14; font.bold: true; font.letterSpacing: 2 }
+                    ElectricLogo { Layout.preferredWidth: 28; Layout.preferredHeight: 28; accent: root.themeAccent }
+                    HoverGradientText { Layout.preferredWidth: 108; Layout.preferredHeight: 26; text: "CODEWALL"; fontSize: 14; maxScale: 1.28 }
                     Text { text: "3D DESKTOP STUDIO"; color: "#7889a7"; font.pixelSize: 10; font.letterSpacing: 1.5 }
                     Item { Layout.fillWidth: true }
                     Text { text: root.batteryMode ? root.tr("●  ЭКО-РЕЖИМ","●  BATTERY ECO") : "●  ENGINE READY"; color: root.batteryMode ? "#e5bd70" : "#7eddb4"; font.pixelSize: 10; font.letterSpacing: 1 }
