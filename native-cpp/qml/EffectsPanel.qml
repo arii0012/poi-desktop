@@ -61,6 +61,35 @@ Item {
                     Text { anchors.bottom: parent.bottom; anchors.bottomMargin: 8; anchors.horizontalCenter: parent.horizontalCenter; text: root.tr("Частота кадров","Frame rate"); color: "#7f93b2"; font.pixelSize: 9 }
                 }
             }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 72
+                radius: 16
+                color: "#111d30"
+                border.color: root.borderColor
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.margins: 15
+                    spacing: 14
+                    ColumnLayout {
+                        Layout.preferredWidth: 170
+                        spacing: 3
+                        Text { text: root.tr("Яркость эффектов","Effect intensity"); color: "#eef4ff"; font.pixelSize: 12; font.bold: true }
+                        Text { text: Math.round(appSettings.backgroundEffectsIntensity * 100) + "%"; color: root.accent; font.pixelSize: 10 }
+                    }
+                    Slider {
+                        Layout.fillWidth: true
+                        from: 0.35
+                        to: 1.0
+                        value: appSettings.backgroundEffectsIntensity
+                        onMoved: appSettings.backgroundEffectsIntensity = value
+                    }
+                    Button {
+                        text: root.tr("Максимум","Max")
+                        onClicked: appSettings.backgroundEffectsIntensity = 1.0
+                    }
+                }
+            }
             GridLayout {
                 Layout.fillWidth: true
                 columns: width > 680 ? 2 : 1
