@@ -32,9 +32,14 @@ jobs:
       - name: Package portable application
         shell: pwsh
         run: Compress-Archive -Path native-cpp/build/Release/* -DestinationPath native-cpp/CodeWall3D-Native-Windows-x64.zip -Force
-      - name: Upload portable package
+      - name: Build Windows installer
+        shell: pwsh
+        run: '& "C:\Program Files (x86)\NSIS\makensis.exe" /V2 native-cpp/installer.nsi'
+      - name: Upload Windows packages
         uses: actions/upload-artifact@v4
         with:
           name: CodeWall3D-Native-Windows-x64
-          path: native-cpp/CodeWall3D-Native-Windows-x64.zip
+          path: |
+            native-cpp/CodeWall3D-Native-Windows-x64.zip
+            native-cpp/CodeWall3D-Setup-x64.exe
           if-no-files-found: error
