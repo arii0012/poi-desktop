@@ -133,6 +133,14 @@ Window {
     }
 
 
+    AmbientEffects {
+        anchors.fill: parent
+        z: 1
+        effects: appSettings.backgroundEffects
+        accent: appSettings.accentColor
+        motionEnabled: !wallpaper.paused && appSettings.performance !== "eco"
+    }
+
     Rectangle {
         anchors.fill: parent
         z: 1
