@@ -7,6 +7,7 @@
 #include <QJsonObject>
 #include <QStandardPaths>
 #include <QFileDialog>
+#include <QColorDialog>
 #include <QFileInfo>
 #include <QJsonValue>
 #include <QUrl>
@@ -40,6 +41,12 @@ void AppSettings::setAccentColor(const QColor &value) {
     if (!value.isValid() || value == accentColor()) return;
     m_settings.setValue("appearance/accent", value);
     emit appearanceChanged();
+}
+bool AppSettings::chooseAccentColor() {
+    const QColor chosen = QColorDialog::getColor(accentColor(), nullptr, tr("Choose interface accent"));
+    if (!chosen.isValid()) return false;
+    setAccentColor(chosen);
+    return true;
 }
 double AppSettings::surfaceOpacity() const {
     return qBound(0.55, m_settings.value("appearance/surfaceOpacity", 0.94).toDouble(), 1.0);
