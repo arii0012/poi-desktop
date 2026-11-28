@@ -4,6 +4,7 @@
 #include <QColor>
 #include <QVariantList>
 #include <QVariantMap>
+#include <QString>
 class AppSettings final : public QObject {
     Q_OBJECT
     Q_PROPERTY(QString theme READ theme WRITE setTheme NOTIFY themeChanged)
@@ -17,6 +18,7 @@ class AppSettings final : public QObject {
     Q_PROPERTY(QVariantList userPresets READ userPresets NOTIFY userPresetsChanged)
     Q_PROPERTY(double sceneMetalness READ sceneMetalness WRITE setSceneMetalness NOTIFY sceneMetalnessChanged)
     Q_PROPERTY(double sceneRoughness READ sceneRoughness WRITE setSceneRoughness NOTIFY sceneRoughnessChanged)
+    Q_PROPERTY(QString sceneTextureUrl READ sceneTextureUrl NOTIFY sceneTextureChanged)
 public:
     explicit AppSettings(QObject *parent = nullptr);
     QString theme() const;
@@ -42,6 +44,9 @@ public:
     void setSceneMetalness(double value);
     double sceneRoughness() const;
     void setSceneRoughness(double value);
+    QString sceneTextureUrl() const;
+    Q_INVOKABLE bool importSceneTexture();
+    Q_INVOKABLE void clearSceneTexture();
 signals:
     void themeChanged();
     void languageChanged();
@@ -54,6 +59,7 @@ signals:
     void userPresetsChanged();
     void sceneMetalnessChanged();
     void sceneRoughnessChanged();
+    void sceneTextureChanged();
 private:
     QSettings m_settings;
 };
