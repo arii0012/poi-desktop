@@ -61,6 +61,71 @@ Item {
 
         Rectangle {
             Layout.fillWidth: true
+            Layout.preferredHeight: appSettings.sceneTextureUrl.length > 0 ? 116 : 88
+            radius: root.cornerRadius
+            color: root.panel
+            border.color: root.borderColor
+            RowLayout {
+                anchors.fill: parent
+                anchors.margins: 12
+                spacing: 12
+                Rectangle {
+                    Layout.preferredWidth: appSettings.sceneTextureUrl.length > 0 ? 126 : 44
+                    Layout.fillHeight: true
+                    radius: Math.max(8, root.cornerRadius - 6)
+                    color: "#0d1728"
+                    clip: true
+                    Image {
+                        anchors.fill: parent
+                        source: appSettings.sceneTextureUrl
+                        visible: appSettings.sceneTextureUrl.length > 0
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        cache: false
+                    }
+                    Text {
+                        anchors.centerIn: parent
+                        visible: appSettings.sceneTextureUrl.length === 0
+                        text: "▧"
+                        color: root.accent
+                        font.pixelSize: 24
+                    }
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Text { text: root.tr("ТВОЁ ФОТО", "YOUR PHOTO"); color: root.accent; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.2 }
+                    Text {
+                        Layout.fillWidth: true
+                        text: appSettings.sceneTextureUrl.length > 0
+                            ? root.tr("Изображение подключено как текстура 3D-сцены и живых обоев.", "Image is connected as a texture for the 3D scene and live wallpaper.")
+                            : root.tr("Добавь собственное изображение — оно станет текстурой сцены и живых обоев.", "Import an image to use it as the scene and live-wallpaper texture.")
+                        color: "#9badc7"; font.pixelSize: 10; wrapMode: Text.WordWrap
+                    }
+                    RowLayout {
+                        spacing: 8
+                        Button {
+                            text: appSettings.sceneTextureUrl.length > 0 ? root.tr("Заменить", "Replace") : root.tr("Загрузить фото", "Import photo")
+                            onClicked: {
+                                if (appSettings.importSceneTexture()) {
+                                    root.sceneChosen("PBR Sphere")
+                                    root.selectedScene = "PBR Sphere"
+                                    root.appliedName = root.tr("Моё фото", "My photo")
+                                }
+                            }
+                        }
+                        Button {
+                            visible: appSettings.sceneTextureUrl.length > 0
+                            text: root.tr("Убрать", "Remove")
+                            onClicked: appSettings.clearSceneTexture()
+                        }
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
             Layout.fillHeight: true
             radius: root.cornerRadius + 4
             color: Qt.rgba(root.panel.r, root.panel.g, root.panel.b, 0.76)
