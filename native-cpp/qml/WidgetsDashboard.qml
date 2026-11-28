@@ -34,6 +34,10 @@ ScrollView {
     property int focusSeconds: 1500
     property int taskCounter: 0
     property int animatedTaskCounter: 0
+    property int completedTaskCounter: 0
+    property int animatedCompletedTaskCounter: 0
+    property int openTaskCounter: 0
+    property int animatedOpenTaskCounter: 0
     property int focusDuration: 1500
     property bool focusBreak: false
     property bool focusRunning: false
@@ -47,12 +51,25 @@ ScrollView {
     Connections {
         target: productivityManager
         function onTasksChanged() {
-            const total = productivityManager.tasks.length
+            const tasks = productivityManager.tasks
+            const total = tasks.length
+            const completed = tasks.filter(task => task.done).length
+            const open = total - completed
             root.taskCounter = total
+            root.completedTaskCounter = completed
+            root.openTaskCounter = open
             taskCounterAnimation.stop()
             taskCounterAnimation.from = root.animatedTaskCounter
             taskCounterAnimation.to = total
             taskCounterAnimation.start()
+            completedCounterAnimation.stop()
+            completedCounterAnimation.from = root.animatedCompletedTaskCounter
+            completedCounterAnimation.to = completed
+            completedCounterAnimation.start()
+            openCounterAnimation.stop()
+            openCounterAnimation.from = root.animatedOpenTaskCounter
+            openCounterAnimation.to = open
+            openCounterAnimation.start()
         }
     }
     NumberAnimation {
@@ -62,9 +79,28 @@ ScrollView {
         duration: 720
         easing.type: Easing.OutCubic
     }
+    NumberAnimation {
+        id: completedCounterAnimation
+        target: root
+        property: "animatedCompletedTaskCounter"
+        duration: 720
+        easing.type: Easing.OutCubic
+    }
+    NumberAnimation {
+        id: openCounterAnimation
+        target: root
+        property: "animatedOpenTaskCounter"
+        duration: 720
+        easing.type: Easing.OutCubic
+    }
     Component.onCompleted: {
-        root.taskCounter = productivityManager.tasks.length
+        const tasks = productivityManager.tasks
+        root.taskCounter = tasks.length
+        root.completedTaskCounter = tasks.filter(task => task.done).length
+        root.openTaskCounter = root.taskCounter - root.completedTaskCounter
         root.animatedTaskCounter = root.taskCounter
+        root.animatedCompletedTaskCounter = root.completedTaskCounter
+        root.animatedOpenTaskCounter = root.openTaskCounter
     }
 
     Timer {
@@ -160,12 +196,24 @@ ScrollView {
                 Text { text: root.tr("ЗАДАЧИ И ПРОГРЕСС", "TASKS & PROGRESS"); color: root.mutedColor; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.2 }
                 Text { text: root.tr("Всего задач в рабочем пространстве", "Total tasks in your workspace"); color: root.textColor; font.pixelSize: 11 }
             }
-            Text {
-                text: root.animatedTaskCounter.toString().padStart(2, "0")
-                color: root.accent
-                font.pixelSize: 34
-                font.bold: true
-                font.family: "Consolas"
+            RowLayout {
+                Layout.alignment: Qt.AlignVCenter
+                spacing: 16
+                ColumnLayout {
+                    spacing: 1
+                    Text { text: root.animatedTaskCounter.toString().padStart(2, "0"); color: root.accent; font.pixelSize: 27; font.bold: true; font.family: "Consolas"; horizontalAlignment: Text.AlignHCenter }
+                    Text { text: root.tr("Всего", "Total"); color: root.mutedColor; font.pixelSize: 9 }
+                }
+                ColumnLayout {
+                    spacing: 1
+                    Text { text: root.animatedCompletedTaskCounter.toString().padStart(2, "0"); color: "#78d9ae"; font.pixelSize: 27; font.bold: true; font.family: "Consolas"; horizontalAlignment: Text.AlignHCenter }
+                    Text { text: root.tr("Готово", "Done"); color: root.mutedColor; font.pixelSize: 9 }
+                }
+                ColumnLayout {
+                    spacing: 1
+                    Text { text: root.animatedOpenTaskCounter.toString().padStart(2, "0"); color: "#e8bd70"; font.pixelSize: 27; font.bold: true; font.family: "Consolas"; horizontalAlignment: Text.AlignHCenter }
+                    Text { text: root.tr("Осталось", "Open"); color: root.mutedColor; font.pixelSize: 9 }
+                }
             }
         }
     }
