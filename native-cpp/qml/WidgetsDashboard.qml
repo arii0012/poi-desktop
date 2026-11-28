@@ -249,7 +249,7 @@ GridLayout {
     Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        Layout.minimumHeight: 145
+        Layout.minimumHeight: 232
         visible: !root.flagsData || root.flagsData.isEnabled("widget-pomodoro")
         radius: 17
         color: root.surface
@@ -259,18 +259,23 @@ GridLayout {
             anchors.margins: 15
             spacing: 7
             Text { text: root.tr("ФОКУС · POMODORO", "FOCUS · POMODORO"); color: root.mutedColor; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.1 }
-            Text { Layout.fillWidth: true; text: root.formatFocus(); color: root.textColor; font.pixelSize: 32; font.weight: Font.Light }
-            Rectangle {
+            RowLayout {
                 Layout.fillWidth: true
-                height: 5
-                radius: 3
-                color: Qt.darker(root.surface, 1.35)
-                Rectangle {
-                    width: parent.width * (root.focusDuration > 0 ? root.focusSeconds / root.focusDuration : 0)
-                    height: parent.height
-                    radius: 3
-                    color: root.accent
-                    Behavior on width { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+                Layout.fillHeight: true
+                spacing: 14
+                CometDial {
+                    Layout.preferredWidth: 112
+                    Layout.preferredHeight: 112
+                    progress: root.focusDuration > 0 ? root.focusSeconds / root.focusDuration : 0
+                    centerText: root.formatFocus()
+                    accent: root.accent
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 5
+                    Text { text: root.focusBreak ? root.tr("ПЕРЕРЫВ","BREAK") : root.tr("ГЛУБОКИЙ ФОКУС","DEEP FOCUS"); color: root.accent; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.0 }
+                    Text { Layout.fillWidth: true; text: root.focusSeconds === 0 ? root.tr("Готово!","Complete!") : root.tr("Осталось времени","Time remaining"); color: root.textColor; font.pixelSize: 15; font.bold: true; wrapMode: Text.WordWrap }
+                    Text { Layout.fillWidth: true; text: root.tr("Комета показывает ход текущего интервала.","The comet traces the current interval."); color: root.mutedColor; font.pixelSize: 9; wrapMode: Text.WordWrap }
                 }
             }
             RowLayout {
