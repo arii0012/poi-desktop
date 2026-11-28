@@ -3,7 +3,6 @@
 #include <QSettings>
 #include <QColor>
 #include <QVariantList>
-#include <QVariantMap>
 #include <QString>
 #include <QVariantMap>
 #include <QTimer>

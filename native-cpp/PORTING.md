@@ -22,7 +22,8 @@ The original Electron implementation remains available as a behavioral reference
 | System tray and Windows autostart | QSystemTrayIcon + current-user Run registry key | Partial: tray show/exit, close-to-tray and current-user autostart setting exist |
 | Update checks and logs | Qt + Windows APIs | Pending |
 | RU/EN localization | Qt Linguist | Partial: language selector and primary navigation/page headings; full translation catalog remains |
-| Battery Eco profile | Win32 power status + Qt settings | Partial: automatically switches render quality to Eco on battery and restores the previous quality on AC; requires device test |\n| Portable ZIP and per-user Windows installer | windeployqt + NSIS | Workflow packaging configured; successful full build and clean-machine install/uninstall test required |
+| Battery Eco profile | Win32 power status + Qt settings | Partial: automatically switches render quality to Eco on battery and restores the previous quality on AC; requires device test |
+| Portable ZIP and per-user Windows installer | windeployqt + NSIS | Workflow packaging configured; successful full build and clean-machine install/uninstall test required |
 
 ## Feature registry
 

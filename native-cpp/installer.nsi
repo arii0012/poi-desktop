@@ -3,7 +3,8 @@ Name "CodeWall 3D Native"
 OutFile "CodeWall3D-Setup-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\CodeWall3D"
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
+; Fast solid compression keeps CI packaging time reasonable for the bundled Qt runtime.
+SetCompressor /SOLID zlib
 
 !define APP_NAME "CodeWall 3D"
 !define APP_VERSION "2.0.0"
