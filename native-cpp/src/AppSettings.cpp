@@ -1,6 +1,7 @@
 #include "AppSettings.h"
 #include <QDir>
 #include <QFile>
+#include <QSaveFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -42,9 +43,14 @@ QJsonArray readPresetArray() {
     return document.isArray() ? document.array() : QJsonArray{};
 }
 bool writePresetArray(const QJsonArray &presets) {
-    QFile file(presetStorePath());
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
-    return file.write(QJsonDocument(presets).toJson(QJsonDocument::Indented)) >= 0;
+    QSaveFile file(presetStorePath());
+    if (!file.open(QIODevice::WriteOnly)) return false;
+    const QByteArray data = QJsonDocument(presets).toJson(QJsonDocument::Indented);
+    if (file.write(data) != data.size()) {
+        file.cancelWriting();
+        return false;
+    }
+    return file.commit();
 }
 }
 
@@ -57,7 +63,7 @@ QVariantList AppSettings::userPresets() const {
     return result;
 }
 
-bool AppSettings::savePreset(const QString &name, const QString &scene, const QString &theme, const QColor &color, double metalness, double roughness) {
+bool AppSettings::savePreset(const QString &name, const QString &scene, const QString &theme, const QColor &color, double metalness, double roughness, bool rain, bool snow, bool fog, bool aurora) {
     const QString cleanName = name.trimmed();
     if (cleanName.isEmpty() || cleanName.size() > 48 || scene.isEmpty() || !color.isValid()) return false;
     QJsonArray presets = readPresetArray();
@@ -69,6 +75,10 @@ bool AppSettings::savePreset(const QString &name, const QString &scene, const QS
     preset.insert("color", color.name(QColor::HexArgb));
     preset.insert("metalness", qBound(0.0, metalness, 1.0));
     preset.insert("roughness", qBound(0.02, roughness, 1.0));
+    preset.insert("rain", rain);
+    preset.insert("snow", snow);
+    preset.insert("fog", fog);
+    preset.insert("aurora", aurora);
     presets.append(preset);
     if (!writePresetArray(presets)) return false;
     emit userPresetsChanged();
