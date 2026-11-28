@@ -24,17 +24,17 @@ QString startupRegistryPath() {
     return QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run");
 }
 QString startupValueName() {
-    return QStringLiteral("CodeWall3D");
+    return QStringLiteral("poidester");
 }
 QString desktopShortcutPathFor(const QString &sourcePath) {
     const QString desktop = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
-    return QDir(desktop).filePath(QStringLiteral("CodeWall - ") + QFileInfo(sourcePath).fileName());
+    return QDir(desktop).filePath(QStringLiteral("poidester - ") + QFileInfo(sourcePath).fileName());
 }
 }
 
 SystemIntegration::SystemIntegration(QObject *parent)
     : QObject(parent), m_tray(QIcon()) {
-    auto *showAction = m_trayMenu.addAction(tr("Open CodeWall 3D"));
+    auto *showAction = m_trayMenu.addAction(tr("Open poidester"));
     connect(showAction, &QAction::triggered, this, &SystemIntegration::showMainWindow);
 
     m_trayMenu.addSeparator();
@@ -42,8 +42,8 @@ SystemIntegration::SystemIntegration(QObject *parent)
     connect(quitAction, &QAction::triggered, this, &SystemIntegration::quitApplication);
 
     m_tray.setContextMenu(&m_trayMenu);
-    m_tray.setToolTip(QStringLiteral("CodeWall 3D"));
-    m_tray.setIcon(QApplication::style()->standardIcon(QStyle::SP_ComputerIcon));
+    m_tray.setToolTip(QStringLiteral("poidester"));
+    m_tray.setIcon(QIcon(QStringLiteral(":/assets/poidester-avatar.svg")));
     connect(&m_tray, &QSystemTrayIcon::activated, this,
             [this](QSystemTrayIcon::ActivationReason reason) {
         if (reason == QSystemTrayIcon::Trigger || reason == QSystemTrayIcon::DoubleClick)
