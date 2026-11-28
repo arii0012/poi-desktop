@@ -51,3 +51,12 @@ cmake --build native-cpp/build --config Release --parallel
 The Windows GitHub Actions workflow builds the native **poidester** application, verifies that its main window starts, deploys Qt runtime files, and publishes a portable ZIP and NSIS installer as the `poidester-Native-Windows-x64` artifact.
 
 **Status:** the native Windows x64 CI build and packaging pass; a Windows launch smoke test is now part of CI and checks that the QML root window becomes visible. The native port is not yet feature-complete: see [`native-cpp/PORTING.md`](native-cpp/PORTING.md) for implemented, partial and pending capabilities and the remaining Windows runtime acceptance tests. A successful CI build does not by itself confirm desktop wallpaper hosting, rendering quality, audio capture or installer behavior on a user's machine.
+
+
+## poidester native appearance and 3D studio
+
+The native C++/Qt application includes the animated electric P logo, Liquid Glass and Black Aura appearance presets, and four navigation treatments (Glass, Dock, Pill, Gooey). Appearance preferences are saved locally.
+
+The 3D Model Studio supports the built-in sphere, cube, torus, cylinder and cone, procedural scenes, GLB model import, smooth or voxel rendering, material roughness/metalness, model scale, rotation speed and light intensity. The Widgets dashboard includes a rolling task counter and the notification center uses animated list transitions.
+
+The Windows workflow now includes a launch smoke test that prints QML startup diagnostics if the main window fails to load. A successful C++ compile alone is not treated as proof that the desktop window opens.
