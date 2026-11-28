@@ -8,6 +8,7 @@ Item {
     property color accent: "#78a8ff"
     property color surface: "#17243a"
     property color borderColor: "#344a69"
+    property int cornerRadius: 18
     property string filter: "all"
     function tr(ru, en) { return language === "ru" ? ru : en }
     function filteredItems() {
@@ -43,7 +44,7 @@ Item {
             }
             Rectangle {
                 Layout.preferredWidth: 112; Layout.preferredHeight: 82
-                radius: 16; color: "#101a2b"; border.color: root.borderColor
+                radius: Math.max(10, root.cornerRadius * 0.88); color: "#101a2b"; border.color: root.borderColor
                 Column {
                     anchors.centerIn: parent; spacing: 2
                     Text { anchors.horizontalCenter: parent.horizontalCenter; text: notificationManager.unreadCount; color: root.accent; font.pixelSize: 28; font.bold: true }
@@ -84,7 +85,7 @@ Item {
             Button { text: root.tr("Очистить", "Clear"); enabled: notificationManager.notifications.length > 0; onClicked: notificationManager.clearAll() }
         }
         Rectangle {
-            Layout.fillWidth: true; Layout.fillHeight: true; radius: 18
+            Layout.fillWidth: true; Layout.fillHeight: true; radius: root.cornerRadius
             color: Qt.darker(root.surface, 1.12); border.color: root.borderColor; clip: true
             ListView {
                 id: list
