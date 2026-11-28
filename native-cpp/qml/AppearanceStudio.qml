@@ -66,7 +66,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: appSettings.cornerRadius
-                        color: Qt.rgba(0.13, 0.19, 0.29, appSettings.surfaceOpacity)
+                        color: appSettings.cardStyle === "solid" ? "#26364d" : appSettings.cardStyle === "outline" ? Qt.rgba(0.13,0.19,0.29,0.10) : Qt.rgba(0.13, 0.19, 0.29, appSettings.surfaceOpacity)
                         border.color: root.accent
                         border.width: 1
                         RowLayout {
