@@ -88,3 +88,10 @@ This is useful when reporting startup, QML or graphics-backend problems.
 - Electric animated app mark, hover-magnified gradient brand text, animated hover-sweep action buttons and fluid sliding category tabs in the wallpaper gallery
 
 The PC desktop preview is an interactive mock-up, not a virtual machine or a replacement for the Windows desktop. It lists Start Menu shortcuts that Windows exposes through Qt and opens the selected shortcut through the Windows shell. Some advanced Electron features are still being ported. See [PORTING.md](PORTING.md) for the feature-by-feature status. WorkerW behavior, audio device behavior, recording, and installer startup/uninstall flows still require real-device smoke testing; a successful CI build alone does not certify those runtime behaviors.
+
+
+## Interactive 3D Model Viewer
+
+The 3D Model Studio uses Qt Quick 3D AssetUtils RuntimeLoader to load user-selected glTF 2.0 assets directly at runtime (.glb and .gltf). Imported assets are framed from their loaded bounds, and the viewer supports mouse orbit, wheel zoom, automatic rotation with a configurable delay and speed, floating motion, a receiving floor with soft shadow mapping, contact-shadow opacity, environment intensity, exposure, vertical offset and model scale. These settings are saved in the user's poidester preferences.
+
+The RuntimeLoader status and load errors are shown in the studio rather than treating a selected file as a successfully loaded model. As with any 3D asset importer, only open model files from sources you trust.
