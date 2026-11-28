@@ -473,7 +473,7 @@ ApplicationWindow {
                         anchors.fill: parent; anchors.margins: 16; spacing: 10
                         Text { text: root.tr("РАБОЧЕЕ ПРОСТРАНСТВО","WORKSPACE"); color: "#657895"; font.pixelSize: 10; font.bold: true; Layout.bottomMargin: 8 }
                         Repeater {
-                            model: [{name:root.tr("Обзор","Overview"),key:"studio",ico:"◈"},{name:root.tr("Сцены","Scenes"),key:"scenes",ico:"✧"},{name:root.tr("Цветовая студия","Color Studio"),key:"color",ico:"◉"},{name:root.tr("Пресеты","Presets"),key:"presets",ico:"▦"},{name:root.tr("Погода","Weather"),key:"weather",ico:"☼"},{name:root.tr("Аудио","Audio Reactive"),key:"audio",ico:"♫"},{name:root.tr("Редактор шейдеров","Shader Lab"),key:"shader",ico:"⌘"},{name:root.tr("Мониторы","Displays"),key:"displays",ico:"▣"}]
+                            model: [{name:root.tr("Обзор","Overview"),key:"studio",ico:"◈"},{name:root.tr("Сцены","Scenes"),key:"scenes",ico:"✧"},{name:root.tr("Цветовая студия","Color Studio"),key:"color",ico:"◉"},{name:root.tr("Пресеты","Presets"),key:"presets",ico:"▦"},{name:root.tr("Погода","Weather"),key:"weather",ico:"☼"},{name:root.tr("Аудио","Audio Reactive"),key:"audio",ico:"♫"},{name:root.tr("Редактор шейдеров","Shader Lab"),key:"shader",ico:"⌘"},{name:root.tr("Мониторы","Displays"),key:"displays",ico:"▣"},{name:root.tr("Виджеты","Widgets"),key:"widgets",ico:"▦"}]
                             delegate: Rectangle {
                                 required property var modelData
                                 Layout.fillWidth: true; height: 44; radius: 12
@@ -500,7 +500,7 @@ ApplicationWindow {
                     RowLayout {
                         Layout.fillWidth: true
                         ColumnLayout { spacing: 4
-                            Text { text: root.activePage==="studio"?root.tr("Новый взгляд на рабочий стол","Your desktop, reimagined"):root.activePage==="color"?root.tr("Цветовая студия","Color Studio"):root.activePage==="presets"?root.tr("Пресеты","Presets"):root.activePage==="weather"?root.tr("Погода","Weather"):root.activePage==="shader"?root.tr("Редактор шейдеров","Shader Lab"):root.activePage==="displays"?root.tr("Мониторы","Displays"):root.tr("Сцены","Scenes"); color:"#f2f6ff"; font.pixelSize:25; font.bold:true }
+                            Text { text: root.activePage==="studio"?root.tr("Новый взгляд на рабочий стол","Your desktop, reimagined"):root.activePage==="color"?root.tr("Цветовая студия","Color Studio"):root.activePage==="presets"?root.tr("Пресеты","Presets"):root.activePage==="weather"?root.tr("Погода","Weather"):root.activePage==="shader"?root.tr("Редактор шейдеров","Shader Lab"):root.activePage==="displays"?root.tr("Мониторы","Displays"):root.activePage==="widgets"?root.tr("Виджеты рабочего стола","Desktop widgets"):root.tr("Сцены","Scenes"); color:"#f2f6ff"; font.pixelSize:25; font.bold:true }
                             Text { text:root.tr("Создавайте 3D-сцены и живые обои","Create immersive scenes and live wallpapers"); color:"#8393ad"; font.pixelSize:12 }
                         }
                         Item { Layout.fillWidth:true }
@@ -512,8 +512,8 @@ ApplicationWindow {
                     RowLayout {
                         Layout.fillWidth:true; Layout.fillHeight:true; spacing:16
                         Rectangle {
-                            Layout.fillWidth:true; Layout.fillHeight:true; radius:18; color:"#101a2b"; opacity:0.91; border.color:"#2a3d5a"
-                            ColumnLayout { anchors.fill:parent; anchors.margins:18; spacing:14
+                            Layout.fillWidth:true; Layout.fillHeight:true; radius:18; color:root.themeSurface; opacity:0.96; border.color:root.themeAccent
+                            ColumnLayout { anchors.fill:parent; anchors.margins:18; spacing:14; visible:root.activePage !== "widgets"
                                 RowLayout { Layout.fillWidth:true
                                     Text { text:root.tr("ПРЕДПРОСМОТР","LIVE PREVIEW"); color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.5 }
                                     Item { Layout.fillWidth:true }
@@ -528,6 +528,23 @@ ApplicationWindow {
                                     Rectangle { width:112;height:36;radius:10;color:root.themeAccent;Text{anchors.centerIn:parent;text:root.previewPaused?"▶  Resume":"Ⅱ  Pause";color:"white";font.pixelSize:11} MouseArea{anchors.fill:parent;onClicked:root.previewPaused=!root.previewPaused} }
                                     Rectangle { width:112;height:36;radius:10;color:"#1d2b40";Text{anchors.centerIn:parent;text:"⛶  Fullscreen";color:"#d5e2f5";font.pixelSize:11} MouseArea{anchors.fill:parent;onClicked:root.visibility=root.visibility===Window.FullScreen?Window.Windowed:Window.FullScreen} }
                                 }
+                            }
+                            WidgetsDashboard {
+                                anchors.fill: parent
+                                anchors.margins: 16
+                                visible: root.activePage === "widgets"
+                                language: appSettings.language
+                                accent: root.themeAccent
+                                surface: root.themeSurface
+                                borderColor: root.themeAccent
+                                textColor: "#f2f6ff"
+                                mutedColor: "#91a3bd"
+                                systemMonitor: systemMonitor
+                                nowPlaying: nowPlaying
+                                wallpaperManager: wallpaperManager
+                                featureFlags: featureFlags
+                                sceneName: root.activeScene
+                                onOpenScenes: root.activePage = "scenes"
                             }
                         }
                         Rectangle {
@@ -632,6 +649,14 @@ ApplicationWindow {
                                     color:"#8294af"
                                     font.pixelSize:10
                                 }
+                                Text { visible:root.activePage === "widgets"; text:root.tr("ВИДЖЕТЫ И МОДУЛИ","WIDGETS & MODULES"); color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.1 }
+                                Text { visible:root.activePage === "widgets"; text:root.tr("Включай нужные карточки. Данные обновляются автоматически.","Enable the cards you need. Live data refreshes automatically."); color:"#92a4bf"; font.pixelSize:11; wrapMode:Text.WordWrap; Layout.fillWidth:true }
+                                CheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Часы и время","Clock"); checked:featureFlags.isEnabled("widget-clock"); onToggled:featureFlags.setEnabled("widget-clock",checked); palette.windowText:"#e1eaf8" }
+                                CheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Календарь","Calendar"); checked:featureFlags.isEnabled("widget-calendar"); onToggled:featureFlags.setEnabled("widget-calendar",checked); palette.windowText:"#e1eaf8" }
+                                CheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Состояние системы","System status"); checked:featureFlags.isEnabled("widget-system-monitor"); onToggled:featureFlags.setEnabled("widget-system-monitor",checked); palette.windowText:"#e1eaf8" }
+                                CheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Сейчас играет","Now playing"); checked:featureFlags.isEnabled("widget-music"); onToggled:featureFlags.setEnabled("widget-music",checked); palette.windowText:"#e1eaf8" }
+                                CheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Мысль дня","Daily thought"); checked:featureFlags.isEnabled("widget-quote"); onToggled:featureFlags.setEnabled("widget-quote",checked); palette.windowText:"#e1eaf8" }
+                                CheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Pomodoro","Pomodoro focus"); checked:featureFlags.isEnabled("widget-pomodoro"); onToggled:featureFlags.setEnabled("widget-pomodoro",checked); palette.windowText:"#e1eaf8" }
                                 Text { visible:root.activePage === "audio"; text:root.tr("Реакция сцены на звук","Audio-reactive scene"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
                                 Text { visible:root.activePage === "audio" && nowPlaying.playing && featureFlags.isEnabled("widget-music"); text:(nowPlaying.artist.length > 0 ? nowPlaying.artist + " — " : "") + nowPlaying.title; color:"#b8d7ff"; font.pixelSize:11; wrapMode:Text.WordWrap; Layout.fillWidth:true }
                                 HelpTip {

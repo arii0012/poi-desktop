@@ -17,6 +17,11 @@ constexpr quint64 DefaultMask =
     FeatureFlags::FullscreenPause |
     FeatureFlags::BatteryProfile |
     FeatureFlags::WidgetMusic |
+    FeatureFlags::WidgetClock |
+    FeatureFlags::WidgetCalendar |
+    FeatureFlags::WidgetSystemMonitor |
+    FeatureFlags::WidgetQuote |
+    FeatureFlags::WidgetPomodoro |
     FeatureFlags::UndoRedo |
     FeatureFlags::SceneOcean |
     FeatureFlags::ScenePlanet |
