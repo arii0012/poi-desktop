@@ -9,7 +9,7 @@
 #include <QMutex>
 #include <QMutexLocker>
 #include <QStandardPaths>
-#include <QTextStream>
+#include <QTextStream>\n#include <QQmlError>\n#include <QIcon>\n#include <cstdlib>
 #include "WindowController.h"
 #include "AppSettings.h"
 #include "DisplayManager.h"
@@ -54,14 +54,14 @@ void writeLog(QtMsgType type, const QMessageLogContext &context, const QString &
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
     QApplication::setQuitOnLastWindowClosed(false);
-    QGuiApplication::setApplicationName("CodeWall 3D");
-    QGuiApplication::setOrganizationName("CodeWall");
-    QGuiApplication::setApplicationVersion("2.0.0");
+    QGuiApplication::setApplicationName("poidester");
+    QGuiApplication::setOrganizationName("Poidester");
+    QGuiApplication::setApplicationVersion("2.0.0");\n    QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/assets/poidester-avatar.svg")));
 
     const QString logDirectory =
         QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/logs");
     QDir().mkpath(logDirectory);
-    const QString logPath = logDirectory + QStringLiteral("/CodeWall3D.log");
+    const QString logPath = logDirectory + QStringLiteral("/Poidester.log");
     if (QFileInfo::exists(logPath) && QFileInfo(logPath).size() > 2 * 1024 * 1024) {
         QFile::remove(logPath + QStringLiteral(".1"));
         QFile::rename(logPath, logPath + QStringLiteral(".1"));
@@ -69,7 +69,7 @@ int main(int argc, char *argv[]) {
     g_logFile.setFileName(logPath);
     g_logFile.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text);
     g_defaultMessageHandler = qInstallMessageHandler(writeLog);
-    qInfo().noquote() << "CodeWall 3D starting; log file:" << logPath;
+    qInfo().noquote() << "poidester starting; log file:" << logPath;
 
     WindowController windowController;
     AppSettings settings;
@@ -118,7 +118,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("featureFlags", &featureFlags);
     engine.rootContext()->setContextProperty("productivityManager", &productivityManager);
     engine.rootContext()->setContextProperty("notificationManager", &notificationManager);
-    engine.loadFromModule("CodeWall", "Main");
+    engine.loadFromModule("Poidester", "Main");
     if (engine.rootObjects().isEmpty()) return -1;
 
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
