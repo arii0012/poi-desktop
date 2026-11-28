@@ -539,10 +539,10 @@ ApplicationWindow {
                                 borderColor: root.themeAccent
                                 textColor: "#f2f6ff"
                                 mutedColor: "#91a3bd"
-                                systemMonitor: systemMonitor
-                                nowPlaying: nowPlaying
-                                wallpaperManager: wallpaperManager
-                                featureFlags: featureFlags
+                                monitorData: systemMonitor
+                                musicData: nowPlaying
+                                wallpaperData: wallpaperManager
+                                flagsData: featureFlags
                                 sceneName: root.activeScene
                                 onOpenScenes: root.activePage = "scenes"
                             }

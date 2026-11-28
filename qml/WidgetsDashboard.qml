@@ -14,10 +14,10 @@ GridLayout {
     property color borderColor: "#344a69"
     property color textColor: "#f2f6ff"
     property color mutedColor: "#91a3bd"
-    property var systemMonitor
-    property var nowPlaying
-    property var wallpaperManager
-    property var featureFlags
+    property var monitorData
+    property var musicData
+    property var wallpaperData
+    property var flagsData
     property string sceneName: "PBR Sphere"
     signal openScenes()
 
@@ -67,7 +67,7 @@ GridLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.minimumHeight: 145
-        visible: !root.featureFlags || root.featureFlags.isEnabled("widget-clock")
+        visible: !root.flagsData || root.flagsData.isEnabled("widget-clock")
         radius: 17
         color: root.surface
         border.color: root.borderColor
@@ -97,7 +97,7 @@ GridLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.minimumHeight: 145
-        visible: !root.featureFlags || root.featureFlags.isEnabled("widget-calendar")
+        visible: !root.flagsData || root.flagsData.isEnabled("widget-calendar")
         radius: 17
         color: Qt.darker(root.surface, 1.12)
         border.color: root.accent
@@ -131,7 +131,7 @@ GridLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.minimumHeight: 145
-        visible: !root.featureFlags || root.featureFlags.isEnabled("widget-quote")
+        visible: !root.flagsData || root.flagsData.isEnabled("widget-quote")
         radius: 17
         color: root.surface
         border.color: root.borderColor
@@ -158,7 +158,7 @@ GridLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.minimumHeight: 145
-        visible: !root.featureFlags || root.featureFlags.isEnabled("widget-system-monitor")
+        visible: !root.flagsData || root.flagsData.isEnabled("widget-system-monitor")
         radius: 17
         color: root.surface
         border.color: root.borderColor
@@ -169,21 +169,21 @@ GridLayout {
             Text { text: root.tr("СОСТОЯНИЕ СИСТЕМЫ", "SYSTEM STATUS"); color: root.mutedColor; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.1 }
             RowLayout {
                 Layout.fillWidth: true
-                Rectangle { width: 8; height: 8; radius: 4; color: root.systemMonitor && root.systemMonitor.onBattery ? "#e8bd70" : "#71d9a8" }
-                Text { Layout.fillWidth: true; text: root.systemMonitor && root.systemMonitor.onBattery ? root.tr("Питание от батареи", "Running on battery") : root.tr("Питание от сети", "AC power"); color: root.textColor; font.pixelSize: 11 }
+                Rectangle { width: 8; height: 8; radius: 4; color: root.monitorData && root.monitorData.onBattery ? "#e8bd70" : "#71d9a8" }
+                Text { Layout.fillWidth: true; text: root.monitorData && root.monitorData.onBattery ? root.tr("Питание от батареи", "Running on battery") : root.tr("Питание от сети", "AC power"); color: root.textColor; font.pixelSize: 11 }
             }
             RowLayout {
                 Layout.fillWidth: true
-                Rectangle { width: 8; height: 8; radius: 4; color: root.systemMonitor && root.systemMonitor.fullscreenAppActive ? "#e8bd70" : "#71d9a8" }
-                Text { Layout.fillWidth: true; text: root.systemMonitor && root.systemMonitor.fullscreenAppActive ? root.tr("Полноэкранное приложение", "Fullscreen app active") : root.tr("Рабочий стол активен", "Desktop is active"); color: root.textColor; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                Rectangle { width: 8; height: 8; radius: 4; color: root.monitorData && root.monitorData.fullscreenAppActive ? "#e8bd70" : "#71d9a8" }
+                Text { Layout.fillWidth: true; text: root.monitorData && root.monitorData.fullscreenAppActive ? root.tr("Полноэкранное приложение", "Fullscreen app active") : root.tr("Рабочий стол активен", "Desktop is active"); color: root.textColor; font.pixelSize: 11; wrapMode: Text.WordWrap }
             }
             RowLayout {
                 Layout.fillWidth: true
-                Rectangle { width: 8; height: 8; radius: 4; color: root.wallpaperManager && root.wallpaperManager.running ? "#71d9a8" : "#8293ad" }
-                Text { Layout.fillWidth: true; text: root.tr("Активных обоев: ", "Active wallpapers: ") + (root.wallpaperManager ? root.wallpaperManager.activeWallpaperCount : 0); color: root.textColor; font.pixelSize: 11 }
+                Rectangle { width: 8; height: 8; radius: 4; color: root.wallpaperData && root.wallpaperData.running ? "#71d9a8" : "#8293ad" }
+                Text { Layout.fillWidth: true; text: root.tr("Активных обоев: ", "Active wallpapers: ") + (root.wallpaperData ? root.wallpaperData.activeWallpaperCount : 0); color: root.textColor; font.pixelSize: 11 }
             }
             Item { Layout.fillHeight: true }
-            Text { text: root.tr("Простой: ", "Idle: ") + (root.systemMonitor ? Math.floor(root.systemMonitor.idleSeconds / 60) : 0) + root.tr(" мин", " min"); color: root.mutedColor; font.pixelSize: 9 }
+            Text { text: root.tr("Простой: ", "Idle: ") + (root.monitorData ? Math.floor(root.monitorData.idleSeconds / 60) : 0) + root.tr(" мин", " min"); color: root.mutedColor; font.pixelSize: 9 }
         }
     }
 
@@ -191,7 +191,7 @@ GridLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.minimumHeight: 145
-        visible: !root.featureFlags || root.featureFlags.isEnabled("widget-music")
+        visible: !root.flagsData || root.flagsData.isEnabled("widget-music")
         radius: 17
         color: Qt.darker(root.surface, 1.08)
         border.color: root.borderColor
@@ -203,7 +203,7 @@ GridLayout {
             Text {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                text: root.nowPlaying && root.nowPlaying.playing ? root.nowPlaying.title : root.tr("Нет активного трека", "No active track")
+                text: root.musicData && root.musicData.playing ? root.musicData.title : root.tr("Нет активного трека", "No active track")
                 color: root.textColor
                 font.pixelSize: 16
                 font.bold: true
@@ -212,7 +212,7 @@ GridLayout {
             }
             Text {
                 Layout.fillWidth: true
-                text: root.nowPlaying && root.nowPlaying.playing ? root.nowPlaying.artist : root.tr("Музыкальный плеер появится здесь", "Your music player will appear here")
+                text: root.musicData && root.musicData.playing ? root.musicData.artist : root.tr("Музыкальный плеер появится здесь", "Your music player will appear here")
                 color: root.mutedColor
                 font.pixelSize: 10
                 wrapMode: Text.WordWrap
@@ -224,7 +224,7 @@ GridLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.minimumHeight: 145
-        visible: !root.featureFlags || root.featureFlags.isEnabled("widget-pomodoro")
+        visible: !root.flagsData || root.flagsData.isEnabled("widget-pomodoro")
         radius: 17
         color: root.surface
         border.color: root.accent
