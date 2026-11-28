@@ -85,7 +85,7 @@ Item {
         }
         Rectangle {
             Layout.fillWidth: true; Layout.fillHeight: true; radius: 18
-            color: "#0e192a"; border.color: root.borderColor; clip: true
+            color: Qt.darker(root.surface, 1.12); border.color: root.borderColor; clip: true
             ListView {
                 id: list
                 anchors.fill: parent; anchors.margins: 10
@@ -102,9 +102,9 @@ Item {
                     height: contentColumn.implicitHeight + 22
                     transformOrigin: Item.Center
                     radius: 13
-                    color: modelData.read ? "#142137" : "#1a2a43"
+                    color: modelData.read ? Qt.darker(root.surface, 1.02) : Qt.lighter(root.surface, 1.08)
                     border.width: modelData.read ? 1 : 1.5
-                    border.color: modelData.read ? "#2a3c58" : root.accent
+                    border.color: modelData.read ? root.borderColor : root.accent
                     RowLayout {
                         id: contentColumn
                         anchors.fill: parent; anchors.margins: 11; spacing: 10
