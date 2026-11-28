@@ -6,6 +6,8 @@ Node {
     property string modelName: ""
     property real modelScale: 1.0
     property real rotationSpeed: 1.0
+    property real metalness: 0.28
+    property real roughness: 0.36
     property bool paused: false
 
     function partsFor(name) {
@@ -99,8 +101,8 @@ Node {
             eulerRotation: Qt.vector3d(0, root.paused ? 0 : root.rotationSpeed * 9, 0)
             materials: PrincipledMaterial {
                 baseColor: modelData.color
-                metalness: 0.28
-                roughness: 0.36
+                metalness: root.metalness
+                roughness: root.roughness
             }
         }
     }
