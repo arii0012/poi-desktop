@@ -542,7 +542,7 @@ ApplicationWindow {
                       * importedModel.fitScale - 4, 0)
                 scale: Qt.vector3d(importedModel.modelExtent > 0.001 ? importedModel.fitScale * importedModel.modelExtent * 0.0062 : 1.25,
                                    0.006,
-                                   importedModel.modelExtent > 0.001 ? importedModel.fitScale * importedModel.modelExtent * 0.62 : 1.25) * appSettings.modelScale
+                                   importedModel.modelExtent > 0.001 ? importedModel.fitScale * importedModel.modelExtent * 0.0062 : 1.25) * appSettings.modelScale
                 materials: PrincipledMaterial {
                     lighting: PrincipledMaterial.NoLighting
                     baseColor: "#05070d"
