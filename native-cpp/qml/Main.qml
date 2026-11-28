@@ -45,14 +45,14 @@ ApplicationWindow {
             camera: camera
             environment: SceneEnvironment { backgroundMode: SceneEnvironment.Color; clearColor: "#0a1020"; antialiasingMode: appSettings.performance === "eco" ? SceneEnvironment.NoAA : appSettings.performance === "ultra" ? SceneEnvironment.MSAA : SceneEnvironment.SSAA }
             PerspectiveCamera { id: camera; position: Qt.vector3d(0, 0, 520); clipFar: 3000 }
-            Texture { id: sceneTexture; source: appSettings.sceneTextureUrl }
+            Texture { id: sceneTexture; source: featureFlags.isEnabled("scene-texture") ? appSettings.sceneTextureUrl : "" }
             DirectionalLight { eulerRotation.x: -35; eulerRotation.y: -25; brightness: 1.5 }
             PointLight { position: Qt.vector3d(-180, 160, 180); color: "#6b9cff"; brightness: 45 }
             Model {
                 id: sphere
                 source: "#Sphere"; visible: root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean"
                 scale: (root.activeScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : root.activeScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(1.35, 1.35, 1.35)) * (1.0 + audioReactive.average * 0.18)
-                materials: PrincipledMaterial { baseColor: root.activeScene === "Ocean" ? "#167ebc" : root.activeScene === "Planet" ? "#368c64" : appSettings.sceneColor; baseColorMap: appSettings.sceneTextureUrl.length > 0 ? sceneTexture : null; metalness: appSettings.sceneMetalness; roughness: appSettings.sceneRoughness; emissiveFactor: Qt.vector3d(0.025 + audioReactive.bass*0.15,0.07 + audioReactive.mid*0.15,0.2 + audioReactive.high*0.3) }
+                materials: PrincipledMaterial { baseColor: root.activeScene === "Ocean" ? "#167ebc" : root.activeScene === "Planet" ? "#368c64" : appSettings.sceneColor; baseColorMap: featureFlags.isEnabled("scene-texture") && appSettings.sceneTextureUrl.length > 0 ? sceneTexture : null; metalness: appSettings.sceneMetalness; roughness: appSettings.sceneRoughness; emissiveFactor: Qt.vector3d(0.025 + audioReactive.bass*0.15,0.07 + audioReactive.mid*0.15,0.2 + audioReactive.high*0.3) }
                 NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000; loops: Animation.Infinite; running: !root.previewPaused }
             }
             Model {
@@ -71,7 +71,7 @@ ApplicationWindow {
                 NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 9000; loops: Animation.Infinite; running: !root.previewPaused }
             }
             Repeater3D {
-                model: root.activeScene === "Particles" ? 28 : 0
+                model: root.activeScene === "Particles" && featureFlags.isEnabled("scene-particles") ? 28 : 0
                 delegate: Model {
                     required property int index
                     source: "#Sphere"
@@ -84,7 +84,7 @@ ApplicationWindow {
         Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0; color: "#171e35"; } GradientStop { position: 1; color: "#070a12"; } } opacity: 0.30 }
         Rectangle {
             anchors.fill: parent
-            visible: appSettings.weatherFog
+            visible: appSettings.weatherFog && featureFlags.isEnabled("weather-fog")
             color: "#9bb6cf"
             opacity: 0.10
         }
@@ -93,7 +93,7 @@ ApplicationWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width * 0.9
             height: parent.height * 0.48
-            visible: appSettings.weatherAurora
+            visible: appSettings.weatherAurora && featureFlags.isEnabled("weather-aurora")
             opacity: 0.28
             gradient: Gradient {
                 GradientStop { position: 0.0; color: "#183e58" }
@@ -102,7 +102,7 @@ ApplicationWindow {
             }
         }
         Repeater {
-            model: appSettings.weatherRain ? 34 : 0
+            model: appSettings.weatherRain && featureFlags.isEnabled("weather-rain") ? 34 : 0
             delegate: Rectangle {
                 required property int index
                 width: 2
@@ -121,7 +121,7 @@ ApplicationWindow {
             }
         }
         Repeater {
-            model: appSettings.weatherSnow ? 30 : 0
+            model: appSettings.weatherSnow && featureFlags.isEnabled("weather-snow") ? 30 : 0
             delegate: Rectangle {
                 required property int index
                 width: 4 + (index % 4) * 2
@@ -504,7 +504,7 @@ ApplicationWindow {
             anchors.fill:parent; visible:root.settingsOpen; color:"#99040a14"; z:20
             MouseArea { anchors.fill:parent; onClicked:root.settingsOpen=false }
             Rectangle {
-                width:520; height:640; anchors.centerIn:parent; radius:22; color:"#172338"; border.color:"#3b5275"
+                width:560; height:790; anchors.centerIn:parent; radius:22; color:"#172338"; border.color:"#3b5275"
                 MouseArea { anchors.fill:parent; onClicked:function(mouse){mouse.accepted=true} }
                 ColumnLayout { anchors.fill:parent; anchors.margins:26; spacing:16
                     RowLayout { Layout.fillWidth:true
@@ -543,6 +543,38 @@ ApplicationWindow {
                             }
                             MouseArea { anchors.fill:parent; onClicked:appSettings.theme=modelData.toLowerCase().split(" ")[0] }
                         }
+                    }
+                    Rectangle {
+                        Layout.fillWidth:true
+                        height:1
+                        color:"#30415b"
+                    }
+                    Text {
+                        text:root.tr("Модульные функции","Modular features")
+                        color:"#f0f5ff"
+                        font.pixelSize:15
+                        font.bold:true
+                    }
+                    Text {
+                        text:root.tr("Отключённые модули не запускают соответствующие эффекты сцены.","Disabled modules do not schedule their scene effects.")
+                        color:"#92a4bf"
+                        font.pixelSize:11
+                        wrapMode:Text.WordWrap
+                        Layout.fillWidth:true
+                    }
+                    GridLayout {
+                        Layout.fillWidth:true
+                        columns:2
+                        columnSpacing:12
+                        rowSpacing:2
+                        CheckBox { Layout.fillWidth:true; text:root.tr("Дождь","Rain"); checked:featureFlags.isEnabled("weather-rain"); onToggled:featureFlags.setEnabled("weather-rain",checked); palette.windowText:"#e1eaf8" }
+                        CheckBox { Layout.fillWidth:true; text:root.tr("Снег","Snow"); checked:featureFlags.isEnabled("weather-snow"); onToggled:featureFlags.setEnabled("weather-snow",checked); palette.windowText:"#e1eaf8" }
+                        CheckBox { Layout.fillWidth:true; text:root.tr("Туман","Fog"); checked:featureFlags.isEnabled("weather-fog"); onToggled:featureFlags.setEnabled("weather-fog",checked); palette.windowText:"#e1eaf8" }
+                        CheckBox { Layout.fillWidth:true; text:root.tr("Сияние","Aurora"); checked:featureFlags.isEnabled("weather-aurora"); onToggled:featureFlags.setEnabled("weather-aurora",checked); palette.windowText:"#e1eaf8" }
+                        CheckBox { Layout.fillWidth:true; text:root.tr("Аудио-реакция","Audio reactive"); checked:featureFlags.isEnabled("audio-reactive"); onToggled:featureFlags.setEnabled("audio-reactive",checked); palette.windowText:"#e1eaf8" }
+                        CheckBox { Layout.fillWidth:true; text:root.tr("Живые обои","Live wallpaper"); checked:featureFlags.isEnabled("live-wallpaper"); onToggled:featureFlags.setEnabled("live-wallpaper",checked); palette.windowText:"#e1eaf8" }
+                        CheckBox { Layout.fillWidth:true; text:root.tr("Частицы","Particles"); checked:featureFlags.isEnabled("scene-particles"); onToggled:featureFlags.setEnabled("scene-particles",checked); palette.windowText:"#e1eaf8" }
+                        CheckBox { Layout.fillWidth:true; text:root.tr("Текстуры","Textures"); checked:featureFlags.isEnabled("scene-texture"); onToggled:featureFlags.setEnabled("scene-texture",checked); palette.windowText:"#e1eaf8" }
                     }
                     Item { Layout.fillHeight:true }
                     Rectangle { Layout.fillWidth:true; height:42; radius:12; color:"#315b9a"
