@@ -156,7 +156,7 @@ QString AppSettings::currentScene() const {
     return allowed.contains(stored) ? stored : QStringLiteral("PBR Sphere");
 }
 void AppSettings::setCurrentScene(const QString &v) {
-    static const QStringList allowed{"PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
+    static const QStringList allowed{"PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
     const QString scene = allowed.contains(v) ? v : QStringLiteral("PBR Sphere");
     if (scene == currentScene()) return;
     m_settings.setValue("scene/current", scene);
@@ -255,8 +255,8 @@ QVariantList AppSettings::userPresets() const {
 
 bool AppSettings::savePreset(const QString &name, const QString &scene, const QString &theme, const QColor &color, double metalness, double roughness, bool rain, bool snow, bool fog, bool aurora) {
     const QString cleanName = name.trimmed();
-    static const QStringList allowedScenes{"PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
-    static const QStringList allowedThemes{"liquid", "midnight", "aurora", "neon", "minimal", "sunset", "arctic", "graphite", "rose", "oceanic"};
+    static const QStringList allowedScenes{"PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
+    static const QStringList allowedThemes{"liquid", "liquid-glass", "black-aura", "midnight", "aurora", "neon", "minimal", "sunset", "arctic", "graphite", "rose", "oceanic"};
     if (cleanName.isEmpty() || cleanName.size() > 48 || !allowedScenes.contains(scene) ||
         !allowedThemes.contains(theme) || !color.isValid()) return false;
     QJsonArray presets = readPresetArray();
@@ -322,8 +322,8 @@ bool AppSettings::importPresets() {
         const QColor color(p.value("color").toString());
         const QJsonValue metal = p.value("metalness");
         const QJsonValue rough = p.value("roughness");
-        static const QStringList allowedScenes{"PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
-        static const QStringList allowedThemes{"liquid", "midnight", "aurora", "neon", "minimal", "sunset", "arctic", "graphite", "rose", "oceanic"};
+        static const QStringList allowedScenes{"PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
+        static const QStringList allowedThemes{"liquid", "liquid-glass", "black-aura", "midnight", "aurora", "neon", "minimal", "sunset", "arctic", "graphite", "rose", "oceanic"};
         if (name.isEmpty() || name.size() > 48 || !allowedScenes.contains(scene) ||
             !allowedThemes.contains(theme) || !color.isValid() ||
             !metal.isDouble() || !rough.isDouble() ||
