@@ -12,6 +12,10 @@ ApplicationWindow {
         if (systemIntegration.trayAvailable) {
             close.accepted = false;
             hide();
+        } else {
+            // Quit explicitly when no tray host exists; the application keeps
+            // running after the last window closes to support close-to-tray.
+            Qt.quit();
         }
     }
     flags: Qt.Window | Qt.FramelessWindowHint
