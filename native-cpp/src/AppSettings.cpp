@@ -54,7 +54,7 @@ QVariantList AppSettings::userPresets() const {
     return result;
 }
 
-bool AppSettings::savePreset(const QString &name, const QString &scene, const QString &theme, const QColor &color) {
+bool AppSettings::savePreset(const QString &name, const QString &scene, const QString &theme, const QColor &color, double metalness, double roughness) {
     const QString cleanName = name.trimmed();
     if (cleanName.isEmpty() || cleanName.size() > 48 || scene.isEmpty() || !color.isValid()) return false;
     QJsonArray presets = readPresetArray();
@@ -64,6 +64,8 @@ bool AppSettings::savePreset(const QString &name, const QString &scene, const QS
     preset.insert("scene", scene);
     preset.insert("theme", theme);
     preset.insert("color", color.name(QColor::HexArgb));
+    preset.insert("metalness", qBound(0.0, metalness, 1.0));
+    preset.insert("roughness", qBound(0.02, roughness, 1.0));
     presets.append(preset);
     if (!writePresetArray(presets)) return false;
     emit userPresetsChanged();
