@@ -66,6 +66,15 @@ void AppSettings::setCornerRadius(int value) {
     m_settings.setValue("appearance/cornerRadius", value);
     emit appearanceChanged();
 }
+double AppSettings::interfaceScale() const {
+    return qBound(0.85, m_settings.value("appearance/interfaceScale", 1.0).toDouble(), 1.15);
+}
+void AppSettings::setInterfaceScale(double value) {
+    value = qBound(0.85, value, 1.15);
+    if (qFuzzyCompare(value + 1.0, interfaceScale() + 1.0)) return;
+    m_settings.setValue("appearance/interfaceScale", value);
+    emit appearanceChanged();
+}
 QString AppSettings::currentScene() const {
     static const QStringList allowed{"PBR Sphere", "Planet", "Ocean", "Black Hole", "Particles", "Neuro Tunnel", "Asteroids"};
     const QString stored = m_settings.value("scene/current", "PBR Sphere").toString();
