@@ -26,6 +26,10 @@ QString startupRegistryPath() {
 QString startupValueName() {
     return QStringLiteral("CodeWall3D");
 }
+QString desktopShortcutPathFor(const QString &sourcePath) {
+    const QString desktop = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
+    return QDir(desktop).filePath(QStringLiteral("CodeWall - ") + QFileInfo(sourcePath).fileName());
+}
 }
 
 SystemIntegration::SystemIntegration(QObject *parent)
@@ -135,6 +139,7 @@ QVariantList SystemIntegration::allDesktopApplications() const {
     QSet<QString> seen;
     QSettings hiddenSettings;
     const QStringList hidden = hiddenSettings.value(QStringLiteral("desktopIcons/hidden")).toStringList();
+    const QStringList created = hiddenSettings.value(QStringLiteral("desktopIcons/created")).toStringList();
     const QStringList roots = QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation);
     for (const QString &rootPath : roots) {
         const QString root = QDir(rootPath).canonicalPath();
@@ -154,6 +159,9 @@ QVariantList SystemIntegration::allDesktopApplications() const {
             app.insert(QStringLiteral("name"), name);
             app.insert(QStringLiteral("path"), path);
             app.insert(QStringLiteral("visible"), !hidden.contains(path));
+            const QString desktopPath = desktopShortcutPathFor(path);
+            app.insert(QStringLiteral("desktopShortcut"), desktopPath);
+            app.insert(QStringLiteral("onDesktop"), created.contains(path) && QFileInfo::exists(desktopPath));
             result.append(app);
         }
     }
@@ -213,6 +221,48 @@ void SystemIntegration::setDesktopApplicationVisible(const QString &shortcutPath
 #else
     Q_UNUSED(shortcutPath);
     Q_UNUSED(visible);
+#endif
+}
+
+bool SystemIntegration::addDesktopShortcut(const QString &shortcutPath) {
+#ifdef Q_OS_WIN
+    bool known = false;
+    for (const QVariant &entry : allDesktopApplications()) {
+        if (entry.toMap().value(QStringLiteral("path")).toString() == shortcutPath) {
+            known = true;
+            break;
+        }
+    }
+    if (!known) return false;
+    QSettings settings;
+    QStringList created = settings.value(QStringLiteral("desktopIcons/created")).toStringList();
+    const QString target = desktopShortcutPathFor(shortcutPath);
+    if (created.contains(shortcutPath) && QFileInfo::exists(target)) return true;
+    if (QFileInfo::exists(target)) return false;
+    if (!QDir().mkpath(QFileInfo(target).absolutePath()) || !QFile::copy(shortcutPath, target)) return false;
+    created.append(shortcutPath);
+    settings.setValue(QStringLiteral("desktopIcons/created"), created);
+    emit desktopApplicationsChanged();
+    return true;
+#else
+    Q_UNUSED(shortcutPath);
+    return false;
+#endif
+}
+bool SystemIntegration::removeDesktopShortcut(const QString &shortcutPath) {
+#ifdef Q_OS_WIN
+    QSettings settings;
+    QStringList created = settings.value(QStringLiteral("desktopIcons/created")).toStringList();
+    if (!created.contains(shortcutPath)) return false;
+    const QString target = desktopShortcutPathFor(shortcutPath);
+    if (QFileInfo::exists(target) && !QFile::remove(target)) return false;
+    created.removeAll(shortcutPath);
+    settings.setValue(QStringLiteral("desktopIcons/created"), created);
+    emit desktopApplicationsChanged();
+    return true;
+#else
+    Q_UNUSED(shortcutPath);
+    return false;
 #endif
 }
 
