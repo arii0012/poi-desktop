@@ -20,6 +20,10 @@ This folder contains the C++20 / Qt 6 native desktop rewrite. The original Elect
 - Visual Studio 2022 C++ build tools
 - CMake 3.24 or newer
 
+## Preview releases
+
+Successful native Windows builds can be published as GitHub pre-releases. The release workflow runs only after the Windows build, Qt deployment, shader smoke test, portable ZIP packaging and NSIS installer packaging all succeed. Preview builds are not stable releases; test them before relying on them for daily use.
+
 ## Build from a Developer PowerShell
 
 From the repository root:
@@ -75,7 +79,7 @@ This is useful when reporting startup, QML or graphics-backend problems.
 - Searchable wallpaper gallery with fluid category tabs, flip-to-read cards, instant scene selection and persistent saved favorites
 - Dedicated widget layout editor with persistent card ordering, per-widget visibility controls and a scrollable dashboard
 - Dedicated Appearance Studio page with live style preview, ten theme swatches, accent color picker, glass/solid/outline surface treatments applied across the interface, geometry/transparency/scale sliders, compact/comfortable/spacious navigation density and reset controls
-- Persistent notification center with a 100-entry local history, unread counter, category filters, mark-all-read and clear actions; startup and recording events are recorded, wallpaper/capture errors are surfaced, and Quiet Mode suppresses new entries
+- Persistent notification center with a 100-entry local history, unread counter, category filters, mark-all-read and clear actions; startup and recording events are recorded, wallpaper/capture errors are surfaced, and Quiet Mode suppresses new entries; new events also appear in animated dismissible toast cards with a shortcut to the full history
 - Scrollable sidebar navigation so the expanded page list remains reachable on smaller window heights
 - Persistent ambient layers: boids-like particles, animated beams, interactive grid, moving gradient, shooting stars, zigzag waves, cursor glow, plasma waves, flux lines, liquid glow clouds, luminous dot field and orbital rings; shared by studio and live wallpaper, with a saved global intensity control
 - Animated Comet-style Pomodoro progress dial and a brightness-adjustable ambient-effects panel
