@@ -97,7 +97,7 @@ ScrollView {
             !root.flagsData || root.flagsData.isEnabled(root.widgetFlag(key)))
         return Math.max(0, active.indexOf(id))
     }
-    function widgetRow(id) { return Math.floor(widgetIndex(id) / 2) + 1 }
+    function widgetRow(id) { return Math.floor(widgetIndex(id) / 2) + 2 }
     function widgetColumn(id) { return widgetIndex(id) % 2 }
     function dateString(format) {
         const tick = root.clockTick
