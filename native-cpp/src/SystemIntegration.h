@@ -34,6 +34,8 @@ public:
     Q_INVOKABLE void openWindowsSettings(const QString &page);
     Q_INVOKABLE bool launchDesktopApplication(const QString &shortcutPath);
     Q_INVOKABLE void setDesktopApplicationVisible(const QString &shortcutPath, bool visible);
+    Q_INVOKABLE bool addDesktopShortcut(const QString &shortcutPath);
+    Q_INVOKABLE bool removeDesktopShortcut(const QString &shortcutPath);
 
 signals:
     void trayAvailableChanged();
