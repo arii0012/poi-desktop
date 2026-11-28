@@ -6,6 +6,9 @@ on:
   pull_request:
     paths: ["native-cpp/**", ".github/workflows/native-cpp.yml"]
   workflow_dispatch:
+concurrency:
+  group: native-cpp-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   windows:
     runs-on: windows-2022
