@@ -15,6 +15,7 @@ GridLayout {
     property color textColor: "#f2f6ff"
     property color mutedColor: "#91a3bd"
     property var monitorData
+    property int frameRate: 0
     property var musicData
     property var wallpaperData
     property var flagsData
@@ -185,6 +186,25 @@ GridLayout {
                 Layout.fillWidth: true
                 Rectangle { width: 8; height: 8; radius: 4; color: root.wallpaperData && root.wallpaperData.running ? "#71d9a8" : "#8293ad" }
                 Text { Layout.fillWidth: true; text: root.tr("Активных обоев: ", "Active wallpapers: ") + (root.wallpaperData ? root.wallpaperData.activeWallpaperCount : 0); color: root.textColor; font.pixelSize: 11 }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Text { text: "FPS"; color: root.mutedColor; font.pixelSize: 10; font.bold: true }
+                Item { Layout.fillWidth: true }
+                Text { text: root.frameRate > 0 ? root.frameRate + " FPS" : "—"; color: root.accent; font.pixelSize: 11; font.bold: true; font.family: "Consolas" }
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                height: 5
+                radius: 3
+                color: Qt.darker(root.surface, 1.35)
+                Rectangle {
+                    width: parent.width * Math.max(0, Math.min(root.frameRate, 120)) / 120
+                    height: parent.height
+                    radius: 3
+                    color: root.accent
+                    Behavior on width { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+                }
             }
             Item { Layout.fillHeight: true }
             Text { text: root.tr("Простой: ", "Idle: ") + (root.monitorData ? Math.floor(root.monitorData.idleSeconds / 60) : 0) + root.tr(" мин", " min"); color: root.mutedColor; font.pixelSize: 9 }
