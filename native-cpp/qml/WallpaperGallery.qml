@@ -19,6 +19,9 @@ Item {
     function description(name) {
         const d = {
             "PBR Sphere": tr("Объёмная металлическая сфера с настраиваемыми материалами и отражениями.","A metallic 3D sphere with adjustable materials and reflections."),
+            "Voxel Hero": tr("Пиксельный персонаж из объёмных блоков с неоновыми акцентами.","A block-built voxel character with neon accents."),
+            "Retro Console": tr("Ретро-техника в пиксельной эстетике — для игрового рабочего стола.","Retro hardware in a pixel-inspired style for a gaming desktop."),
+            "Game Controller": tr("Игровой контроллер в объёмном low-poly стиле.","A game controller in a dimensional low-poly style."),
             "Planet": tr("Планета с мягкой атмосферой, вращением и погодными слоями.","A planet with a soft atmosphere, rotation and weather layers."),
             "Ocean": tr("Абстрактный океанический горизонт с холодной палитрой.","An abstract ocean horizon with a cool palette."),
             "Black Hole": tr("Тёмный центр и светящиеся орбитальные кольца.","A dark core surrounded by luminous orbital rings."),
@@ -29,12 +32,15 @@ Item {
         return d[name] || tr("Анимированная сцена poidester.","An animated poidester scene.")
     }
     function glyph(name) {
-        const g = {"PBR Sphere":"◉","Planet":"◌","Ocean":"≈","Black Hole":"◎","Particles":"✧","Neuro Tunnel":"⌁","Asteroids":"✦"}
+        const g = {"PBR Sphere":"◉","Planet":"◌","Ocean":"≈","Black Hole":"◎","Particles":"✧","Neuro Tunnel":"⌁","Asteroids":"✦","Voxel Hero":"▦","Retro Console":"▣","Game Controller":"⌘"}
         return g[name] || "✧"
     }
     function colorFor(index) {
         const palette = ["#6e9fff","#42cfa8","#e17cff","#ff9a68","#8bdcff","#f08bb4","#b7e36a"]
         return palette[index % palette.length]
+    }
+    function isPixelScene(name) {
+        return ["Voxel Hero", "Retro Console", "Game Controller"].indexOf(name) >= 0
     }
 
     ColumnLayout {
@@ -143,11 +149,12 @@ Item {
                     width: scroll.width
                     spacing: 18
                     Item {
-                        Layout.preferredWidth: 386
+                        Layout.preferredWidth: 484
                         Layout.preferredHeight: 38
                         Rectangle {
                             id: activeTabPill
-                            x: root.category === "all" ? 0 : root.category === "space" ? 98 : root.category === "abstract" ? 196 : 294
+                            x: root.category === "all" ? 0 : root.category === "space" ? 98
+                                : root.category === "objects" ? 196 : root.category === "pixel" ? 294 : 392
                             y: 1
                             width: 92
                             height: 36
@@ -162,7 +169,8 @@ Item {
                                 model: [
                                     {id:"all",label:root.tr("Все","All")},
                                     {id:"space",label:root.tr("Космос","Space")},
-                                    {id:"abstract",label:root.tr("Абстракция","Abstract")},
+                                    {id:"objects",label:root.tr("Объекты","Objects")},
+                                    {id:"pixel",label:root.tr("Пиксели","Pixel")},
                                     {id:"favorites",label:root.tr("Избранное","Saved")}
                                 ]
                                 delegate: Item {
@@ -190,10 +198,12 @@ Item {
                             model: root.scenes.filter(function(s) {
                                 const matchesSearch = s.toLowerCase().indexOf(root.searchText.toLowerCase()) >= 0
                                 const space = ["Planet","Black Hole","Asteroids"].indexOf(s) >= 0
+                                const pixel = root.isPixelScene(s)
                                 const favorite = appSettings.favoriteScenes.indexOf(s) >= 0
                                 const matchesCategory = root.category === "all" ||
                                     (root.category === "space" ? space :
-                                     root.category === "abstract" ? !space :
+                                     root.category === "objects" ? !space && !pixel :
+                                     root.category === "pixel" ? pixel :
                                      root.category === "favorites" ? favorite : true)
                                 return matchesSearch && matchesCategory
                             })
@@ -224,7 +234,12 @@ Item {
                                             Text { text: root.selectedScene === modelData ? "●" : "○"; color: root.selectedScene === modelData ? root.accent : "#5c708e"; font.pixelSize: 14 }
                                         }
                                         Text { text: modelData; color: "#f1f5ff"; font.pixelSize: 17; font.bold: true }
-                                        Text { text: root.tr("Тип сцены · 3D","Scene type · 3D"); color: "#91a4c1"; font.pixelSize: 10 }
+                                        Text {
+                                            text: root.isPixelScene(modelData)
+                                                ? root.tr("Пиксельная 3D-сцена · Voxel", "Pixel-style 3D · Voxel")
+                                                : root.tr("Объёмная 3D-сцена", "Dimensional 3D scene")
+                                            color: "#91a4c1"; font.pixelSize: 10
+                                        }
                                         Item { Layout.fillHeight: true }
                                         AnimatedActionButton {
                                             z: 1
