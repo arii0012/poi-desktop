@@ -6,6 +6,11 @@ Item {
     id: root
     property color value: "#6e9fff"
     property string language: "ru"
+    property color surface: "#101a2b"
+    property color borderColor: "#344a69"
+    property color accent: "#78a8ff"
+    property color textColor: "#eaf1ff"
+    property color mutedColor: "#8194af"
     property real hue: 0.58
     property real saturation: 0.72
     property real brightness: 0.98
@@ -19,7 +24,7 @@ Item {
         hue = h < 0 ? 0 : h
         saturation = Math.max(0, value.hsvSaturation)
         brightness = Math.max(0, value.hsvValue)
-        hexField.text = value.toString().toUpperCase()
+        if (hexField) hexField.text = value.toString().toUpperCase()
     }
     function updateSV(x, y, w, h) {
         saturation = Math.max(0, Math.min(1, x / Math.max(1, w)))
@@ -30,7 +35,7 @@ Item {
     }
     function commit() {
         colorPicked(previewColor)
-        hexField.text = previewColor.toString().toUpperCase()
+        if (hexField) hexField.text = previewColor.toString().toUpperCase()
     }
 
     Component.onCompleted: syncFromValue()
@@ -39,8 +44,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: 15
-        color: "#101a2b"
-        border.color: "#344a69"
+        color: root.surface
+        border.color: root.borderColor
     }
 
     ColumnLayout {
@@ -50,7 +55,7 @@ Item {
 
         Text {
             text: root.tr("ВЫБОР ЦВЕТА", "COLOR PICKER")
-            color: "#eaf1ff"
+            color: root.textColor
             font.pixelSize: 10
             font.bold: true
             font.letterSpacing: 1.1
@@ -121,7 +126,7 @@ Item {
 
                 Text {
                     text: root.tr("ОТТЕНОК", "HUE")
-                    color: "#a9bad1"
+                    color: root.mutedColor
                     font.pixelSize: 9
                     font.bold: true
                 }
@@ -174,7 +179,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
                         placeholderText: "#RRGGBB"
-                        color: "#edf4ff"
+                        color: root.textColor
                         selectByMouse: true
                         font.pixelSize: 11
                         onAccepted: {
@@ -187,13 +192,15 @@ Item {
                 Text {
                     Layout.fillWidth: true
                     text: root.tr("HEX · можно ввести код вручную", "HEX · enter a value manually")
-                    color: "#8194af"
+                    color: root.mutedColor
                     font.pixelSize: 9
                     wrapMode: Text.WordWrap
                 }
                 Button {
                     Layout.fillWidth: true
                     text: root.tr("Применить цвет", "Apply color")
+                    palette.button: root.accent
+                    palette.buttonText: "#ffffff"
                     onClicked: root.commit()
                 }
             }
