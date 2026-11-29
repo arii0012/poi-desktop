@@ -176,6 +176,9 @@ void AppSettings::setModelLightIntensity(double value) {
 QVariantMap AppSettings::modelViewerSettings() const {
     return {
         {"startAngle", m_settings.value("modelViewer/startAngle", -30.0).toDouble()},
+        {"rotationX", m_settings.value("modelViewer/rotationX", 0.0).toDouble()},
+        {"rotationY", m_settings.value("modelViewer/rotationY", 0.0).toDouble()},
+        {"rotationZ", m_settings.value("modelViewer/rotationZ", 0.0).toDouble()},
         {"tilt", m_settings.value("modelViewer/tilt", 14.0).toDouble()},
         {"environmentIntensity", m_settings.value("modelViewer/environmentIntensity", 1.8).toDouble()},
         {"autoRotateDelay", m_settings.value("modelViewer/autoRotateDelay", 4.1).toDouble()},
@@ -198,6 +201,9 @@ void AppSettings::setModelViewerSettings(const QVariantMap &values) {
     };
     const QVariantMap next {
         {"startAngle", number("startAngle", -30.0, -180.0, 180.0)},
+        {"rotationX", number("rotationX", 0.0, -180.0, 180.0)},
+        {"rotationY", number("rotationY", 0.0, -180.0, 180.0)},
+        {"rotationZ", number("rotationZ", 0.0, -180.0, 180.0)},
         {"tilt", number("tilt", 14.0, -25.0, 75.0)},
         {"environmentIntensity", number("environmentIntensity", 1.8, 0.0, 4.0)},
         {"autoRotateDelay", number("autoRotateDelay", 4.1, 0.0, 30.0)},
