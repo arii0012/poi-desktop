@@ -9,18 +9,28 @@ Node {
     property real metalness: 0.28
     property real roughness: 0.36
     property bool paused: false
+    property bool lowQuality: false
     property var activeParts: partsFor(modelName)
-    function verticalCenter(parts) {
-        if (!parts || parts.length === 0) return 0
-        var low = 100000, high = -100000
+    property var renderParts: lowQuality ? activeParts.filter((part, index) => index % 3 !== 2) : activeParts
+    function modelCenter(parts) {
+        if (!parts || parts.length === 0) return Qt.vector3d(0, 0, 0)
+        var minX = 100000, minY = 100000, minZ = 100000
+        var maxX = -100000, maxY = -100000, maxZ = -100000
         for (var i = 0; i < parts.length; ++i) {
-            var half = parts[i].sy * 0.5
-            low = Math.min(low, parts[i].y - half)
-            high = Math.max(high, parts[i].y + half)
+            var part = parts[i]
+            minX = Math.min(minX, part.x - part.sx * 0.5)
+            maxX = Math.max(maxX, part.x + part.sx * 0.5)
+            minY = Math.min(minY, part.y - part.sy * 0.5)
+            maxY = Math.max(maxY, part.y + part.sy * 0.5)
+            minZ = Math.min(minZ, part.z - part.sz * 0.5)
+            maxZ = Math.max(maxZ, part.z + part.sz * 0.5)
         }
-        return (low + high) * 0.5
+        return Qt.vector3d((minX + maxX) * 0.5, (minY + maxY) * 0.5, (minZ + maxZ) * 0.5)
     }
-    position: Qt.vector3d(0, -verticalCenter(activeParts) * 62 * modelScale * 0.9, 0)
+    position: {
+        const center = modelCenter(activeParts)
+        return Qt.vector3d(-center.x, -center.y, -center.z) * 62 * modelScale * 0.9
+    }
 
     function partsFor(name) {
         const palettes = [
@@ -104,7 +114,7 @@ Node {
     }
 
     Repeater3D {
-        model: root.activeParts
+        model: root.renderParts
         delegate: Model {
             required property var modelData
             source: modelData.shape
@@ -115,7 +125,7 @@ Node {
                 baseColor: modelData.color
                 metalness: root.metalness
                 roughness: root.roughness
-                emissiveFactor: Qt.vector3d(0.055, 0.055, 0.055)
+                emissiveFactor: Qt.vector3d(0.16, 0.16, 0.20)
             }
         }
     }
