@@ -47,6 +47,8 @@ ApplicationWindow {
     property var presets: ["Cosmic Sphere", "Ocean Dusk", "Aurora Night", "Event Horizon", "Cyber Glitch", "Forest Planet", "Autumn Drift", "Golden Hour", "Minimal", "Neuro Tunnel", "Snow Calm", "Party Reactive", "Asteroid Field"]
     property bool settingsOpen: false
     property int previewFps: renderFrameMeter.smoothFrameTime > 0 ? Math.round(1.0 / renderFrameMeter.smoothFrameTime) : 0
+    property bool lowFpsMode: false
+    property int voxelDimension: lowFpsMode || appSettings.performance === "eco" ? 5 : 7
     property string presetIoMessage: ""
     property string wallpaperError: ""
     property var taskSnapshot: []
@@ -244,6 +246,15 @@ ApplicationWindow {
         }
     }
     FrameAnimation { id: renderFrameMeter; running: root.visible && root.visibility !== Window.Minimized && (root.activePage === "studio" || root.activePage === "models") }
+    Timer {
+        interval: 1800
+        repeat: true
+        running: root.visible && root.visibility !== Window.Minimized && (root.activePage === "studio" || root.activePage === "models")
+        onTriggered: {
+            if (root.previewFps > 0 && root.previewFps < 24) root.lowFpsMode = true
+            else if (root.previewFps > 34) root.lowFpsMode = false
+        }
+    }
     Shortcut {
         sequence: "Ctrl+H"
         context: Qt.WindowShortcut
@@ -358,6 +369,7 @@ ApplicationWindow {
         // Native Qt Quick 3D viewport remains behind all interactive controls.
         View3D {
             anchors.fill: parent
+            visible: root.activePage === "studio" || root.activePage === "models"
             camera: camera
             environment: ExtendedSceneEnvironment {
                 id: sceneEnvironment
@@ -366,19 +378,19 @@ ApplicationWindow {
                 exposure: appSettings.modelViewerSettings.exposure
                 probeExposure: appSettings.modelViewerSettings.environmentIntensity
                 lightProbe: appSettings.environmentMapUrl.length > 0 ? environmentTexture : null
-                antialiasingMode: appSettings.performance === "eco" ? SceneEnvironment.NoAA : appSettings.performance === "ultra" ? SceneEnvironment.SSAA : SceneEnvironment.MSAA
-                glowEnabled: appSettings.performance === "ultra" && appSettings.postGlowEnabled
+                antialiasingMode: appSettings.performance === "ultra" && !root.lowFpsMode ? SceneEnvironment.MSAA : SceneEnvironment.NoAA
+                glowEnabled: appSettings.performance === "ultra" && !root.lowFpsMode && appSettings.postGlowEnabled
                 glowBloom: 0.32
                 glowIntensity: appSettings.postGlowIntensity
                 glowStrength: 1.15
-                vignetteEnabled: appSettings.performance === "ultra" && appSettings.postVignetteEnabled
+                vignetteEnabled: appSettings.performance === "ultra" && !root.lowFpsMode && appSettings.postVignetteEnabled
                 vignetteStrength: appSettings.postVignetteStrength * 15.0
                 vignetteRadius: 0.38
                 vignetteColor: "#050812"
-                colorAdjustmentsEnabled: appSettings.performance !== "eco" && appSettings.postColorAdjustmentsEnabled
+                colorAdjustmentsEnabled: appSettings.performance === "ultra" && !root.lowFpsMode && appSettings.postColorAdjustmentsEnabled
                 adjustmentSaturation: 1.18
                 adjustmentContrast: 1.06
-                fxaaEnabled: appSettings.performance !== "eco"
+                fxaaEnabled: appSettings.performance === "ultra" && !root.lowFpsMode
             }
             Texture { id: environmentTexture; source: appSettings.environmentMapUrl }
             PerspectiveCamera {
@@ -391,14 +403,15 @@ ApplicationWindow {
             Texture { id: sceneTexture; source: appSettings.sceneTextureUrl }
             DirectionalLight {
                 eulerRotation.x: -35; eulerRotation.y: -25
-                brightness: 2.15 * appSettings.modelLightIntensity * appSettings.modelViewerSettings.environmentIntensity
+                brightness: 3.0 * appSettings.modelLightIntensity * appSettings.modelViewerSettings.environmentIntensity
                 castsShadow: root.isModelAssetScene(root.activeScene) && appSettings.performance === "ultra"
                 shadowFactor: appSettings.modelViewerSettings.shadowOpacity * 100
                 shadowMapQuality: Light.ShadowMapQualityLow
                 softShadowQuality: Light.PCF4
                 pcfFactor: 2.0
             }
-            PointLight { position: Qt.vector3d(-180, 160, 180); color: root.themeAccent; brightness: 72 * appSettings.modelLightIntensity * appSettings.modelViewerSettings.environmentIntensity }
+            PointLight { position: Qt.vector3d(-180, 160, 180); color: "#ffffff"; brightness: 105 * appSettings.modelLightIntensity * appSettings.modelViewerSettings.environmentIntensity }
+            PointLight { position: Qt.vector3d(150, -110, 110); color: root.themeAccent; brightness: 38 * appSettings.modelLightIntensity * appSettings.modelViewerSettings.environmentIntensity }
             PrincipledMaterial {
                 id: standardSphereMaterial
                 baseColor: root.activeScene === "Ocean" ? "#167ebc" : root.activeScene === "Planet" ? "#368c64" : appSettings.sceneColor
@@ -476,6 +489,7 @@ ApplicationWindow {
             ProceduralShowcase {
                 visible: root.isShowcaseModelScene(root.activeScene)
                 modelName: root.activeScene
+                lowQuality: root.lowFpsMode || appSettings.performance === "eco"
                 modelScale: appSettings.modelScale
                 rotationSpeed: appSettings.modelRotationSpeed
                 metalness: appSettings.sceneMetalness
@@ -567,12 +581,13 @@ ApplicationWindow {
             Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cylinder"; source: "#Cylinder"; scale: Qt.vector3d(1.55,1.8,1.55) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 17000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused } }
             Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cone"; source: "#Cone"; scale: Qt.vector3d(1.65,1.9,1.65) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 17000; loops: Animation.Infinite; running: !root.scenePaused } }
             Repeater3D {
-                model: appSettings.pixelModelMode ? 343 : 0
+                model: appSettings.pixelModelMode ? root.voxelDimension * root.voxelDimension * root.voxelDimension : 0
                 delegate: Model {
                     required property int index
-                    property real gx: (index % 7) - 3
-                    property real gy: (Math.floor(index / 7) % 7) - 3
-                    property real gz: Math.floor(index / 49) - 3
+                    property real voxelHalf: (root.voxelDimension - 1) * 0.5
+                    property real gx: (index % root.voxelDimension) - voxelHalf
+                    property real gy: (Math.floor(index / root.voxelDimension) % root.voxelDimension) - voxelHalf
+                    property real gz: Math.floor(index / (root.voxelDimension * root.voxelDimension)) - voxelHalf
                     property real radialXZ: Math.sqrt(gx*gx + gz*gz)
                     property real distance3D: Math.sqrt(gx*gx + gy*gy + gz*gz)
                     visible: root.activeScene === "Cube" ? true
@@ -585,13 +600,13 @@ ApplicationWindow {
                         : root.activeScene === "Asteroids" ? (index % 7 === 0 || index % 11 === 0) && distance3D > 1.8
                         : distance3D >= 2.25 && distance3D <= 3.25
                     source: "#Cube"
-                    position: Qt.vector3d(gx * 23, gy * 23, gz * 23)
+                    position: Qt.vector3d(gx * (root.voxelDimension === 5 ? 29 : 23), gy * (root.voxelDimension === 5 ? 29 : 23), gz * (root.voxelDimension === 5 ? 29 : 23))
                     scale: Qt.vector3d(0.14,0.14,0.14) * appSettings.modelScale
                     materials: PrincipledMaterial { baseColor: ((index + Math.floor(index / 7)) % 4 === 0) ? "#c7a6ff" : root.themeAccent; metalness: appSettings.sceneMetalness; roughness: appSettings.sceneRoughness; emissiveFactor: Qt.vector3d(0.08,0.12,0.24) }
                 }
             }
             Repeater3D {
-                model: root.activeScene === "Neuro Tunnel" && featureFlags.isEnabled("scene-neuro-tunnel") ? 22 : 0
+                model: root.activeScene === "Neuro Tunnel" && featureFlags.isEnabled("scene-neuro-tunnel") ? (root.lowFpsMode ? 12 : 22) : 0
                 delegate: Model {
                     required property int index
                     source: "#Cylinder"
@@ -603,7 +618,7 @@ ApplicationWindow {
                 }
             }
             Repeater3D {
-                model: root.activeScene === "Asteroids" && featureFlags.isEnabled("scene-asteroids") ? 42 : 0
+                model: root.activeScene === "Asteroids" && featureFlags.isEnabled("scene-asteroids") ? (root.lowFpsMode ? 18 : 42) : 0
                 delegate: Model {
                     required property int index
                     source: "#Sphere"
@@ -614,7 +629,7 @@ ApplicationWindow {
                 }
             }
             Repeater3D {
-                model: root.activeScene === "Particles" && featureFlags.isEnabled("scene-particles") ? 28 : 0
+                model: root.activeScene === "Particles" && featureFlags.isEnabled("scene-particles") ? (root.lowFpsMode ? 12 : 28) : 0
                 delegate: Model {
                     required property int index
                     source: "#Sphere"
@@ -780,7 +795,7 @@ ApplicationWindow {
             effects: appSettings.backgroundEffects
             opacity: appSettings.backgroundEffectsIntensity
             accent: root.themeAccent
-            motionEnabled: !root.scenePaused && root.visible && appSettings.performance !== "eco"
+            motionEnabled: !root.scenePaused && root.visible && appSettings.performance !== "eco" && !root.lowFpsMode
         }
         ColumnLayout {
             z: 4
