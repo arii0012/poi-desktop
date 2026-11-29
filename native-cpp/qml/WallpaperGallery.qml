@@ -204,7 +204,6 @@ Item {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 206
                                 property bool flipped: false
-                                property bool hovered: false
                                 Rectangle {
                                     id: card
                                     anchors.fill: parent
@@ -214,7 +213,7 @@ Item {
                                     border.color: root.selectedScene === modelData ? root.accent : root.borderColor
                                     clip: true
                                     transform: Rotation { origin.x: card.width/2; origin.y: card.height/2; axis.x: 0; axis.y: 1; axis.z: 0; angle: cardDelegate.flipped ? 180 : 0 }
-                                    Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+                                    scale: 1.0
                                     Rectangle { anchors.fill: parent; opacity: 0.18; gradient: Gradient { GradientStop { position: 0; color: root.colorFor(index) } GradientStop { position: 1; color: Qt.darker(root.panel, 1.10) } } }
                                     ColumnLayout {
                                         anchors.fill: parent; anchors.margins: 17; spacing: 9
@@ -242,9 +241,7 @@ Item {
                                     }
                                     MouseArea {
                                         anchors.fill: parent
-                                        hoverEnabled: true
-                                        onEntered: { cardDelegate.hovered = true; cardDelegate.flipped = false; card.scale = 1.008 }
-                                        onExited: { cardDelegate.hovered = false; card.scale = 1.0 }
+                                        hoverEnabled: false
                                         onClicked: {
                                             root.sceneChosen(modelData)
                                             root.appliedName = modelData
