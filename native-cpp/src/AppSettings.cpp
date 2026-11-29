@@ -25,6 +25,12 @@ AppSettings::AppSettings(QObject *parent) : QObject(parent), m_settings("Poidest
             m_settings.setValue(key, legacySettings.value(key));
         m_settings.sync();
     }
+    if (!m_settings.value("modelViewer/centeredPreviewV2", false).toBool()) {
+        m_settings.setValue("modelViewer/offsetY", 0.0);
+        m_settings.setValue("modelViewer/floating", false);
+        m_settings.setValue("modelViewer/centeredPreviewV2", true);
+        m_settings.sync();
+    }
     m_historyTimer.setSingleShot(true);
     m_historyTimer.setInterval(250);
     connect(&m_historyTimer, &QTimer::timeout, this, &AppSettings::captureHistory);
@@ -174,7 +180,7 @@ QVariantMap AppSettings::modelViewerSettings() const {
         {"environmentIntensity", m_settings.value("modelViewer/environmentIntensity", 1.8).toDouble()},
         {"autoRotateDelay", m_settings.value("modelViewer/autoRotateDelay", 4.1).toDouble()},
         {"shadowOpacity", m_settings.value("modelViewer/shadowOpacity", 0.7).toDouble()},
-        {"offsetY", m_settings.value("modelViewer/offsetY", 0.34).toDouble()},
+        {"offsetY", m_settings.value("modelViewer/offsetY", 0.0).toDouble()},
         {"exposure", m_settings.value("modelViewer/exposure", 2.0).toDouble()},
         {"autoRotateSpeed", m_settings.value("modelViewer/autoRotateSpeed", 0.3).toDouble()},
         {"autoRotate", m_settings.value("modelViewer/autoRotate", true).toBool()},
@@ -194,7 +200,7 @@ void AppSettings::setModelViewerSettings(const QVariantMap &values) {
         {"environmentIntensity", number("environmentIntensity", 1.8, 0.0, 4.0)},
         {"autoRotateDelay", number("autoRotateDelay", 4.1, 0.0, 30.0)},
         {"shadowOpacity", number("shadowOpacity", 0.7, 0.0, 1.0)},
-        {"offsetY", number("offsetY", 0.34, -2.0, 2.0)},
+        {"offsetY", number("offsetY", 0.0, -2.0, 2.0)},
         {"exposure", number("exposure", 2.0, 0.25, 4.0)},
         {"autoRotateSpeed", number("autoRotateSpeed", 0.3, 0.05, 2.0)},
         {"autoRotate", values.value("autoRotate", current.value("autoRotate", true)).toBool()},
