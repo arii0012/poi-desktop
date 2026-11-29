@@ -11,7 +11,11 @@ Node {
     property bool paused: false
     property bool lowQuality: false
     property var activeParts: partsFor(modelName)
-    property var renderParts: lowQuality ? activeParts.filter((part, index) => index % 3 !== 2) : activeParts
+    // Keep the main silhouette and only a small set of detail meshes on slow GPUs.
+    // The full model remains available when the frame-time monitor recovers.
+    property var renderParts: lowQuality
+        ? activeParts.filter((part, index) => index === 0 || index % 3 === 0)
+        : activeParts
     function modelCenter(parts) {
         if (!parts || parts.length === 0) return Qt.vector3d(0, 0, 0)
         var minX = 100000, minY = 100000, minZ = 100000
@@ -120,7 +124,6 @@ Node {
             source: modelData.shape
             position: Qt.vector3d(modelData.x * 62, modelData.y * 62, modelData.z * 62)
             scale: Qt.vector3d(modelData.sx, modelData.sy, modelData.sz) * root.modelScale * 0.9
-            eulerRotation: Qt.vector3d(0, root.paused ? 0 : root.rotationSpeed * 9, 0)
             materials: PrincipledMaterial {
                 baseColor: modelData.color
                 metalness: root.metalness
@@ -133,6 +136,6 @@ Node {
         from: 0; to: 360
         duration: Math.max(1000, 36000 / Math.max(0.1, root.rotationSpeed))
         loops: Animation.Infinite
-        running: !root.paused
+        running: !root.paused && !root.lowQuality
     }
 }
