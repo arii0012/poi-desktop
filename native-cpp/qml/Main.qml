@@ -1483,7 +1483,7 @@ ApplicationWindow {
                                 ColorPicker {
                                     visible: root.activePage === "color"
                                     Layout.fillWidth: true
-                                    Layout.preferredHeight: 238
+                                    Layout.preferredHeight: 350
                                     value: appSettings.sceneColor
                                     language: appSettings.language
                                     onColorPicked: function(selectedColor) { appSettings.sceneColor = selectedColor }
