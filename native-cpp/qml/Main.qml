@@ -245,14 +245,19 @@ ApplicationWindow {
             notificationManager.addNotification("error", root.tr("Ошибка операции с обоями", "Wallpaper operation failed"), reason)
         }
     }
-    FrameAnimation { id: renderFrameMeter; running: root.visible && root.visibility !== Window.Minimized && (root.activePage === "studio" || root.activePage === "models") }
+    // Measure the whole application, not just the 3D pages. The previous
+    // page-gated meter missed slowdowns in the animated QML background.
+    FrameAnimation {
+        id: renderFrameMeter
+        running: root.visible && root.visibility !== Window.Minimized
+    }
     Timer {
-        interval: 1800
+        interval: 900
         repeat: true
-        running: root.visible && root.visibility !== Window.Minimized && (root.activePage === "studio" || root.activePage === "models")
+        running: root.visible && root.visibility !== Window.Minimized
         onTriggered: {
-            if (root.previewFps > 0 && root.previewFps < 24) root.lowFpsMode = true
-            else if (root.previewFps > 34) root.lowFpsMode = false
+            if (root.previewFps > 0 && root.previewFps < 28) root.lowFpsMode = true
+            else if (root.previewFps > 42) root.lowFpsMode = false
         }
     }
     Shortcut {
