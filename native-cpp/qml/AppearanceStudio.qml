@@ -14,7 +14,30 @@ Item {
     property color panelFill: appSettings.cardStyle === "solid" ? Qt.lighter(root.surface, 1.08)
         : appSettings.cardStyle === "outline" ? Qt.rgba(root.surface.r, root.surface.g, root.surface.b, 0.12)
         : Qt.rgba(root.surface.r, root.surface.g, root.surface.b, appSettings.surfaceOpacity)
+    property real colorHue: 0.58
+    property real colorSaturation: 0.72
+    property real colorValue: 0.98
+    property color previewAccent: Qt.hsva(colorHue, colorSaturation, colorValue, 1)
     function tr(ru, en) { return language === "ru" ? ru : en }
+    function commitAccent() {
+        appSettings.accentColor = previewAccent
+        accentHex.text = previewAccent.toString().toUpperCase()
+    }
+    Component.onCompleted: {
+        colorHue = appSettings.accentColor.hsvHue
+        colorSaturation = appSettings.accentColor.hsvSaturation
+        colorValue = appSettings.accentColor.hsvValue
+        accentHex.text = appSettings.accentColor.toString().toUpperCase()
+    }
+    Connections {
+        target: appSettings
+        function onAppearanceChanged() {
+            root.colorHue = appSettings.accentColor.hsvHue
+            root.colorSaturation = appSettings.accentColor.hsvSaturation
+            root.colorValue = appSettings.accentColor.hsvValue
+            accentHex.text = appSettings.accentColor.toString().toUpperCase()
+        }
+    }
 
     Flickable {
         anchors.fill: parent
@@ -40,6 +63,7 @@ Item {
                 Rectangle {
                     Layout.preferredWidth: 150
                     Layout.preferredHeight: 112
+                    visible: root.width > 700
                     radius: root.themeRadius
                     color: appSettings.theme === "black-aura" ? Qt.darker(root.surface, 1.28) : root.panelFill
                     border.color: root.borderColor
@@ -103,7 +127,7 @@ Item {
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 236
+                Layout.preferredHeight: 450
                 radius: 18
                 color: root.surface
                 border.color: root.borderColor
@@ -133,40 +157,105 @@ Item {
                                 Layout.fillWidth: true; height: 34; radius: 10
                                 color: appSettings.theme === modelData.id ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.2) : "#17243a"
                                 border.width: appSettings.theme === modelData.id ? 2 : 1
-                                border.color: appSettings.theme === modelData.id ? root.accent : "#30435e"
-                                Row {
-                                    anchors.centerIn: parent; spacing: 6
-                                    Rectangle { width: 9; height: 9; radius: 5; color: modelData.color; anchors.verticalCenter: parent.verticalCenter }
-                                    Text { text: modelData.name; color: "#e8effb"; font.pixelSize: 9; anchors.verticalCenter: parent.verticalCenter }
-                                }
+                                border.color: appSettings.theme === modelData.id ? root.accent : root.borderColor
+                                Text { anchors.centerIn: parent; text: modelData.name; color: "#e8effb"; font.pixelSize: 10; font.bold: appSettings.theme === modelData.id }
                                 MouseArea { anchors.fill: parent; onClicked: {
                                     appSettings.theme = modelData.id
                                     appSettings.accentColor = modelData.color
                                     appSettings.cardStyle = modelData.id === "black-aura" ? "solid" : "glass"
-                                    if (modelData.id === "black-aura") {
-                                        appSettings.surfaceOpacity = 0.96
-                                        appSettings.cornerRadius = 12
-                                        appSettings.navigationStyle = "gooey"
-                                        appSettings.uiDensity = "compact"
-                                    } else if (modelData.id === "liquid-glass") {
-                                        appSettings.surfaceOpacity = 0.80
-                                        appSettings.cornerRadius = 24
-                                        appSettings.navigationStyle = "glass"
-                                        appSettings.uiDensity = "comfortable"
-                                    }
+                                    appSettings.surfaceOpacity = modelData.id === "liquid-glass" ? 0.82 : modelData.id === "black-aura" ? 0.96 : 0.90
+                                    appSettings.cornerRadius = modelData.id === "liquid-glass" ? 24 : modelData.id === "black-aura" ? 12 : 18
+                                    appSettings.navigationStyle = modelData.id === "black-aura" ? "gooey" : "glass"
+                                    appSettings.uiDensity = modelData.id === "black-aura" ? "compact" : "comfortable"
                                 } }
                             }
                         }
                     }
+                    Text { text: root.tr("СВОЙ ЦВЕТ АКЦЕНТА", "CUSTOM ACCENT COLOR"); color: "#dce7f8"; font.pixelSize: 10; font.bold: true }
                     RowLayout {
                         Layout.fillWidth: true
-                        Text { text: root.tr("Цвет акцента", "Accent color"); color: "#dce7f8"; font.pixelSize: 11 }
-                        Item { Layout.fillWidth: true }
+                        spacing: 14
                         Rectangle {
-                            width: 34; height: 28; radius: 9; color: appSettings.accentColor; border.color: "#dce7f8"
-                            MouseArea { anchors.fill: parent; onClicked: appSettings.chooseAccentColor() }
+                            Layout.preferredWidth: 250
+                            Layout.preferredHeight: 126
+                            radius: 12
+                            clip: true
+                            color: root.previewAccent
+                            Rectangle {
+                                anchors.fill: parent
+                                gradient: Gradient {
+                                    GradientStop { position: 0; color: "#ffffff" }
+                                    GradientStop { position: 1; color: Qt.rgba(1,1,1,0) }
+                                }
+                            }
+                            Rectangle {
+                                anchors.fill: parent
+                                gradient: Gradient {
+                                    GradientStop { position: 0; color: Qt.rgba(0,0,0,0) }
+                                    GradientStop { position: 1; color: "#000000" }
+                                }
+                            }
+                            Rectangle {
+                                x: root.colorSaturation * (parent.width - width) - width / 2
+                                y: (1 - root.colorValue) * (parent.height - height) - height / 2
+                                width: 14; height: 14; radius: 7
+                                color: "transparent"; border.width: 2; border.color: "white"
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onPositionChanged: function(mouse) {
+                                    root.colorSaturation = Math.max(0, Math.min(1, mouse.x / width))
+                                    root.colorValue = 1 - Math.max(0, Math.min(1, mouse.y / height))
+                                }
+                                onPressed: function(mouse) {
+                                    root.colorSaturation = Math.max(0, Math.min(1, mouse.x / width))
+                                    root.colorValue = 1 - Math.max(0, Math.min(1, mouse.y / height))
+                                }
+                                onReleased: root.commitAccent()
+                            }
                         }
-                        Button { text: root.tr("Выбрать цвет…", "Choose color…"); onClicked: appSettings.chooseAccentColor() }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Text { text: root.tr("Оттенок", "Hue"); color: "#a9bad1"; font.pixelSize: 10 }
+                            Rectangle {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 20
+                                radius: 10
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: "#ff0000" }
+                                    GradientStop { position: 0.17; color: "#ffff00" }
+                                    GradientStop { position: 0.33; color: "#00ff00" }
+                                    GradientStop { position: 0.50; color: "#00ffff" }
+                                    GradientStop { position: 0.67; color: "#0000ff" }
+                                    GradientStop { position: 0.83; color: "#ff00ff" }
+                                    GradientStop { position: 1.0; color: "#ff0000" }
+                                }
+                                Rectangle { x: root.colorHue * (parent.width - width); y: -3; width: 8; height: 26; radius: 4; color: "white"; border.color: "#17243a"; border.width: 1 }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onPositionChanged: function(mouse) { root.colorHue = Math.max(0, Math.min(1, mouse.x / width)) }
+                                    onPressed: function(mouse) { root.colorHue = Math.max(0, Math.min(1, mouse.x / width)) }
+                                    onReleased: root.commitAccent()
+                                }
+                            }
+                            TextField {
+                                id: accentHex
+                                Layout.fillWidth: true
+                                placeholderText: "#70D9FF"
+                                color: "#edf4ff"
+                                selectByMouse: true
+                                onAccepted: {
+                                    const parsed = Qt.color(text)
+                                    if (parsed.a > 0) appSettings.accentColor = parsed
+                                }
+                            }
+                            Button {
+                                Layout.fillWidth: true
+                                text: root.tr("Применить цвет", "Apply color")
+                                onClicked: root.commitAccent()
+                            }
+                        }
                     }
                 }
             }
@@ -196,7 +285,7 @@ Item {
                                 radius: 10
                                 color: appSettings.uiDensity === modelData.id ? Qt.rgba(root.accent.r,root.accent.g,root.accent.b,0.2) : "#17243a"
                                 border.width: appSettings.uiDensity === modelData.id ? 2 : 1
-                                border.color: appSettings.uiDensity === modelData.id ? root.accent : "#30435e"
+                                border.color: appSettings.uiDensity === modelData.id ? root.accent : root.borderColor
                                 Column {
                                     anchors.centerIn: parent; spacing: 2
                                     Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.language === "ru" ? modelData.ru : modelData.en; color: "#edf3ff"; font.pixelSize: 10; font.bold: true }
@@ -233,7 +322,7 @@ Item {
                                 radius: 11
                                 color: appSettings.cardStyle === modelData.id ? Qt.rgba(root.accent.r,root.accent.g,root.accent.b,0.2) : "#17243a"
                                 border.width: appSettings.cardStyle === modelData.id ? 2 : 1
-                                border.color: appSettings.cardStyle === modelData.id ? root.accent : "#30435e"
+                                border.color: appSettings.cardStyle === modelData.id ? root.accent : root.borderColor
                                 Column {
                                     anchors.centerIn: parent; spacing: 2
                                     Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.language === "ru" ? modelData.ru : modelData.en; color: "#edf3ff"; font.pixelSize: 10; font.bold: true }
@@ -264,7 +353,7 @@ Item {
                                 required property var modelData
                                 Layout.fillWidth: true; Layout.preferredHeight: 34; radius: 12
                                 color: appSettings.navigationStyle === modelData.id ? Qt.rgba(root.accent.r,root.accent.g,root.accent.b,0.25) : "#17243a"
-                                border.color: appSettings.navigationStyle === modelData.id ? root.accent : "#30435e"
+                                border.color: appSettings.navigationStyle === modelData.id ? root.accent : root.borderColor
                                 Text { anchors.centerIn: parent; text: modelData.label; color: "#edf3ff"; font.pixelSize: 10; font.bold: appSettings.navigationStyle === modelData.id }
                                 MouseArea { anchors.fill: parent; onClicked: appSettings.navigationStyle = modelData.id }
                             }
