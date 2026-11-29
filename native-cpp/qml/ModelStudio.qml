@@ -16,7 +16,7 @@ Item {
     property string importedError: ""
     property string modelSearch: ""
     property string categoryFilter: "All"
-    property var models: ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa", "Armchair", "Coffee Table", "Desk Lamp", "Indoor Plant", "Bookshelf", "Floor Speaker", "Bar Stool", "Vase", "Imported Model", "Planet", "Ocean", "Black Hole", "Neuro Tunnel", "Asteroids", "Particles"]
+    property var models: ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa", "Armchair", "Coffee Table", "Desk Lamp", "Indoor Plant", "Bookshelf", "Floor Speaker", "Bar Stool", "Vase", "Imported Model", "Planet", "Ocean", "Black Hole", "Neuro Tunnel", "Asteroids", "Particles", "Gaming PC", "Retro Console", "Laptop", "Tablet", "Smartphone", "Mechanical Keyboard", "Studio Monitor", "Headphones", "Camera", "Drone", "Refrigerator", "Microwave", "Coffee Machine", "Desk Fan", "Robot Vacuum", "Washing Machine", "Smart Speaker", "Projector", "Game Controller", "VR Headset", "Modern Desk", "Office Chair", "Bookshelf XL", "Bed", "Wardrobe", "Dining Table", "Dining Chair", "Floor Lamp", "Wall Clock", "Sofa XL", "Plant Pot", "Table Vase", "Desk Organizer", "Pendant Light", "Fish Tank", "Skateboard", "Bicycle", "Sports Car", "Rocket", "Satellite", "Robot Character", "Astronaut", "Alien", "Knight", "Cute Monster", "Voxel Hero", "Training Dummy", "Crystal", "Mini Planet", "Portal"]
     signal modelSelected(string modelName)
     signal resetViewRequested()
     function tr(ru, en) { return language === "ru" ? ru : en }
@@ -53,12 +53,15 @@ Item {
     }
     function categoryFor(name) {
         const groups = {
-            "Electronics": ["Gaming PC","Retro Console","Laptop","Tablet","Smartphone","Mechanical Keyboard","Studio Monitor","Headphones","Camera","Drone","Refrigerator","Microwave","Coffee Machine","Desk Fan","Robot Vacuum","Washing Machine","Smart Speaker","Projector","Game Controller","VR Headset"],
-            "Furniture": ["Modern Desk","Office Chair","Bookshelf XL","Bed","Wardrobe","Dining Table","Dining Chair","Floor Lamp","Wall Clock","Sofa XL"],
-            "Decor": ["Plant Pot","Table Vase","Desk Organizer","Pendant Light","Fish Tank"],
+            "Primitives": ["PBR Sphere","Cube","Torus","Cylinder","Cone"],
+            "Electronics": ["Gaming PC","Retro Console","Laptop","Tablet","Smartphone","Mechanical Keyboard","Studio Monitor","Headphones","Camera","Drone","Refrigerator","Microwave","Coffee Machine","Desk Fan","Robot Vacuum","Washing Machine","Smart Speaker","Projector","Game Controller","VR Headset","Floor Speaker"],
+            "Furniture": ["Sofa","Armchair","Coffee Table","Bookshelf","Bar Stool","Modern Desk","Office Chair","Bookshelf XL","Bed","Wardrobe","Dining Table","Dining Chair","Sofa XL"],
+            "Decor": ["Desk Lamp","Indoor Plant","Vase","Plant Pot","Table Vase","Desk Organizer","Pendant Light","Fish Tank","Floor Lamp","Wall Clock"],
             "Transport": ["Skateboard","Bicycle","Sports Car","Rocket","Satellite"],
             "Characters": ["Robot Character","Astronaut","Alien","Knight","Cute Monster","Voxel Hero","Training Dummy"],
-            "Fantasy": ["Crystal","Mini Planet","Portal"]
+            "Fantasy": ["Crystal","Mini Planet","Portal"],
+            "Scenes": ["Planet","Ocean","Black Hole","Neuro Tunnel","Asteroids","Particles"],
+            "Imported": ["Imported Model"]
         }
         for (const key in groups) if (groups[key].indexOf(name) >= 0) return key
         return "Other"
@@ -99,7 +102,7 @@ Item {
             }
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 204
+                Layout.preferredHeight: 246
                 radius: root.themeRadius
                 color: root.surface
                 border.color: root.borderColor
@@ -118,12 +121,16 @@ Item {
                             Layout.fillWidth: true
                             model: [
                                 { value: "All", label: root.tr("Все категории", "All categories") },
+                                { value: "Primitives", label: root.tr("Примитивы", "Primitives") },
                                 { value: "Electronics", label: root.tr("Техника", "Electronics") },
                                 { value: "Furniture", label: root.tr("Мебель", "Furniture") },
                                 { value: "Decor", label: root.tr("Декор", "Decor") },
                                 { value: "Transport", label: root.tr("Транспорт", "Transport") },
                                 { value: "Characters", label: root.tr("Персонажи", "Characters") },
-                                { value: "Fantasy", label: root.tr("Фантастика", "Fantasy") }
+                                { value: "Fantasy", label: root.tr("Фантастика", "Fantasy") },
+                                { value: "Scenes", label: root.tr("Сцены", "Scenes") },
+                                { value: "Imported", label: root.tr("Импорт", "Imported") },
+                                { value: "Other", label: root.tr("Другое", "Other") }
                             ]
                             textRole: "label"
                             onActivated: function(index) { root.categoryFilter = model[index].value }
