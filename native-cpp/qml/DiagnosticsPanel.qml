@@ -81,7 +81,7 @@ Item {
                     Text { text: root.statusText; color: "#78d9ae"; font.pixelSize: 9 }
                 }
                 Text { Layout.fillWidth: true; text: appSettings.logFilePath(); color: "#91a3bd"; font.pixelSize: 9; wrapMode: Text.WrapAnywhere }
-                TextArea {
+                PoidesterTextArea {
                     id: logView
                     Layout.fillWidth: true
                     Layout.fillHeight: true

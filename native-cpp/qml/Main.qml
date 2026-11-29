@@ -1495,7 +1495,7 @@ ApplicationWindow {
                                         onClicked:shaderSourceEditor.text = "void MAIN()\n{\n    float bands = 0.5 + 0.5 * sin(UV0.x * 24.0 + UV0.y * 15.0);\n    vec3 spectrum = 0.5 + 0.5 * cos(vec3(0.0, 2.1, 4.2) + bands * 5.0);\n    BASE_COLOR = vec4(spectrum, 1.0);\n    EMISSIVE_COLOR = spectrum * 0.24;\n}"
                                     }
                                 }
-                                TextArea {
+                                PoidesterTextArea {
                                     id: shaderSourceEditor
                                     visible:root.activePage === "shader"
                                     Layout.fillWidth:true

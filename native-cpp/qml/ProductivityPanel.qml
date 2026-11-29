@@ -90,7 +90,7 @@ Item {
                         Item { Layout.fillWidth: true }
                         Text { text: root.tr("Автосохранение", "Autosaved"); color: "#78d9ae"; font.pixelSize: 9 }
                     }
-                    TextArea {
+                    PoidesterTextArea {
                         id: notes
                         Layout.fillWidth: true; Layout.fillHeight: true
                         text: productivityManager.notes
