@@ -513,6 +513,9 @@ ApplicationWindow {
                 visible: root.isShowcaseModelScene(root.activeScene)
                 modelName: root.activeScene
                 lowQuality: root.lowFpsMode || appSettings.performance === "eco"
+                offsetX: appSettings.modelViewerSettings.offsetX
+                offsetY: appSettings.modelViewerSettings.offsetY
+                offsetZ: appSettings.modelViewerSettings.offsetZ
                 modelScale: appSettings.modelScale
                 rotationSpeed: appSettings.modelRotationSpeed
                 metalness: appSettings.sceneMetalness
@@ -542,10 +545,12 @@ ApplicationWindow {
                 property real fitScale: modelExtent > 0.001 ? 180 / modelExtent : 1
                 property real floatPhase: 0
                 position: Qt.vector3d(
-                    -(bounds.maximum.x + bounds.minimum.x) * 0.5 * fitScale,
+                    appSettings.modelViewerSettings.offsetX * 100
+                        - (bounds.maximum.x + bounds.minimum.x) * 0.5 * fitScale,
                     appSettings.modelViewerSettings.offsetY * 100 + floatPhase * 6
                         - (bounds.maximum.y + bounds.minimum.y) * 0.5 * fitScale,
-                    -(bounds.maximum.z + bounds.minimum.z) * 0.5 * fitScale)
+                    appSettings.modelViewerSettings.offsetZ * 100
+                        - (bounds.maximum.z + bounds.minimum.z) * 0.5 * fitScale)
                 scale: Qt.vector3d(1,1,1) * fitScale * appSettings.modelScale
                 NumberAnimation on eulerRotation.y {
                     from: 0; to: 360
@@ -565,7 +570,7 @@ ApplicationWindow {
             Model {
                 visible: root.isModelAssetScene(root.activeScene)
                 source: "#Rectangle"
-                position: Qt.vector3d(0,
+                position: Qt.vector3d(appSettings.modelViewerSettings.offsetX * 100,
                     appSettings.modelViewerSettings.offsetY * 100
                     + (importedModel.bounds.minimum.y
                        - (importedModel.bounds.maximum.y + importedModel.bounds.minimum.y) * 0.5)
@@ -584,7 +589,7 @@ ApplicationWindow {
                 id: importedModelContactShadow
                 visible: root.isModelAssetScene(root.activeScene) && appSettings.modelViewerSettings.shadowOpacity > 0
                 source: "#Cylinder"
-                position: Qt.vector3d(0,
+                position: Qt.vector3d(appSettings.modelViewerSettings.offsetX * 100,
                     appSettings.modelViewerSettings.offsetY * 100
                     + (importedModel.bounds.minimum.y
                        - (importedModel.bounds.maximum.y + importedModel.bounds.minimum.y) * 0.5)
