@@ -448,8 +448,8 @@ ApplicationWindow {
                 source: "#Sphere"; visible: !appSettings.pixelModelMode && (root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean")
                 scale: (root.activeScene === "Ocean" ? Qt.vector3d(2.2, 0.18, 2.2) : root.activeScene === "Planet" ? Qt.vector3d(1.7, 1.7, 1.7) : Qt.vector3d(1.82, 1.82, 1.82)) * appSettings.modelScale * (1.0 + audioReactive.average * 0.25)
                 materials: [shaderCompiler.hasAppliedShader ? customSphereMaterial : standardSphereMaterial]
-                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused }
-                NumberAnimation on position.y { from:-9; to:9; duration:6800; loops:Animation.Infinite; running:!root.scenePaused; easing.type:Easing.InOutSine }
+                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 30000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused && !root.lowFpsMode }
+                NumberAnimation on position.y { from:-9; to:9; duration:6800; loops:Animation.Infinite; running: !root.scenePaused && !root.lowFpsMode; easing.type:Easing.InOutSine }
             }
             Model {
                 source: "#Sphere"; visible: !appSettings.pixelModelMode && root.activeScene === "PBR Sphere"; scale: Qt.vector3d(1.58,1.58,1.58)
@@ -467,7 +467,7 @@ ApplicationWindow {
                     metalness: 0.35
                     roughness: 0.22
                 }
-                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 26000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused }
+                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 26000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused && !root.lowFpsMode }
             }
             Model {
                 visible: root.activeScene === "PBR Sphere" || root.activeScene === "Planet" || root.activeScene === "Ocean"
@@ -481,7 +481,7 @@ ApplicationWindow {
                     metalness: 0.25
                     roughness: 0.18
                 }
-                NumberAnimation on eulerRotation.z { from: -24; to: 336; duration: 34000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused }
+                NumberAnimation on eulerRotation.z { from: -24; to: 336; duration: 34000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused && !root.lowFpsMode }
             }
             Model {
                 visible: !appSettings.pixelModelMode && root.activeScene === "Black Hole"
@@ -492,7 +492,7 @@ ApplicationWindow {
                 visible: !appSettings.pixelModelMode && root.activeScene === "Black Hole"
                 source: "#Sphere"; scale: Qt.vector3d(1.9,0.10,1.9); eulerRotation.x: 18
                 materials: PrincipledMaterial { baseColor: "#d16bff"; emissiveFactor: Qt.vector3d(0.8,0.08,1.0); metalness: 0.7; roughness: 0.18 }
-                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 9000; loops: Animation.Infinite; running: !root.scenePaused }
+                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 9000; loops: Animation.Infinite; running: !root.scenePaused && !root.lowFpsMode }
             }
             Model {
                 visible: !appSettings.pixelModelMode && root.activeScene === "Planet"
@@ -500,7 +500,7 @@ ApplicationWindow {
                 position: Qt.vector3d(145, 75, -15)
                 scale: Qt.vector3d(0.24, 0.24, 0.24)
                 materials: PrincipledMaterial { baseColor: "#c5d4e8"; metalness: 0.08; roughness: 0.82 }
-                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 14000; loops: Animation.Infinite; running: !root.scenePaused }
+                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 14000; loops: Animation.Infinite; running: !root.scenePaused && !root.lowFpsMode }
             }
 
 
@@ -546,13 +546,13 @@ ApplicationWindow {
                     from: 0; to: 360
                     duration: 36000 / appSettings.modelViewerSettings.autoRotateSpeed
                     loops: Animation.Infinite
-                    running: !root.scenePaused && appSettings.modelViewerSettings.autoRotate && root.autoRotationReady
+                    running: !root.scenePaused && !root.lowFpsMode && appSettings.modelViewerSettings.autoRotate && root.autoRotationReady
                 }
                 NumberAnimation on floatPhase {
                     from: -1; to: 1; duration: 3600
                     loops: Animation.Infinite
                     easing.type: Easing.InOutSine
-                    running: !root.scenePaused && appSettings.modelViewerSettings.floating
+                    running: !root.scenePaused && !root.lowFpsMode && appSettings.modelViewerSettings.floating
                 }
             }
 
@@ -594,10 +594,10 @@ ApplicationWindow {
                     cullMode: PrincipledMaterial.NoCulling
                 }
             }
-            Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cube"; source: "#Cube"; scale: Qt.vector3d(1.55,1.55,1.55) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 18000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused } }
-            Model { visible: !appSettings.pixelModelMode && root.activeScene === "Torus"; source: "#Torus"; scale: Qt.vector3d(2.05,2.05,2.05) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 15000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused } }
-            Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cylinder"; source: "#Cylinder"; scale: Qt.vector3d(1.55,1.8,1.55) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 17000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused } }
-            Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cone"; source: "#Cone"; scale: Qt.vector3d(1.65,1.9,1.65) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 17000; loops: Animation.Infinite; running: !root.scenePaused } }
+            Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cube"; source: "#Cube"; scale: Qt.vector3d(1.55,1.55,1.55) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 18000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused && !root.lowFpsMode } }
+            Model { visible: !appSettings.pixelModelMode && root.activeScene === "Torus"; source: "#Torus"; scale: Qt.vector3d(2.05,2.05,2.05) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 15000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused && !root.lowFpsMode } }
+            Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cylinder"; source: "#Cylinder"; scale: Qt.vector3d(1.55,1.8,1.55) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 17000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: !root.scenePaused && !root.lowFpsMode } }
+            Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cone"; source: "#Cone"; scale: Qt.vector3d(1.65,1.9,1.65) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 17000; loops: Animation.Infinite; running: !root.scenePaused && !root.lowFpsMode } }
             Repeater3D {
                 model: appSettings.pixelModelMode ? root.voxelDimension * root.voxelDimension * root.voxelDimension : 0
                 delegate: Model {
@@ -632,7 +632,7 @@ ApplicationWindow {
                     scale: Qt.vector3d(1.35 + index * 0.045, 0.025, 1.35 + index * 0.045)
                     eulerRotation: Qt.vector3d(0, 0, index * 11)
                     materials: PrincipledMaterial { baseColor: index % 2 === 0 ? "#47d9ff" : "#c46bff"; emissiveFactor: Qt.vector3d(0.12, 0.35, 0.65); metalness: 0.55; roughness: 0.24 }
-                    NumberAnimation on eulerRotation.z { from: index * 11; to: index * 11 + 360; duration: 5200 + index * 170; loops: Animation.Infinite; running: !root.scenePaused }
+                    NumberAnimation on eulerRotation.z { from: index * 11; to: index * 11 + 360; duration: 5200 + index * 170; loops: Animation.Infinite; running: !root.scenePaused && !root.lowFpsMode }
                 }
             }
             Repeater3D {
@@ -643,7 +643,7 @@ ApplicationWindow {
                     position: Qt.vector3d(Math.sin(index * 2.399) * (125 + (index % 5) * 13), Math.cos(index * 1.71) * (95 + (index % 7) * 9), Math.sin(index * 0.83) * 125)
                     scale: Qt.vector3d(0.08 + (index % 4) * 0.025, 0.08 + (index % 3) * 0.03, 0.08 + (index % 5) * 0.018)
                     materials: PrincipledMaterial { baseColor: index % 3 === 0 ? "#9aa7bb" : "#6e7890"; roughness: 0.92 }
-                    NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 6000 + index * 310; loops: Animation.Infinite; running: !root.scenePaused }
+                    NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 6000 + index * 310; loops: Animation.Infinite; running: !root.scenePaused && !root.lowFpsMode }
                 }
             }
             Repeater3D {
@@ -705,7 +705,7 @@ ApplicationWindow {
             opacity: 0.28
             SequentialAnimation on opacity {
                 loops: Animation.Infinite
-                running: !root.scenePaused
+                running: !root.scenePaused && !root.lowFpsMode
                 NumberAnimation { to:0.38; duration:5200; easing.type:Easing.InOutSine }
                 NumberAnimation { to:0.18; duration:5200; easing.type:Easing.InOutSine }
             }
@@ -731,7 +731,7 @@ ApplicationWindow {
                     to: root.height + 70
                     duration: 850 + (index % 8) * 115
                     loops: Animation.Infinite
-                    running: !root.scenePaused
+                    running: !root.scenePaused && !root.lowFpsMode
                 }
             }
         }
@@ -746,13 +746,13 @@ ApplicationWindow {
                 color: "#e5f4ff"
                 opacity: 0.72
                 rotation: 12
-                NumberAnimation on rotation { from:8; to:16; duration:3200+(index%5)*360; loops:Animation.Infinite; running:!root.scenePaused; easing.type:Easing.InOutSine }
+                NumberAnimation on rotation { from:8; to:16; duration:3200+(index%5)*360; loops:Animation.Infinite; running: !root.scenePaused && !root.lowFpsMode; easing.type:Easing.InOutSine }
                 NumberAnimation on y {
                     from: -35
                     to: root.height + 35
                     duration: 4200 + (index % 7) * 550
                     loops: Animation.Infinite
-                    running: !root.scenePaused
+                    running: !root.scenePaused && !root.lowFpsMode
                 }
             }
         }
@@ -800,7 +800,7 @@ ApplicationWindow {
                     opacity: appSettings.postGlitchIntensity * 0.22
                     SequentialAnimation on x {
                         loops: Animation.Infinite
-                        running: !root.scenePaused
+                        running: !root.scenePaused && !root.lowFpsMode
                         NumberAnimation { to: root.width * 0.58; duration: 90 + index * 45 }
                         NumberAnimation { to: root.width * 0.08; duration: 65 + index * 55 }
                     }
