@@ -329,7 +329,7 @@ Item {
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 790
+                Layout.preferredHeight: 850
                 radius: root.themeRadius; color: root.surface; border.color: root.borderColor
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 16; spacing: 9
