@@ -127,7 +127,7 @@ Item {
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 478
+                Layout.preferredHeight: width > 560 ? 478 : 620
                 radius: 18
                 color: root.surface
                 border.color: root.borderColor
