@@ -12,6 +12,7 @@ Item {
         : appSettings.theme === "black-aura" ? Math.max(10, appSettings.cornerRadius * 0.78)
         : appSettings.cornerRadius
     property string modelType: "PBR Sphere"
+    property real cameraDistance: 430
     property string importedStatus: "empty"
     property string importedError: ""
     property string modelSearch: ""
@@ -19,6 +20,7 @@ Item {
     property var models: ["PBR Sphere", "Cube", "Torus", "Cylinder", "Cone", "Sofa", "Armchair", "Coffee Table", "Desk Lamp", "Indoor Plant", "Bookshelf", "Floor Speaker", "Bar Stool", "Vase", "Imported Model", "Planet", "Ocean", "Black Hole", "Neuro Tunnel", "Asteroids", "Particles", "Gaming PC", "Retro Console", "Laptop", "Tablet", "Smartphone", "Mechanical Keyboard", "Studio Monitor", "Headphones", "Camera", "Drone", "Refrigerator", "Microwave", "Coffee Machine", "Desk Fan", "Robot Vacuum", "Washing Machine", "Smart Speaker", "Projector", "Game Controller", "VR Headset", "Modern Desk", "Office Chair", "Bookshelf XL", "Bed", "Wardrobe", "Dining Table", "Dining Chair", "Floor Lamp", "Wall Clock", "Sofa XL", "Plant Pot", "Table Vase", "Desk Organizer", "Pendant Light", "Fish Tank", "Skateboard", "Bicycle", "Sports Car", "Rocket", "Satellite", "Robot Character", "Astronaut", "Alien", "Knight", "Cute Monster", "Voxel Hero", "Training Dummy", "Crystal", "Mini Planet", "Portal"]
     signal modelSelected(string modelName)
     signal resetViewRequested()
+    signal cameraDistanceRequested(real distance)
     function tr(ru, en) { return language === "ru" ? ru : en }
     function modelLabel(name) {
         if (language !== "ru") return name
@@ -335,7 +337,19 @@ Item {
                         Layout.fillWidth: true
                         Text { text: root.tr("КАМЕРА И ОКРУЖЕНИЕ", "CAMERA & ENVIRONMENT"); color: "#eaf1ff"; font.pixelSize: 11; font.bold: true }
                         Item { Layout.fillWidth: true }
-                        Button { text: root.tr("Сбросить", "Reset"); onClicked: { root.resetViewer(); root.resetViewRequested() } }
+                        Button { text: root.tr("В центр", "Center & fit"); onClicked: { root.resetViewer(); root.cameraDistanceRequested(430); root.resetViewRequested() } }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("Дистанция камеры", "Camera distance"); color: "#cbd8eb"; font.pixelSize: 10 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: Math.round(root.cameraDistance) + " u"; color: root.accent; font.pixelSize: 10 }
+                    }
+                    Slider {
+                        Layout.fillWidth: true
+                        from: 240; to: 760; stepSize: 5
+                        value: root.cameraDistance
+                        onMoved: root.cameraDistanceRequested(value)
                     }
                     RowLayout {
                         Layout.fillWidth: true
