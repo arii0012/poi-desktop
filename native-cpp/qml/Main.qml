@@ -574,7 +574,7 @@ ApplicationWindow {
                     appSettings.modelViewerSettings.offsetY * 100
                     + (importedModel.bounds.minimum.y
                        - (importedModel.bounds.maximum.y + importedModel.bounds.minimum.y) * 0.5)
-                      * importedModel.fitScale - 5, 0)
+                      * importedModel.fitScale - 5, appSettings.modelViewerSettings.offsetZ * 100)
                 eulerRotation.x: -90
                 scale: Qt.vector3d(4.0, 4.0, 4.0)
                 receivesShadows: true
@@ -593,7 +593,7 @@ ApplicationWindow {
                     appSettings.modelViewerSettings.offsetY * 100
                     + (importedModel.bounds.minimum.y
                        - (importedModel.bounds.maximum.y + importedModel.bounds.minimum.y) * 0.5)
-                      * importedModel.fitScale - 4, 0)
+                      * importedModel.fitScale - 4, appSettings.modelViewerSettings.offsetZ * 100)
                 scale: Qt.vector3d(importedModel.modelExtent > 0.001 ? importedModel.fitScale * importedModel.modelExtent * 0.0062 : 1.25,
                                    0.006,
                                    importedModel.modelExtent > 0.001 ? importedModel.fitScale * importedModel.modelExtent * 0.0062 : 1.25) * appSettings.modelScale
