@@ -151,6 +151,7 @@ Item {
                 contentHeight: content.implicitHeight
                 clip: true
                 ScrollBar.vertical: PoidesterScrollBar { }
+                ScrollBar.vertical: PoidesterScrollBar { }
                 ColumnLayout {
                     id: content
                     width: scroll.width
@@ -301,7 +302,7 @@ Item {
                                             successTimer.restart()
                                         }
                                     }
-                                    ToolButton {
+                                    PoidesterToolButton {
                                         anchors.left: parent.left
                                         anchors.top: parent.top
                                         anchors.margins: 8
@@ -310,7 +311,7 @@ Item {
                                         palette.buttonText: appSettings.favoriteScenes.indexOf(modelData) >= 0 ? root.accent : "#c5d3e7"
                                         onClicked: appSettings.toggleFavoriteScene(modelData)
                                     }
-                                    ToolButton {
+                                    PoidesterToolButton {
                                         anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8
                                         text: "i"; z: 2
                                         onClicked: cardDelegate.flipped = !cardDelegate.flipped

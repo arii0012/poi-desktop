@@ -122,6 +122,7 @@ Item {
                         Layout.fillWidth: true; Layout.fillHeight: true
                         clip: true; spacing: 6
                         ScrollBar.vertical: PoidesterScrollBar { }
+                        ScrollBar.vertical: PoidesterPoidesterScrollBar { }
                         model: productivityManager.tasks
                         delegate: Rectangle {
                             required property int index
@@ -132,7 +133,7 @@ Item {
                                 anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 7; spacing: 7
                                 PoidesterCheckBox { checked: modelData.done; onToggled: productivityManager.setTaskDone(index, checked) }
                                 Text { Layout.fillWidth: true; text: modelData.title; color: modelData.done ? root.mutedColor : root.textColor; font.pixelSize: 11; elide: Text.ElideRight; font.strikeout: modelData.done }
-                                ToolButton { text: "×"; onClicked: productivityManager.removeTask(index) }
+                                PoidesterToolButton { text: "×"; onClicked: productivityManager.removeTask(index) }
                             }
                         }
                     }

@@ -3,6 +3,8 @@
 #include <QQmlContext>
 #include <QQuickWindow>
 #include <QQuickStyle>
+#include <QPalette>
+#include <QStyleFactory>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -64,6 +66,20 @@ int main(int argc, char *argv[]) {
     // All visible controls are then painted by poidester's own QML components.
     QQuickStyle::setStyle(QStringLiteral("Basic"));
     QApplication app(argc, argv);
+    app.setStyle(QStyleFactory::create(QStringLiteral("Fusion")));
+    QPalette dialogPalette;
+    dialogPalette.setColor(QPalette::Window, QColor(QStringLiteral("#111b2d")));
+    dialogPalette.setColor(QPalette::WindowText, QColor(QStringLiteral("#eaf1ff")));
+    dialogPalette.setColor(QPalette::Base, QColor(QStringLiteral("#0c1627")));
+    dialogPalette.setColor(QPalette::AlternateBase, QColor(QStringLiteral("#17243a")));
+    dialogPalette.setColor(QPalette::Text, QColor(QStringLiteral("#eaf1ff")));
+    dialogPalette.setColor(QPalette::Button, QColor(QStringLiteral("#22334c")));
+    dialogPalette.setColor(QPalette::ButtonText, QColor(QStringLiteral("#eaf1ff")));
+    dialogPalette.setColor(QPalette::Highlight, QColor(QStringLiteral("#6e9fff")));
+    dialogPalette.setColor(QPalette::HighlightedText, QColor(QStringLiteral("#ffffff")));
+    dialogPalette.setColor(QPalette::Disabled, QPalette::Text, QColor(QStringLiteral("#718098")));
+    dialogPalette.setColor(QPalette::Disabled, QPalette::ButtonText, QColor(QStringLiteral("#718098")));
+    app.setPalette(dialogPalette);
     QApplication::setQuitOnLastWindowClosed(false);
     QGuiApplication::setApplicationName("poidester");
     QGuiApplication::setOrganizationName("Poidester");

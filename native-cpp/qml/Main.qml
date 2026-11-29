@@ -924,7 +924,7 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             clip: true
-                            ScrollBar.vertical.policy: ScrollBar.AsNeeded
+                            ScrollBar.vertical: PoidesterScrollBar { policy: ScrollBar.AsNeeded }
                             ColumnLayout {
                                 width: parent.width
                                 spacing: 7
@@ -1280,11 +1280,11 @@ ApplicationWindow {
                                 }
                                 Text { visible:root.activePage === "audio" && audioReactive.error.length > 0; text:audioReactive.error; color:"#ff9b9b"; font.pixelSize:10; wrapMode:Text.WordWrap; Layout.fillWidth:true }
                                 Text { visible:root.activePage === "audio"; text:"Bass  "+Math.round(audioReactive.bass*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
-                                ProgressBar { visible:root.activePage === "audio"; Layout.fillWidth:true; from:0; to:1; value:audioReactive.bass }
+                                PoidesterProgressBar { visible:root.activePage === "audio"; Layout.fillWidth:true; from:0; to:1; value:audioReactive.bass }
                                 Text { visible:root.activePage === "audio"; text:"Mid  "+Math.round(audioReactive.mid*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
-                                ProgressBar { visible:root.activePage === "audio"; Layout.fillWidth:true; from:0; to:1; value:audioReactive.mid }
+                                PoidesterProgressBar { visible:root.activePage === "audio"; Layout.fillWidth:true; from:0; to:1; value:audioReactive.mid }
                                 Text { visible:root.activePage === "audio"; text:"High  "+Math.round(audioReactive.high*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
-                                ProgressBar { visible:root.activePage === "audio"; Layout.fillWidth:true; from:0; to:1; value:audioReactive.high }
+                                PoidesterProgressBar { visible:root.activePage === "audio"; Layout.fillWidth:true; from:0; to:1; value:audioReactive.high }
                                 Text { visible:root.activePage === "color"; text:root.tr("Основной цвет сцены","Scene base color"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
                                 PoidesterButton {
                                     visible:root.activePage === "color"

@@ -8,6 +8,7 @@
 #include <QStandardPaths>
 #include <QSettings>
 #include <QFileDialog>
+#include <QDialog>
 #include <QColorDialog>
 #include <QFileInfo>
 #include <QImageReader>
@@ -17,6 +18,31 @@
 #include <QGuiApplication>
 #include <QClipboard>
 #include <QStringList>
+namespace {
+QString poidesterOpenFile(const QString &title, const QString &filter) {
+    QFileDialog dialog(nullptr, title);
+    dialog.setOption(QFileDialog::DontUseNativeDialog, true);
+    dialog.setAcceptMode(QFileDialog::AcceptOpen);
+    dialog.setFileMode(QFileDialog::ExistingFile);
+    dialog.setNameFilter(filter);
+    if (dialog.exec() != QDialog::Accepted)
+        return {};
+    return dialog.selectedFiles().value(0);
+}
+
+QString poidesterSaveFile(const QString &title, const QString &suggestedName, const QString &filter) {
+    QFileDialog dialog(nullptr, title);
+    dialog.setOption(QFileDialog::DontUseNativeDialog, true);
+    dialog.setAcceptMode(QFileDialog::AcceptSave);
+    dialog.setFileMode(QFileDialog::AnyFile);
+    dialog.setNameFilter(filter);
+    dialog.selectFile(suggestedName);
+    if (dialog.exec() != QDialog::Accepted)
+        return {};
+    return dialog.selectedFiles().value(0);
+}
+}
+
 AppSettings::AppSettings(QObject *parent) : QObject(parent), m_settings("Poidester", "poidester") {
     // Preserve user preferences from the previous product identity on first launch.
     QSettings legacySettings("CodeWall", "CodeWall3D");
@@ -86,7 +112,12 @@ void AppSettings::setBackgroundEffectEnabled(const QString &name, bool enabled) 
     emit backgroundEffectsChanged();
 }
 bool AppSettings::chooseAccentColor() {
-    const QColor chosen = QColorDialog::getColor(accentColor(), nullptr, tr("Choose interface accent"));
+    QColorDialog dialog(accentColor(), nullptr);
+    dialog.setOption(QColorDialog::DontUseNativeDialog, true);
+    dialog.setOption(QColorDialog::ShowAlphaChannel, false);
+    dialog.setWindowTitle(tr("Choose interface accent"));
+    if (dialog.exec() != QDialog::Accepted) return false;
+    const QColor chosen = dialog.selectedColor();
     if (!chosen.isValid()) return false;
     setAccentColor(chosen);
     return true;
@@ -224,8 +255,7 @@ void AppSettings::setModelViewerSettings(const QVariantMap &values) {
 
 QString AppSettings::customModelUrl() const { return m_settings.value("models/customModelUrl").toString(); }
 bool AppSettings::importModel() {
-    const QString fileName = QFileDialog::getOpenFileName(nullptr, tr("Import 3D model"), QString(),
-        tr("3D models (*.glb *.gltf)"));
+    const QString fileName = poidesterOpenFile(tr("Import 3D model"), tr("3D models (*.glb *.gltf)"));
     if (fileName.isEmpty()) return false;
     const QFileInfo info(fileName);
     const QString suffix = info.suffix().toLower();
@@ -429,10 +459,8 @@ bool AppSettings::savePreset(const QString &name, const QString &scene, const QS
 
 
 bool AppSettings::exportPresets() {
-    const QString fileName = QFileDialog::getSaveFileName(
-        nullptr, tr("Export presets"), QStringLiteral("poidester-presets.json"),
-        tr("poidester preset files (*.json)")
-    );
+    const QString fileName = poidesterSaveFile(tr("Export presets"), QStringLiteral("poidester-presets.json"),
+        tr("poidester preset files (*.json)"));
     if (fileName.isEmpty()) return false;
     QJsonObject root;
     root.insert("format", QStringLiteral("Poidester-Presets"));
@@ -446,9 +474,7 @@ bool AppSettings::exportPresets() {
 }
 
 bool AppSettings::importPresets() {
-    const QString fileName = QFileDialog::getOpenFileName(
-        nullptr, tr("Import presets"), QString(), tr("CodeWall preset files (*.json)")
-    );
+    const QString fileName = poidesterOpenFile(tr("Import presets"), tr("poidester preset files (*.json)"));
     if (fileName.isEmpty()) return false;
     QFile file(fileName);
     if (!file.open(QIODevice::ReadOnly) || file.size() > 2 * 1024 * 1024) return false;
@@ -561,12 +587,8 @@ QString AppSettings::sceneTextureUrl() const {
 }
 
 bool AppSettings::importSceneTexture() {
-    const QString fileName = QFileDialog::getOpenFileName(
-        nullptr,
-        tr("Import scene texture"),
-        QString(),
-        tr("Image textures (*.png *.jpg *.jpeg *.bmp *.webp)")
-    );
+    const QString fileName = poidesterOpenFile(tr("Import scene texture"),
+        tr("Image textures (*.png *.jpg *.jpeg *.bmp *.webp)"));
     if (fileName.isEmpty())
         return false;
 
@@ -605,12 +627,8 @@ QString AppSettings::environmentMapUrl() const {
 }
 
 bool AppSettings::importEnvironmentMap() {
-    const QString fileName = QFileDialog::getOpenFileName(
-        nullptr,
-        tr("Import environment map"),
-        QString(),
-        tr("Environment maps (*.hdr *.exr *.png *.jpg *.jpeg *.webp)")
-    );
+    const QString fileName = poidesterOpenFile(tr("Import environment map"),
+        tr("Environment maps (*.hdr *.exr *.png *.jpg *.jpeg *.webp)"));
     if (fileName.isEmpty())
         return false;
 
