@@ -8,7 +8,7 @@ Item {
     property color accent: "#78a8ff"
     property color surface: root.panelFill
     property color borderColor: "#344a69"
-    property real themeRadius: appSettings.theme === "liquid-glass" ? Math.max(22, appSettings.cornerRadius)
+    property real themeRadius: appSettings.theme === "liquid-glass" || appSettings.theme === "liquid" ? Math.max(22, appSettings.cornerRadius)
         : appSettings.theme === "black-aura" ? Math.max(10, appSettings.cornerRadius * 0.78)
         : appSettings.cornerRadius
     property color panelFill: appSettings.cardStyle === "solid" ? Qt.lighter(root.surface, 1.08)
