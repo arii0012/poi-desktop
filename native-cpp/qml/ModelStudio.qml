@@ -81,7 +81,7 @@ Item {
     function resetViewer() {
         appSettings.modelViewerSettings = {
             startAngle: -30, tilt: 14, environmentIntensity: 1.8,
-            autoRotateDelay: 4.1, shadowOpacity: 0.7, offsetY: 0.34,
+            autoRotateDelay: 4.1, shadowOpacity: 0.7, offsetX: 0, offsetY: 0, offsetZ: 0,
             exposure: 2, autoRotateSpeed: 0.3, autoRotate: true, floating: true
         }
     }
@@ -329,7 +329,7 @@ Item {
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 850
+                Layout.preferredHeight: 980
                 radius: root.themeRadius; color: root.surface; border.color: root.borderColor
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 16; spacing: 9
@@ -393,6 +393,20 @@ Item {
                         Text { text: appSettings.modelViewerSettings.offsetY.toFixed(2); color: root.accent; font.pixelSize: 10 }
                     }
                     Slider { Layout.fillWidth: true; from: -2; to: 2; value: appSettings.modelViewerSettings.offsetY; onMoved: root.setViewerValue("offsetY", value) }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("Смещение по X", "Horizontal offset X"); color: "#cbd8eb"; font.pixelSize: 10 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: appSettings.modelViewerSettings.offsetX.toFixed(2); color: root.accent; font.pixelSize: 10 }
+                    }
+                    Slider { Layout.fillWidth: true; from: -2; to: 2; value: appSettings.modelViewerSettings.offsetX; onMoved: root.setViewerValue("offsetX", value) }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("Смещение по Z", "Depth offset Z"); color: "#cbd8eb"; font.pixelSize: 10 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: appSettings.modelViewerSettings.offsetZ.toFixed(2); color: root.accent; font.pixelSize: 10 }
+                    }
+                    Slider { Layout.fillWidth: true; from: -2; to: 2; value: appSettings.modelViewerSettings.offsetZ; onMoved: root.setViewerValue("offsetZ", value) }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { text: root.tr("Задержка автоповорота", "Auto-rotate delay"); color: "#cbd8eb"; font.pixelSize: 10 }
