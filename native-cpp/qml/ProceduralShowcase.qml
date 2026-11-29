@@ -10,6 +10,9 @@ Node {
     property real roughness: 0.36
     property bool paused: false
     property bool lowQuality: false
+    property real offsetX: 0
+    property real offsetY: 0
+    property real offsetZ: 0
     property var activeParts: partsFor(modelName)
     // Keep the main silhouette and only a small set of detail meshes on slow GPUs.
     // The full model remains available when the frame-time monitor recovers.
@@ -32,7 +35,9 @@ Node {
     }
     position: {
         const center = modelCenter(activeParts)
-        return Qt.vector3d(-center.x, -center.y, -center.z) * 62 * modelScale
+        return Qt.vector3d(-center.x * 62 * modelScale + offsetX * 100,
+                            -center.y * 62 * modelScale + offsetY * 100,
+                            -center.z * 62 * modelScale + offsetZ * 100)
     }
 
     function partsFor(name) {
