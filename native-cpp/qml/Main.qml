@@ -1480,26 +1480,13 @@ ApplicationWindow {
                                     text:root.tr("Открыть цветовую студию","Open Color Studio")
                                     onClicked:root.activePage="color"
                                 }
-                                Repeater {
-                                    visible:root.activePage === "color"
-                                    model:["#477be9","#42cfa8","#d66cff","#ff9f68","#e7c75a","#e9edf5","#3b8f79","#c15d79"]
-                                    delegate: Rectangle {
-                                        required property string modelData
-                                        Layout.fillWidth:true
-                                        height:34
-                                        radius:9
-                                        color:"#1b2940"
-                                        border.color:appSettings.sceneColor === modelData ? "#ffffff" : "#31445f"
-                                        border.width:appSettings.sceneColor === modelData ? 2 : 1
-                                        Row {
-                                            anchors.fill:parent
-                                            anchors.leftMargin:10
-                                            spacing:10
-                                            Rectangle { width:18; height:18; radius:9; color:modelData; anchors.verticalCenter:parent.verticalCenter }
-                                            Text { text:modelData; color:"#dce8f8"; font.pixelSize:11; anchors.verticalCenter:parent.verticalCenter }
-                                        }
-                                        MouseArea { anchors.fill:parent; onClicked:appSettings.sceneColor=modelData }
-                                    }
+                                ColorPicker {
+                                    visible: root.activePage === "color"
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 238
+                                    value: appSettings.sceneColor
+                                    language: appSettings.language
+                                    onColorPicked: function(selectedColor) { appSettings.sceneColor = selectedColor }
                                 }
                                 CheckBox {
                                     visible:root.activePage === "weather"
