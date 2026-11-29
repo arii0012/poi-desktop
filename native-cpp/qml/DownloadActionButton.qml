@@ -18,13 +18,14 @@ Item {
         color: mouse.containsMouse ? Qt.lighter(root.accent, 1.18) : Qt.darker(root.accent, 1.28)
         border.width: 1
         border.color: Qt.lighter(root.accent, 1.28)
+        clip: true
         Behavior on color { ColorAnimation { duration: 180 } }
         Row {
             anchors.centerIn: parent
-            spacing: 10
+            spacing: 7
             Rectangle {
-                width: 27
-                height: 27
+                width: 24
+                height: 24
                 radius: 9
                 color: "#25ffffff"
                 anchors.verticalCenter: parent.verticalCenter
@@ -38,10 +39,13 @@ Item {
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
+                width: Math.max(0, Math.min(plate.width - 62, implicitWidth))
                 text: root.success ? root.successLabel : root.label
                 color: "white"
-                font.pixelSize: 12
+                font.pixelSize: 11
                 font.bold: true
+                elide: Text.ElideRight
+                maximumLineCount: 1
             }
         }
         scale: mouse.pressed ? 0.965 : mouse.containsMouse ? 1.025 : 1
