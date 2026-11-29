@@ -80,7 +80,7 @@ void UpdateChecker::checkForUpdates() {
 
         m_latestVersion = latest.value(QStringLiteral("tag_name")).toString();
         m_releaseUrl = latest.value(QStringLiteral("html_url")).toString();
-        const QRegularExpression versionPattern(QStringLiteral(R"((\\d+(?:\\.\\d+){1,3}))"));
+        const QRegularExpression versionPattern(QStringLiteral(R"((\d+(?:\.\d+){1,3}))"));
         const QRegularExpressionMatch latestMatch = versionPattern.match(m_latestVersion);
         const QVersionNumber latestVersion = latestMatch.hasMatch()
             ? QVersionNumber::fromString(latestMatch.captured(1)) : QVersionNumber();
