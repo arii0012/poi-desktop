@@ -20,7 +20,6 @@ ToolButton {
     contentItem: Text {
         text: control.text
         color: control.palette.buttonText
-        font: control.font
         font.pixelSize: 15
         font.bold: true
         horizontalAlignment: Text.AlignHCenter
