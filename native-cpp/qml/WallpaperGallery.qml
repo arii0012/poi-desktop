@@ -42,6 +42,12 @@ Item {
     function isPixelScene(name) {
         return ["Voxel Hero", "Retro Console", "Game Controller"].indexOf(name) >= 0
     }
+    function isSpaceScene(name) {
+        return ["Planet", "Ocean", "Black Hole", "Asteroids"].indexOf(name) >= 0
+    }
+    function categoryIndex(name) {
+        return ["all", "space", "objects", "pixel", "favorites"].indexOf(name)
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -149,14 +155,14 @@ Item {
                     width: scroll.width
                     spacing: 18
                     Item {
-                        Layout.preferredWidth: 484
+                        Layout.fillWidth: true
                         Layout.preferredHeight: 38
+                        clip: true
                         Rectangle {
                             id: activeTabPill
-                            x: root.category === "all" ? 0 : root.category === "space" ? 98
-                                : root.category === "objects" ? 196 : root.category === "pixel" ? 294 : 392
+                            x: root.categoryIndex(root.category) * (width + 6)
                             y: 1
-                            width: 92
+                            width: Math.max(54, (parent.width - 24) / 5)
                             height: 36
                             radius: root.cornerRadius
                             color: root.accent
@@ -196,8 +202,10 @@ Item {
                         rowSpacing: 13
                         Repeater {
                             model: root.scenes.filter(function(s) {
-                                const matchesSearch = s.toLowerCase().indexOf(root.searchText.toLowerCase()) >= 0
-                                const space = ["Planet","Black Hole","Asteroids"].indexOf(s) >= 0
+                                const query = root.searchText.toLowerCase()
+                                const matchesSearch = s.toLowerCase().indexOf(query) >= 0 ||
+                                    root.description(s).toLowerCase().indexOf(query) >= 0
+                                const space = root.isSpaceScene(s)
                                 const pixel = root.isPixelScene(s)
                                 const favorite = appSettings.favoriteScenes.indexOf(s) >= 0
                                 const matchesCategory = root.category === "all" ||
@@ -212,7 +220,7 @@ Item {
                                 required property string modelData
                                 required property int index
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: 206
+                                Layout.preferredHeight: 226
                                 property bool flipped: false
                                 Rectangle {
                                     id: card
@@ -226,25 +234,54 @@ Item {
                                     scale: 1.0
                                     Rectangle { anchors.fill: parent; opacity: 0.18; gradient: Gradient { GradientStop { position: 0; color: root.colorFor(index) } GradientStop { position: 1; color: Qt.darker(root.panel, 1.10) } } }
                                     ColumnLayout {
-                                        anchors.fill: parent; anchors.margins: 17; spacing: 9
-                                        RowLayout {
+                                        anchors.fill: parent; anchors.margins: 14; spacing: 7
+                                        Rectangle {
                                             Layout.fillWidth: true
-                                            Text { text: root.glyph(modelData); color: root.colorFor(index); font.pixelSize: 40; font.bold: true }
-                                            Item { Layout.fillWidth: true }
-                                            Text { text: root.selectedScene === modelData ? "●" : "○"; color: root.selectedScene === modelData ? root.accent : "#5c708e"; font.pixelSize: 14 }
+                                            Layout.preferredHeight: 64
+                                            radius: 13
+                                            clip: true
+                                            gradient: Gradient {
+                                                GradientStop { position: 0; color: Qt.lighter(root.colorFor(index), 1.15) }
+                                                GradientStop { position: 1; color: Qt.darker(root.colorFor(index), 2.0) }
+                                            }
+                                            Rectangle {
+                                                width: 84; height: 84; radius: 42
+                                                x: parent.width - 66; y: -27
+                                                color: "#66ffffff"; opacity: 0.18
+                                            }
+                                            Rectangle {
+                                                width: 54; height: 54; radius: 27
+                                                x: parent.width - 110; y: 30
+                                                color: "#aaffffff"; opacity: 0.13
+                                            }
+                                            Text {
+                                                anchors.centerIn: parent
+                                                text: root.glyph(modelData)
+                                                color: "#f8fbff"
+                                                font.pixelSize: 38
+                                                font.bold: true
+                                            }
+                                            Text {
+                                                anchors.right: parent.right; anchors.bottom: parent.bottom
+                                                anchors.margins: 8
+                                                text: root.selectedScene === modelData ? "●" : "○"
+                                                color: "#f5f8ff"; font.pixelSize: 12
+                                            }
                                         }
-                                        Text { text: modelData; color: "#f1f5ff"; font.pixelSize: 17; font.bold: true }
+                                        Text { text: modelData; color: "#f1f5ff"; font.pixelSize: 16; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
                                         Text {
-                                            text: root.isPixelScene(modelData)
-                                                ? root.tr("Пиксельная 3D-сцена · Voxel", "Pixel-style 3D · Voxel")
-                                                : root.tr("Объёмная 3D-сцена", "Dimensional 3D scene")
+                                            Layout.fillWidth: true
+                                            text: root.description(modelData)
                                             color: "#91a4c1"; font.pixelSize: 10
+                                            wrapMode: Text.WordWrap
+                                            maximumLineCount: 2
+                                            elide: Text.ElideRight
                                         }
                                         Item { Layout.fillHeight: true }
                                         AnimatedActionButton {
                                             z: 1
                                             Layout.fillWidth: true
-                                            height: 38
+                                            height: 34
                                             text: root.tr("Применить обои","Apply wallpaper")
                                             accent: root.accent
                                             onClicked: {
