@@ -37,7 +37,7 @@ ApplicationWindow {
     property bool autoPaused: false
     property bool batteryMode: false
     property string performanceBeforeBattery: ""
-    property bool scenePaused: previewPaused || autoPaused
+    property bool scenePaused: previewPaused || autoPaused || (activePage !== "studio" && activePage !== "models")
     property real viewerYawDelta: 0
     property real viewerTiltDelta: 0
     property real cameraDistance: 430
@@ -243,7 +243,7 @@ ApplicationWindow {
             notificationManager.addNotification("error", root.tr("Ошибка операции с обоями", "Wallpaper operation failed"), reason)
         }
     }
-    FrameAnimation { id: renderFrameMeter; running: root.visible && root.visibility !== Window.Minimized }
+    FrameAnimation { id: renderFrameMeter; running: root.visible && root.visibility !== Window.Minimized && (root.activePage === "studio" || root.activePage === "models") }
     Shortcut {
         sequence: "Ctrl+H"
         context: Qt.WindowShortcut
@@ -366,16 +366,16 @@ ApplicationWindow {
                 exposure: appSettings.modelViewerSettings.exposure
                 probeExposure: appSettings.modelViewerSettings.environmentIntensity
                 lightProbe: appSettings.environmentMapUrl.length > 0 ? environmentTexture : null
-                antialiasingMode: appSettings.performance === "eco" ? SceneEnvironment.NoAA : appSettings.performance === "ultra" ? SceneEnvironment.MSAA : SceneEnvironment.SSAA
-                glowEnabled: appSettings.postGlowEnabled
+                antialiasingMode: appSettings.performance === "eco" ? SceneEnvironment.NoAA : appSettings.performance === "ultra" ? SceneEnvironment.SSAA : SceneEnvironment.MSAA
+                glowEnabled: appSettings.performance === "ultra" && appSettings.postGlowEnabled
                 glowBloom: 0.32
                 glowIntensity: appSettings.postGlowIntensity
                 glowStrength: 1.15
-                vignetteEnabled: appSettings.postVignetteEnabled
+                vignetteEnabled: appSettings.performance === "ultra" && appSettings.postVignetteEnabled
                 vignetteStrength: appSettings.postVignetteStrength * 15.0
                 vignetteRadius: 0.38
                 vignetteColor: "#050812"
-                colorAdjustmentsEnabled: appSettings.postColorAdjustmentsEnabled
+                colorAdjustmentsEnabled: appSettings.performance !== "eco" && appSettings.postColorAdjustmentsEnabled
                 adjustmentSaturation: 1.18
                 adjustmentContrast: 1.06
                 fxaaEnabled: appSettings.performance !== "eco"
@@ -392,11 +392,11 @@ ApplicationWindow {
             DirectionalLight {
                 eulerRotation.x: -35; eulerRotation.y: -25
                 brightness: 2.15 * appSettings.modelLightIntensity * appSettings.modelViewerSettings.environmentIntensity
-                castsShadow: root.isModelAssetScene(root.activeScene)
+                castsShadow: root.isModelAssetScene(root.activeScene) && appSettings.performance === "ultra"
                 shadowFactor: appSettings.modelViewerSettings.shadowOpacity * 100
-                shadowMapQuality: Light.ShadowMapQualityMedium
-                softShadowQuality: Light.PCF16
-                pcfFactor: 5.0
+                shadowMapQuality: Light.ShadowMapQualityLow
+                softShadowQuality: Light.PCF4
+                pcfFactor: 2.0
             }
             PointLight { position: Qt.vector3d(-180, 160, 180); color: root.themeAccent; brightness: 72 * appSettings.modelLightIntensity * appSettings.modelViewerSettings.environmentIntensity }
             PrincipledMaterial {
@@ -780,7 +780,7 @@ ApplicationWindow {
             effects: appSettings.backgroundEffects
             opacity: appSettings.backgroundEffectsIntensity
             accent: root.themeAccent
-            motionEnabled: !root.scenePaused && root.visible
+            motionEnabled: !root.scenePaused && root.visible && appSettings.performance !== "eco"
         }
         ColumnLayout {
             z: 4

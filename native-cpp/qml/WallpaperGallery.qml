@@ -183,7 +183,7 @@ Item {
                     }
                     GridLayout {
                         Layout.fillWidth: true
-                        columns: width > 760 ? 3 : width > 500 ? 2 : 1
+                        columns: width > 980 ? 3 : width > 600 ? 2 : 1
                         columnSpacing: 13
                         rowSpacing: 13
                         Repeater {
@@ -209,13 +209,13 @@ Item {
                                     id: card
                                     anchors.fill: parent
                                     radius: root.cornerRadius
-                                    color: "#111d31"
+                                    color: Qt.darker(root.panel, 1.10)
                                     border.width: root.selectedScene === modelData ? 2 : 1
-                                    border.color: root.selectedScene === modelData ? root.accent : "#354966"
+                                    border.color: root.selectedScene === modelData ? root.accent : root.borderColor
                                     clip: true
                                     transform: Rotation { origin.x: card.width/2; origin.y: card.height/2; axis.x: 0; axis.y: 1; axis.z: 0; angle: cardDelegate.flipped ? 180 : 0 }
                                     Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
-                                    Rectangle { anchors.fill: parent; opacity: 0.18; gradient: Gradient { GradientStop { position: 0; color: root.colorFor(index) } GradientStop { position: 1; color: "#111d31" } } }
+                                    Rectangle { anchors.fill: parent; opacity: 0.18; gradient: Gradient { GradientStop { position: 0; color: root.colorFor(index) } GradientStop { position: 1; color: Qt.darker(root.panel, 1.10) } } }
                                     ColumnLayout {
                                         anchors.fill: parent; anchors.margins: 17; spacing: 9
                                         RowLayout {
@@ -232,7 +232,7 @@ Item {
                                             Layout.fillWidth: true
                                             height: 38
                                             text: root.tr("Применить обои","Apply wallpaper")
-                                            accent: "#35105f"
+                                            accent: root.accent
                                             onClicked: {
                                                 root.sceneChosen(modelData)
                                                 root.appliedName = modelData
@@ -243,7 +243,7 @@ Item {
                                     MouseArea {
                                         anchors.fill: parent
                                         hoverEnabled: true
-                                        onEntered: { cardDelegate.hovered = true; card.scale = 1.018 }
+                                        onEntered: { cardDelegate.hovered = true; cardDelegate.flipped = false; card.scale = 1.008 }
                                         onExited: { cardDelegate.hovered = false; card.scale = 1.0 }
                                         onClicked: {
                                             root.sceneChosen(modelData)
@@ -269,7 +269,7 @@ Item {
                                         anchors.fill: parent
                                         visible: cardDelegate.flipped
                                         rotation: 180
-                                        Rectangle { anchors.fill: parent; radius: root.cornerRadius; color: "#15253b"; border.color: root.accent }
+                                        Rectangle { anchors.fill: parent; radius: root.cornerRadius; color: Qt.lighter(root.panel, 1.08); border.color: root.accent }
                                         ColumnLayout {
                                             anchors.fill: parent; anchors.margins: 18; spacing: 10
                                             Text { text: root.tr("О СЦЕНЕ","ABOUT THIS SCENE"); color: root.accent; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.2 }

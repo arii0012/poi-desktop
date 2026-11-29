@@ -9,16 +9,28 @@ Node {
     property real metalness: 0.28
     property real roughness: 0.36
     property bool paused: false
+    property var activeParts: partsFor(modelName)
+    function verticalCenter(parts) {
+        if (!parts || parts.length === 0) return 0
+        var low = 100000, high = -100000
+        for (var i = 0; i < parts.length; ++i) {
+            var half = parts[i].sy * 0.5
+            low = Math.min(low, parts[i].y - half)
+            high = Math.max(high, parts[i].y + half)
+        }
+        return (low + high) * 0.5
+    }
+    position: Qt.vector3d(0, -verticalCenter(activeParts) * 62 * modelScale * 0.9, 0)
 
     function partsFor(name) {
         const palettes = [
-            ["#64748b", "#94a3b8", "#334155", "#38bdf8"],
-            ["#c084fc", "#7c3aed", "#312e81", "#f0abfc"],
-            ["#f59e0b", "#b45309", "#451a03", "#fde68a"],
-            ["#14b8a6", "#0f766e", "#134e4a", "#99f6e4"],
-            ["#ef4444", "#991b1b", "#450a0a", "#fca5a5"],
-            ["#e5e7eb", "#9ca3af", "#374151", "#60a5fa"],
-            ["#84cc16", "#3f6212", "#1a2e05", "#d9f99d"]
+            ["#7896b8", "#c1d7f0", "#3b5678", "#45c8ff"],
+            ["#d7a2ff", "#985cff", "#4934a5", "#ffb8ff"],
+            ["#ffbd45", "#e87920", "#653012", "#fff0a1"],
+            ["#39e0c2", "#16a995", "#135f5a", "#b0fff1"],
+            ["#ff6969", "#d92f43", "#651a2a", "#ffc0c0"],
+            ["#f1f5f9", "#cbd5e1", "#52647b", "#77baff"],
+            ["#a3ed3b", "#6ca51c", "#355c12", "#e4ff9b"]
         ]
         const names = [
             "Gaming PC", "Retro Console", "Laptop", "Tablet", "Smartphone", "Mechanical Keyboard", "Studio Monitor", "Headphones", "Camera", "Drone",
@@ -92,7 +104,7 @@ Node {
     }
 
     Repeater3D {
-        model: root.partsFor(root.modelName)
+        model: root.activeParts
         delegate: Model {
             required property var modelData
             source: modelData.shape
@@ -103,6 +115,7 @@ Node {
                 baseColor: modelData.color
                 metalness: root.metalness
                 roughness: root.roughness
+                emissiveFactor: Qt.vector3d(0.055, 0.055, 0.055)
             }
         }
     }
