@@ -9,6 +9,8 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QUrl>
+#include <QRegularExpression>
+#include <QVersionNumber>
 
 UpdateChecker::UpdateChecker(QObject *parent) : QObject(parent) {}
 
@@ -78,8 +80,18 @@ void UpdateChecker::checkForUpdates() {
 
         m_latestVersion = latest.value(QStringLiteral("tag_name")).toString();
         m_releaseUrl = latest.value(QStringLiteral("html_url")).toString();
-        const QString current = QStringLiteral("v") + QCoreApplication::applicationVersion();
-        m_updateAvailable = !m_latestVersion.isEmpty() && m_latestVersion != current;
+        const QRegularExpression versionPattern(QStringLiteral(R"((\\d+(?:\\.\\d+){1,3}))"));
+        const QRegularExpressionMatch latestMatch = versionPattern.match(m_latestVersion);
+        const QVersionNumber latestVersion = latestMatch.hasMatch()
+            ? QVersionNumber::fromString(latestMatch.captured(1)) : QVersionNumber();
+        const QVersionNumber currentVersion = QVersionNumber::fromString(QCoreApplication::applicationVersion());
+        if (latestVersion.isNull() || currentVersion.isNull()) {
+            m_updateAvailable = false;
+            m_status = tr("Не удалось распознать номер версии релиза.");
+            finish();
+            return;
+        }
+        m_updateAvailable = QVersionNumber::compare(latestVersion, currentVersion) > 0;
         m_status = m_updateAvailable
             ? tr("Доступен релиз %1").arg(m_latestVersion)
             : tr("Установлена последняя версия poidester.");
