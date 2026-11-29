@@ -516,6 +516,7 @@ ApplicationWindow {
                 offsetX: appSettings.modelViewerSettings.offsetX
                 offsetY: appSettings.modelViewerSettings.offsetY
                 offsetZ: appSettings.modelViewerSettings.offsetZ
+                objectRotation: Qt.vector3d(appSettings.modelViewerSettings.rotationX, appSettings.modelViewerSettings.rotationY, appSettings.modelViewerSettings.rotationZ)
                 modelScale: appSettings.modelScale
                 rotationSpeed: appSettings.modelRotationSpeed
                 metalness: appSettings.sceneMetalness
@@ -544,6 +545,8 @@ ApplicationWindow {
                                                     bounds.maximum.z - bounds.minimum.z)
                 property real fitScale: modelExtent > 0.001 ? 180 / modelExtent : 1
                 property real floatPhase: 0
+                eulerRotation.x: appSettings.modelViewerSettings.rotationX
+                eulerRotation.z: appSettings.modelViewerSettings.rotationZ
                 position: Qt.vector3d(
                     appSettings.modelViewerSettings.offsetX * 100
                         - (bounds.maximum.x + bounds.minimum.x) * 0.5 * fitScale,
@@ -553,7 +556,7 @@ ApplicationWindow {
                         - (bounds.maximum.z + bounds.minimum.z) * 0.5 * fitScale)
                 scale: Qt.vector3d(1,1,1) * fitScale * appSettings.modelScale
                 NumberAnimation on eulerRotation.y {
-                    from: 0; to: 360
+                    from: appSettings.modelViewerSettings.rotationY; to: appSettings.modelViewerSettings.rotationY + 360
                     duration: 36000 / appSettings.modelViewerSettings.autoRotateSpeed
                     loops: Animation.Infinite
                     running: visible && !root.scenePaused && !root.lowFpsMode && appSettings.modelViewerSettings.autoRotate && root.autoRotationReady
