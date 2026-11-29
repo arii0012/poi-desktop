@@ -13,9 +13,8 @@ Node {
     property var activeParts: partsFor(modelName)
     // Keep the main silhouette and only a small set of detail meshes on slow GPUs.
     // The full model remains available when the frame-time monitor recovers.
-    property var renderParts: lowQuality
-        ? activeParts.filter((part, index) => index === 0 || index % 3 === 0)
-        : activeParts
+    // Keep every piece of the model visible; low-quality mode simplifies shading instead.
+    property var renderParts: activeParts
     function modelCenter(parts) {
         if (!parts || parts.length === 0) return Qt.vector3d(0, 0, 0)
         var minX = 100000, minY = 100000, minZ = 100000
@@ -33,7 +32,7 @@ Node {
     }
     position: {
         const center = modelCenter(activeParts)
-        return Qt.vector3d(-center.x, -center.y, -center.z) * 62 * modelScale * 0.9
+        return Qt.vector3d(-center.x, -center.y, -center.z) * 62 * modelScale
     }
 
     function partsFor(name) {
@@ -123,12 +122,21 @@ Node {
             required property var modelData
             source: modelData.shape
             position: Qt.vector3d(modelData.x * 62, modelData.y * 62, modelData.z * 62)
-            scale: Qt.vector3d(modelData.sx, modelData.sy, modelData.sz) * root.modelScale * 0.9
-            materials: PrincipledMaterial {
+            scale: Qt.vector3d(modelData.sx, modelData.sy, modelData.sz) * root.modelScale * 0.62
+            materials: [
+                root.lowQuality ? simpleMaterial : pbrMaterial
+            ]
+            DefaultMaterial {
+                id: simpleMaterial
+                diffuseColor: modelData.color
+                lighting: DefaultMaterial.FragmentLighting
+            }
+            PrincipledMaterial {
+                id: pbrMaterial
                 baseColor: modelData.color
                 metalness: root.metalness
                 roughness: root.roughness
-                emissiveFactor: Qt.vector3d(0.16, 0.16, 0.20)
+                emissiveFactor: Qt.vector3d(0.10, 0.12, 0.16)
             }
         }
     }
@@ -136,6 +144,6 @@ Node {
         from: 0; to: 360
         duration: Math.max(1000, 36000 / Math.max(0.1, root.rotationSpeed))
         loops: Animation.Infinite
-        running: !root.paused && !root.lowQuality
+        running: root.visible && !root.paused && !root.lowQuality
     }
 }
