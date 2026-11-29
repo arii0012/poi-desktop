@@ -8,6 +8,10 @@ Item {
     property real pointerY: height * 0.5
     property int frame: 0
     property bool motionEnabled: true
+    // Static backgrounds are painted once. Only explicitly animated effects run a timer.
+    property bool hasAnimatedEffects: effects.boids || effects.beam || effects.stars ||
+                                      effects.zigzag || effects.plasma || effects.flux ||
+                                      effects.liquid || effects.dotfield || effects.rings
     clip: true
 
     MouseArea {
@@ -17,6 +21,7 @@ Item {
         onPositionChanged: {
             root.pointerX = mouse.x
             root.pointerY = mouse.y
+            if (root.effects.grid || root.effects.cursorGlow) field.requestPaint()
         }
     }
 
@@ -219,9 +224,11 @@ Item {
     }
 
     Timer {
-        interval: 34
+        // 12.5 FPS is enough for decorative background motion and avoids a
+        // full-window Canvas redraw on every display frame.
+        interval: 80
         repeat: true
-        running: root.visible && root.motionEnabled
+        running: root.visible && root.motionEnabled && root.hasAnimatedEffects
         onTriggered: {
             root.frame = (root.frame + 1) % 100000
             field.requestPaint()
