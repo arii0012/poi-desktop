@@ -8,6 +8,8 @@ Window {
     height: Screen.height
     visible: false
     property bool paused: false
+    readonly property bool motionEnabled: !paused && appSettings.performance !== "eco"
+    readonly property bool ultraQuality: appSettings.performance === "ultra"
     color: "#070b18"
     flags: Qt.FramelessWindowHint | Qt.Tool
 
@@ -18,16 +20,18 @@ Window {
             backgroundMode: SceneEnvironment.Color
             clearColor: "#070b18"
             lightProbe: appSettings.environmentMapUrl.length > 0 ? wallpaperEnvironmentTexture : null
-            antialiasingMode: appSettings.performance === "eco" ? SceneEnvironment.NoAA : appSettings.performance === "ultra" ? SceneEnvironment.MSAA : SceneEnvironment.SSAA
-            glowEnabled: appSettings.postGlowEnabled && appSettings.performance !== "eco"
+            // Balanced deliberately avoids SSAA: it multiplies the wallpaper's
+            // render cost on every monitor. Ultra opts into MSAA and post FX.
+            antialiasingMode: wallpaper.ultraQuality ? SceneEnvironment.MSAA : SceneEnvironment.NoAA
+            glowEnabled: wallpaper.ultraQuality && appSettings.postGlowEnabled
             glowBloom: 0.32
             glowIntensity: appSettings.postGlowIntensity
             glowStrength: 1.15
-            vignetteEnabled: appSettings.postVignetteEnabled
+            vignetteEnabled: wallpaper.ultraQuality && appSettings.postVignetteEnabled
             vignetteStrength: appSettings.postVignetteStrength * 15.0
             vignetteRadius: 0.38
             vignetteColor: "#050812"
-            colorAdjustmentsEnabled: appSettings.postColorAdjustmentsEnabled
+            colorAdjustmentsEnabled: wallpaper.ultraQuality && appSettings.postColorAdjustmentsEnabled
             adjustmentSaturation: 1.18
             adjustmentContrast: 1.06
         }
@@ -57,12 +61,12 @@ Window {
                 to: 360
                 duration: 48000
                 loops: Animation.Infinite
-                running: !wallpaper.paused
+                running: wallpaper.motionEnabled
                 easing.type: Easing.Linear
             }
             NumberAnimation on position.y {
                 from: -9; to: 9; duration: 6800
-                loops: Animation.Infinite; running: !wallpaper.paused
+                loops: Animation.Infinite; running: wallpaper.motionEnabled
                 easing.type: Easing.InOutSine
             }
         }
@@ -88,7 +92,7 @@ Window {
             scale: Qt.vector3d(1.9, 0.10, 1.9)
             eulerRotation.x: 18
             materials: PrincipledMaterial { baseColor: "#d16bff"; emissiveFactor: Qt.vector3d(0.8, 0.08, 1.0); metalness: 0.7; roughness: 0.18 }
-            NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 9000; loops: Animation.Infinite; running: !wallpaper.paused }
+            NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 9000; loops: Animation.Infinite; running: wallpaper.motionEnabled }
         }
         Model {
             visible: appSettings.currentScene === "Planet"
@@ -106,22 +110,22 @@ Window {
                 scale: Qt.vector3d(1.35 + index * 0.045, 0.025, 1.35 + index * 0.045)
                 eulerRotation: Qt.vector3d(0, 0, index * 11)
                 materials: PrincipledMaterial { baseColor: index % 2 === 0 ? "#47d9ff" : "#c46bff"; emissiveFactor: Qt.vector3d(0.12, 0.35, 0.65); metalness: 0.55; roughness: 0.24 }
-                NumberAnimation on eulerRotation.z { from: index * 11; to: index * 11 + 360; duration: 5200 + index * 170; loops: Animation.Infinite; running: !wallpaper.paused }
+                NumberAnimation on eulerRotation.z { from: index * 11; to: index * 11 + 360; duration: 5200 + index * 170; loops: Animation.Infinite; running: wallpaper.motionEnabled }
             }
         }
         Repeater3D {
-            model: appSettings.currentScene === "Asteroids" && featureFlags.isEnabled("scene-asteroids") ? 42 : 0
+            model: appSettings.currentScene === "Asteroids" && featureFlags.isEnabled("scene-asteroids") ? (appSettings.performance === "eco" ? 8 : appSettings.performance === "ultra" ? 42 : 20) : 0
             delegate: Model {
                 required property int index
                 source: "#Sphere"
                 position: Qt.vector3d(Math.sin(index * 2.399) * (125 + (index % 5) * 13), Math.cos(index * 1.71) * (95 + (index % 7) * 9), Math.sin(index * 0.83) * 125)
                 scale: Qt.vector3d(0.08 + (index % 4) * 0.025, 0.08 + (index % 3) * 0.03, 0.08 + (index % 5) * 0.018)
                 materials: PrincipledMaterial { baseColor: index % 3 === 0 ? "#9aa7bb" : "#6e7890"; roughness: 0.92 }
-                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 6000 + index * 310; loops: Animation.Infinite; running: !wallpaper.paused }
+                NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 6000 + index * 310; loops: Animation.Infinite; running: wallpaper.motionEnabled }
             }
         }
         Repeater3D {
-            model: appSettings.currentScene === "Particles" && featureFlags.isEnabled("scene-particles") ? 28 : 0
+            model: appSettings.currentScene === "Particles" && featureFlags.isEnabled("scene-particles") ? (appSettings.performance === "eco" ? 8 : appSettings.performance === "ultra" ? 28 : 16) : 0
             delegate: Model {
                 required property int index
                 source: "#Sphere"
@@ -158,7 +162,7 @@ Window {
         opacity: 0.28
         SequentialAnimation on opacity {
             loops: Animation.Infinite
-            running: !wallpaper.paused
+            running: wallpaper.motionEnabled
             NumberAnimation { to:0.38; duration:5200; easing.type:Easing.InOutSine }
             NumberAnimation { to:0.18; duration:5200; easing.type:Easing.InOutSine }
         }
@@ -185,7 +189,7 @@ Window {
                 to: wallpaper.height + 70
                 duration: 850 + (index % 8) * 115
                 loops: Animation.Infinite
-                running: !wallpaper.paused
+                running: wallpaper.motionEnabled
             }
         }
     }
@@ -207,7 +211,7 @@ Window {
                 to: wallpaper.height + 35
                 duration: 4200 + (index % 7) * 550
                 loops: Animation.Infinite
-                running: !wallpaper.paused
+                running: wallpaper.motionEnabled
             }
         }
     }
@@ -254,7 +258,7 @@ Window {
                 opacity: appSettings.postGlitchIntensity * 0.22
                 SequentialAnimation on x {
                     loops: Animation.Infinite
-                    running: !wallpaper.paused
+                    running: wallpaper.motionEnabled
                     NumberAnimation { to: wallpaper.width * 0.58; duration: 90 + index * 45 }
                     NumberAnimation { to: wallpaper.width * 0.08; duration: 65 + index * 55 }
                 }
