@@ -117,8 +117,20 @@ Item {
                     }
                     RowLayout {
                         Layout.fillWidth: true
+                        Layout.minimumWidth: 0
                         ComboBox {
                             Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            contentItem: Text {
+                                leftPadding: 9
+                                rightPadding: 30
+                                text: parent.displayText
+                                color: "#eaf1ff"
+                                font.pixelSize: 11
+                                verticalAlignment: Text.AlignVCenter
+                                elide: Text.ElideRight
+                                maximumLineCount: 1
+                            }
                             model: [
                                 { value: "All", label: root.tr("Все категории", "All categories") },
                                 { value: "Primitives", label: root.tr("Примитивы", "Primitives") },
@@ -144,6 +156,17 @@ Item {
                     }
                     ComboBox {
                         Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        contentItem: Text {
+                            leftPadding: 9
+                            rightPadding: 30
+                            text: parent.displayText
+                            color: "#eaf1ff"
+                            font.pixelSize: 11
+                            verticalAlignment: Text.AlignVCenter
+                            elide: Text.ElideRight
+                            maximumLineCount: 1
+                        }
                         model: root.visibleModels
                         currentIndex: Math.max(0, root.visibleModels.indexOf(root.modelType))
                         displayText: root.modelLabel(root.modelType)
