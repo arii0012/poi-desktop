@@ -28,11 +28,15 @@ Item {
         Text {
             anchors.left: parent.left
             anchors.leftMargin: 13
+            anchors.right: parent.right
+            anchors.rightMargin: 38
             anchors.verticalCenter: parent.verticalCenter
             text: root.selectedLabel
             color: "#edf4ff"
             font.pixelSize: 11
             font.bold: true
+            elide: Text.ElideRight
+            maximumLineCount: 1
         }
         Text {
             anchors.right: parent.right
@@ -82,12 +86,16 @@ Item {
                 height: 34
                 Text {
                     anchors.left: parent.left
+                    anchors.right: parent.right
                     anchors.leftMargin: 12
+                    anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData.label
                     color: root.selectedIndex === index ? "#ffffff" : "#b9c8df"
                     font.pixelSize: 11
                     font.bold: root.selectedIndex === index
+                    elide: Text.ElideRight
+                    maximumLineCount: 1
                 }
                 MouseArea {
                     anchors.fill: parent
