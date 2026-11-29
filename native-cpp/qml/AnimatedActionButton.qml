@@ -29,11 +29,18 @@ Item {
             Behavior on height { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
         }
         Text {
-            anchors.centerIn: parent
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 12
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
             text: root.text
             color: root.textColor
             font.pixelSize: 11
             font.bold: true
+            elide: Text.ElideRight
+            horizontalAlignment: Text.AlignHCenter
+            maximumLineCount: 1
         }
     }
     MouseArea {
