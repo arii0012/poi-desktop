@@ -151,7 +151,6 @@ Item {
                 contentHeight: content.implicitHeight
                 clip: true
                 ScrollBar.vertical: PoidesterScrollBar { }
-                ScrollBar.vertical: PoidesterScrollBar { }
                 ColumnLayout {
                     id: content
                     width: scroll.width

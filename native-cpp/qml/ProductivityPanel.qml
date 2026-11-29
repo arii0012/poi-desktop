@@ -122,7 +122,6 @@ Item {
                         Layout.fillWidth: true; Layout.fillHeight: true
                         clip: true; spacing: 6
                         ScrollBar.vertical: PoidesterScrollBar { }
-                        ScrollBar.vertical: PoidesterPoidesterScrollBar { }
                         model: productivityManager.tasks
                         delegate: Rectangle {
                             required property int index
