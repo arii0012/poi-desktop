@@ -1038,6 +1038,7 @@ ApplicationWindow {
                                 selectedScene: root.activeScene
                                 onSceneChosen: function(scene) {
                                     root.activeScene = scene
+                                    appSettings.pixelModelMode = ["Voxel Hero", "Retro Console", "Game Controller"].indexOf(scene) >= 0
                                     root.activePage = "studio"
                                 }
                             }
