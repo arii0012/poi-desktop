@@ -91,6 +91,7 @@ Item {
         clip: true
         contentWidth: width
         contentHeight: content.implicitHeight
+        ScrollBar.vertical: PoidesterScrollBar { }
         ColumnLayout {
             id: content
             width: parent.width
@@ -111,7 +112,7 @@ Item {
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 16; spacing: 9
                     Text { text: root.tr("ВЫБОР МОДЕЛИ / СЦЕНЫ", "MODEL / SCENE"); color: "#eaf1ff"; font.pixelSize: 11; font.bold: true }
-                    TextField {
+                    PoidesterTextField {
                         Layout.fillWidth: true
                         placeholderText: root.tr("Поиск модели…", "Search models…")
                         text: root.modelSearch
@@ -120,7 +121,7 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
-                        ComboBox {
+                        PoidesterComboBox {
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
                             contentItem: Text {
@@ -156,7 +157,7 @@ Item {
                             font.bold: true
                         }
                     }
-                    ComboBox {
+                    PoidesterComboBox {
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
                         contentItem: Text {
@@ -245,7 +246,7 @@ Item {
                             elide: Text.ElideRight
                         }
                     }
-                    Button { text: root.tr("Импорт GLB / glTF…", "Import GLB / glTF…"); onClicked: { if (appSettings.importModel()) { appSettings.pixelModelMode = false; root.modelSelected("Imported Model") } } }
+                    PoidesterButton { text: root.tr("Импорт GLB / glTF…", "Import GLB / glTF…"); onClicked: { if (appSettings.importModel()) { appSettings.pixelModelMode = false; root.modelSelected("Imported Model") } } }
                 }
             }
             Rectangle {
@@ -270,13 +271,13 @@ Item {
                             color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap
                         }
                     }
-                    Button {
+                    PoidesterButton {
                         text: appSettings.sceneTextureUrl.length > 0
                             ? root.tr("Заменить фото", "Replace photo")
                             : root.tr("Загрузить фото", "Import photo")
                         onClicked: appSettings.importSceneTexture()
                     }
-                    Button {
+                    PoidesterButton {
                         visible: appSettings.sceneTextureUrl.length > 0
                         text: root.tr("Сбросить", "Clear")
                         onClicked: appSettings.clearSceneTexture()
@@ -294,35 +295,35 @@ Item {
                         Item { Layout.fillWidth: true }
                         Text { text: Math.round(appSettings.modelScale * 100) + "%"; color: root.accent; font.pixelSize: 11; font.bold: true }
                     }
-                    Slider { Layout.fillWidth: true; from: 0.55; to: 1.65; value: appSettings.modelScale; onMoved: appSettings.modelScale = value }
+                    PoidesterSlider { Layout.fillWidth: true; from: 0.55; to: 1.65; value: appSettings.modelScale; onMoved: appSettings.modelScale = value }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { visible: root.materialControlsVisible; text: root.tr("Металличность", "Metalness"); color: "#eaf1ff"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: Math.round(appSettings.sceneMetalness * 100) + "%"; color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { Layout.fillWidth: true; from: 0; to: 1; value: appSettings.sceneMetalness; onMoved: appSettings.sceneMetalness = value }
+                    PoidesterSlider { Layout.fillWidth: true; from: 0; to: 1; value: appSettings.sceneMetalness; onMoved: appSettings.sceneMetalness = value }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { visible: root.primitiveSelected; text: root.tr("Шероховатость", "Roughness"); color: "#eaf1ff"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: Math.round(appSettings.sceneRoughness * 100) + "%"; color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { visible: root.primitiveSelected; Layout.fillWidth: true; from: 0.02; to: 1; value: appSettings.sceneRoughness; onMoved: appSettings.sceneRoughness = value }
+                    PoidesterSlider { visible: root.primitiveSelected; Layout.fillWidth: true; from: 0.02; to: 1; value: appSettings.sceneRoughness; onMoved: appSettings.sceneRoughness = value }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { visible: root.primitiveSelected; text: root.tr("Скорость вращения", "Rotation speed"); color: "#eaf1ff"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: appSettings.modelRotationSpeed.toFixed(2) + "×"; color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { visible: root.primitiveSelected; Layout.fillWidth: true; from: 0.25; to: 2.5; value: appSettings.modelRotationSpeed; onMoved: appSettings.modelRotationSpeed = value }
+                    PoidesterSlider { visible: root.primitiveSelected; Layout.fillWidth: true; from: 0.25; to: 2.5; value: appSettings.modelRotationSpeed; onMoved: appSettings.modelRotationSpeed = value }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { text: root.tr("Сила освещения", "Light intensity"); color: "#eaf1ff"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: appSettings.modelLightIntensity.toFixed(2) + "×"; color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { Layout.fillWidth: true; from: 0.25; to: 2.5; value: appSettings.modelLightIntensity; onMoved: appSettings.modelLightIntensity = value }
+                    PoidesterSlider { Layout.fillWidth: true; from: 0.25; to: 2.5; value: appSettings.modelLightIntensity; onMoved: appSettings.modelLightIntensity = value }
 
                 }
             }
@@ -337,7 +338,7 @@ Item {
                         Layout.fillWidth: true
                         Text { text: root.tr("КАМЕРА И ОКРУЖЕНИЕ", "CAMERA & ENVIRONMENT"); color: "#eaf1ff"; font.pixelSize: 11; font.bold: true }
                         Item { Layout.fillWidth: true }
-                        Button { text: root.tr("В центр", "Center & fit"); onClicked: { root.resetViewer(); root.cameraDistanceRequested(430); root.resetViewRequested() } }
+                        PoidesterButton { text: root.tr("В центр", "Center & fit"); onClicked: { root.resetViewer(); root.cameraDistanceRequested(430); root.resetViewRequested() } }
                     }
                     RowLayout {
                         Layout.fillWidth: true
@@ -345,7 +346,7 @@ Item {
                         Item { Layout.fillWidth: true }
                         Text { text: Math.round(root.cameraDistance) + " u"; color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider {
+                    PoidesterSlider {
                         Layout.fillWidth: true
                         from: 240; to: 760; stepSize: 5
                         value: root.cameraDistance
@@ -357,97 +358,97 @@ Item {
                         Item { Layout.fillWidth: true }
                         Text { text: Math.round(appSettings.modelViewerSettings.startAngle) + "°"; color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { Layout.fillWidth: true; from: -180; to: 180; value: appSettings.modelViewerSettings.startAngle; onMoved: root.setViewerValue("startAngle", value) }
+                    PoidesterSlider { Layout.fillWidth: true; from: -180; to: 180; value: appSettings.modelViewerSettings.startAngle; onMoved: root.setViewerValue("startAngle", value) }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { text: root.tr("Наклон камеры", "Camera tilt"); color: "#cbd8eb"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: Math.round(appSettings.modelViewerSettings.tilt) + "°"; color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { Layout.fillWidth: true; from: -25; to: 75; value: appSettings.modelViewerSettings.tilt; onMoved: root.setViewerValue("tilt", value) }
+                    PoidesterSlider { Layout.fillWidth: true; from: -25; to: 75; value: appSettings.modelViewerSettings.tilt; onMoved: root.setViewerValue("tilt", value) }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { text: root.tr("Интенсивность окружения", "Environment intensity"); color: "#cbd8eb"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: appSettings.modelViewerSettings.environmentIntensity.toFixed(2) + "×"; color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { Layout.fillWidth: true; from: 0; to: 4; value: appSettings.modelViewerSettings.environmentIntensity; onMoved: root.setViewerValue("environmentIntensity", value) }
+                    PoidesterSlider { Layout.fillWidth: true; from: 0; to: 4; value: appSettings.modelViewerSettings.environmentIntensity; onMoved: root.setViewerValue("environmentIntensity", value) }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { text: root.tr("Экспозиция", "Exposure"); color: "#cbd8eb"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: appSettings.modelViewerSettings.exposure.toFixed(2); color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { Layout.fillWidth: true; from: 0.25; to: 4; value: appSettings.modelViewerSettings.exposure; onMoved: root.setViewerValue("exposure", value) }
+                    PoidesterSlider { Layout.fillWidth: true; from: 0.25; to: 4; value: appSettings.modelViewerSettings.exposure; onMoved: root.setViewerValue("exposure", value) }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { text: root.tr("Прозрачность контактной тени", "Contact shadow opacity"); color: "#cbd8eb"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: Math.round(appSettings.modelViewerSettings.shadowOpacity * 100) + "%"; color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { Layout.fillWidth: true; from: 0; to: 1; value: appSettings.modelViewerSettings.shadowOpacity; onMoved: root.setViewerValue("shadowOpacity", value) }
+                    PoidesterSlider { Layout.fillWidth: true; from: 0; to: 1; value: appSettings.modelViewerSettings.shadowOpacity; onMoved: root.setViewerValue("shadowOpacity", value) }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { text: root.tr("Вертикальное смещение", "Vertical offset"); color: "#cbd8eb"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: appSettings.modelViewerSettings.offsetY.toFixed(2); color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { Layout.fillWidth: true; from: -2; to: 2; value: appSettings.modelViewerSettings.offsetY; onMoved: root.setViewerValue("offsetY", value) }
+                    PoidesterSlider { Layout.fillWidth: true; from: -2; to: 2; value: appSettings.modelViewerSettings.offsetY; onMoved: root.setViewerValue("offsetY", value) }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { text: root.tr("Смещение по X", "Horizontal offset X"); color: "#cbd8eb"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: appSettings.modelViewerSettings.offsetX.toFixed(2); color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { Layout.fillWidth: true; from: -2; to: 2; value: appSettings.modelViewerSettings.offsetX; onMoved: root.setViewerValue("offsetX", value) }
+                    PoidesterSlider { Layout.fillWidth: true; from: -2; to: 2; value: appSettings.modelViewerSettings.offsetX; onMoved: root.setViewerValue("offsetX", value) }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { text: root.tr("Смещение по Z", "Depth offset Z"); color: "#cbd8eb"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: appSettings.modelViewerSettings.offsetZ.toFixed(2); color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { Layout.fillWidth: true; from: -2; to: 2; value: appSettings.modelViewerSettings.offsetZ; onMoved: root.setViewerValue("offsetZ", value) }
+                    PoidesterSlider { Layout.fillWidth: true; from: -2; to: 2; value: appSettings.modelViewerSettings.offsetZ; onMoved: root.setViewerValue("offsetZ", value) }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { text: root.tr("Поворот по X", "Rotation X"); color: "#cbd8eb"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: Math.round(appSettings.modelViewerSettings.rotationX) + "°"; color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { Layout.fillWidth: true; from: -180; to: 180; stepSize: 1; value: appSettings.modelViewerSettings.rotationX; onMoved: root.setViewerValue("rotationX", value) }
+                    PoidesterSlider { Layout.fillWidth: true; from: -180; to: 180; stepSize: 1; value: appSettings.modelViewerSettings.rotationX; onMoved: root.setViewerValue("rotationX", value) }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { text: root.tr("Поворот по Y", "Rotation Y"); color: "#cbd8eb"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: Math.round(appSettings.modelViewerSettings.rotationY) + "°"; color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { Layout.fillWidth: true; from: -180; to: 180; stepSize: 1; value: appSettings.modelViewerSettings.rotationY; onMoved: root.setViewerValue("rotationY", value) }
+                    PoidesterSlider { Layout.fillWidth: true; from: -180; to: 180; stepSize: 1; value: appSettings.modelViewerSettings.rotationY; onMoved: root.setViewerValue("rotationY", value) }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { text: root.tr("Поворот по Z", "Rotation Z"); color: "#cbd8eb"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: Math.round(appSettings.modelViewerSettings.rotationZ) + "°"; color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { Layout.fillWidth: true; from: -180; to: 180; stepSize: 1; value: appSettings.modelViewerSettings.rotationZ; onMoved: root.setViewerValue("rotationZ", value) }
+                    PoidesterSlider { Layout.fillWidth: true; from: -180; to: 180; stepSize: 1; value: appSettings.modelViewerSettings.rotationZ; onMoved: root.setViewerValue("rotationZ", value) }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { text: root.tr("Задержка автоповорота", "Auto-rotate delay"); color: "#cbd8eb"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: appSettings.modelViewerSettings.autoRotateDelay.toFixed(1) + " s"; color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { Layout.fillWidth: true; from: 0; to: 30; value: appSettings.modelViewerSettings.autoRotateDelay; onMoved: root.setViewerValue("autoRotateDelay", value) }
+                    PoidesterSlider { Layout.fillWidth: true; from: 0; to: 30; value: appSettings.modelViewerSettings.autoRotateDelay; onMoved: root.setViewerValue("autoRotateDelay", value) }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { text: root.tr("Скорость автоповорота", "Auto-rotate speed"); color: "#cbd8eb"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
                         Text { text: appSettings.modelViewerSettings.autoRotateSpeed.toFixed(2) + "×"; color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider { Layout.fillWidth: true; from: 0.05; to: 2; value: appSettings.modelViewerSettings.autoRotateSpeed; onMoved: root.setViewerValue("autoRotateSpeed", value) }
+                    PoidesterSlider { Layout.fillWidth: true; from: 0.05; to: 2; value: appSettings.modelViewerSettings.autoRotateSpeed; onMoved: root.setViewerValue("autoRotateSpeed", value) }
                     RowLayout {
                         Layout.fillWidth: true
-                        Switch { checked: appSettings.modelViewerSettings.autoRotate; onToggled: root.setViewerValue("autoRotate", checked) }
+                        PoidesterSwitch { checked: appSettings.modelViewerSettings.autoRotate; onToggled: root.setViewerValue("autoRotate", checked) }
                         Text { text: root.tr("Автоматическое вращение", "Auto rotation"); color: "#cbd8eb"; font.pixelSize: 10 }
                         Item { Layout.fillWidth: true }
-                        Switch { checked: appSettings.modelViewerSettings.floating; onToggled: root.setViewerValue("floating", checked) }
+                        PoidesterSwitch { checked: appSettings.modelViewerSettings.floating; onToggled: root.setViewerValue("floating", checked) }
                         Text { text: root.tr("Плавание", "Float"); color: "#cbd8eb"; font.pixelSize: 10 }
                     }
                 }

@@ -81,8 +81,8 @@ Item {
             Text { text: root.tr("Последние события", "Recent activity"); color: "#eaf1ff"; font.pixelSize: 13; font.bold: true }
             Text { text: notificationManager.notifications.length + " / 100"; color: "#7185a3"; font.pixelSize: 10 }
             Item { Layout.fillWidth: true }
-            Button { text: root.tr("Прочитать все", "Mark all read"); enabled: notificationManager.unreadCount > 0; onClicked: notificationManager.markAllRead() }
-            Button { text: root.tr("Очистить", "Clear"); enabled: notificationManager.notifications.length > 0; onClicked: notificationManager.clearAll() }
+            PoidesterButton { text: root.tr("Прочитать все", "Mark all read"); enabled: notificationManager.unreadCount > 0; onClicked: notificationManager.markAllRead() }
+            PoidesterButton { text: root.tr("Очистить", "Clear"); enabled: notificationManager.notifications.length > 0; onClicked: notificationManager.clearAll() }
         }
         Rectangle {
             Layout.fillWidth: true; Layout.fillHeight: true; radius: root.cornerRadius
@@ -96,7 +96,7 @@ Item {
                 add: Transition { ParallelAnimation { NumberAnimation { property: "y"; from: -18; duration: 420; easing.type: Easing.OutCubic } NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 360 } NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: 420; easing.type: Easing.OutBack } } }
                 remove: Transition { ParallelAnimation { NumberAnimation { property: "opacity"; to: 0; duration: 160 } NumberAnimation { property: "scale"; to: 0.96; duration: 160 } } }
                 displaced: Transition { NumberAnimation { properties: "x,y"; duration: 280; easing.type: Easing.OutCubic } }
-                ScrollBar.vertical: ScrollBar { active: true }
+                ScrollBar.vertical: PoidesterScrollBar { active: true }
                 delegate: Rectangle {
                     required property var modelData
                     width: ListView.view.width
@@ -127,8 +127,8 @@ Item {
                         }
                         ColumnLayout {
                             spacing: 5
-                            Button { text: modelData.read ? "✓" : root.tr("Прочитано", "Read"); onClicked: notificationManager.markRead(modelData.id) }
-                            Button { text: "×"; onClicked: notificationManager.removeNotification(modelData.id) }
+                            PoidesterButton { text: modelData.read ? "✓" : root.tr("Прочитано", "Read"); onClicked: notificationManager.markRead(modelData.id) }
+                            PoidesterButton { text: "×"; onClicked: notificationManager.removeNotification(modelData.id) }
                         }
                     }
                 }

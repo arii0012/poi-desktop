@@ -45,6 +45,7 @@ Item {
         contentWidth: width
         contentHeight: studioColumn.implicitHeight
         boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: PoidesterScrollBar { }
 
         ColumnLayout {
             id: studioColumn
@@ -245,7 +246,7 @@ Item {
                                     onReleased: root.commitAccent()
                                 }
                             }
-                            TextField {
+                            PoidesterTextField {
                                 id: accentHex
                                 Layout.fillWidth: true
                                 placeholderText: "#70D9FF"
@@ -256,7 +257,7 @@ Item {
                                     if (parsed.a > 0) appSettings.accentColor = parsed
                                 }
                             }
-                            Button {
+                            PoidesterButton {
                                 Layout.fillWidth: true
                                 text: root.tr("Применить цвет", "Apply color")
                                 onClicked: root.commitAccent()
@@ -383,7 +384,7 @@ Item {
                             Text { text: root.tr("Скругление", "Corner radius"); color: "#e3ecfa"; font.pixelSize: 11; font.bold: true }
                             Text { text: appSettings.cornerRadius + " px"; color: root.accent; font.pixelSize: 10 }
                         }
-                        Slider { Layout.fillWidth: true; from: 8; to: 30; stepSize: 1; value: appSettings.cornerRadius; onMoved: appSettings.cornerRadius = Math.round(value) }
+                        PoidesterSlider { Layout.fillWidth: true; from: 8; to: 30; stepSize: 1; value: appSettings.cornerRadius; onMoved: appSettings.cornerRadius = Math.round(value) }
                     }
                     RowLayout {
                         Layout.fillWidth: true
@@ -391,7 +392,7 @@ Item {
                             Text { text: root.tr("Прозрачность панелей", "Panel opacity"); color: "#e3ecfa"; font.pixelSize: 11; font.bold: true }
                             Text { text: Math.round(appSettings.surfaceOpacity * 100) + "%"; color: root.accent; font.pixelSize: 10 }
                         }
-                        Slider { Layout.fillWidth: true; from: 0.55; to: 1.0; stepSize: 0.01; value: appSettings.surfaceOpacity; onMoved: appSettings.surfaceOpacity = value }
+                        PoidesterSlider { Layout.fillWidth: true; from: 0.55; to: 1.0; stepSize: 0.01; value: appSettings.surfaceOpacity; onMoved: appSettings.surfaceOpacity = value }
                     }
                     RowLayout {
                         Layout.fillWidth: true
@@ -399,7 +400,7 @@ Item {
                             Text { text: root.tr("Масштаб интерфейса", "Interface scale"); color: "#e3ecfa"; font.pixelSize: 11; font.bold: true }
                             Text { text: Math.round(appSettings.interfaceScale * 100) + "%"; color: root.accent; font.pixelSize: 10 }
                         }
-                        Slider { Layout.fillWidth: true; from: 0.85; to: 1.15; stepSize: 0.01; value: appSettings.interfaceScale; onMoved: appSettings.interfaceScale = value }
+                        PoidesterSlider { Layout.fillWidth: true; from: 0.85; to: 1.15; stepSize: 0.01; value: appSettings.interfaceScale; onMoved: appSettings.interfaceScale = value }
                     }
                     RowLayout {
                         Layout.fillWidth: true
@@ -413,7 +414,7 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 Item { Layout.fillWidth: true }
-                Button {
+                PoidesterButton {
                     text: root.tr("Сбросить оформление", "Reset appearance")
                     onClicked: {
                         appSettings.theme = "liquid"

@@ -2,6 +2,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickWindow>
+#include <QQuickStyle>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -59,6 +60,9 @@ void writeLog(QtMsgType type, const QMessageLogContext &context, const QString &
 }
 
 int main(int argc, char *argv[]) {
+    // Use Qt Quick's portable QML style rather than the host OS widget style.
+    // All visible controls are then painted by poidester's own QML components.
+    QQuickStyle::setStyle(QStringLiteral("Basic"));
     QApplication app(argc, argv);
     QApplication::setQuitOnLastWindowClosed(false);
     QGuiApplication::setApplicationName("poidester");

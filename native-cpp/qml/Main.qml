@@ -1153,7 +1153,7 @@ ApplicationWindow {
                                 }
                                 Text { visible:root.activePage === "displays"; text:root.tr("Подключённые дисплеи","Connected displays"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
                                 Text { visible:root.activePage === "displays"; text:root.tr("Найдено экранов: ","Detected screens: ")+displayManager.screenCount; color:"#9bb1d1"; font.pixelSize:11 }
-                                ComboBox {
+                                PoidesterComboBox {
                                     visible:root.activePage === "displays"
                                     Layout.fillWidth:true
                                     model:displayManager.screens
@@ -1189,27 +1189,27 @@ ApplicationWindow {
                                         }
                                     }
                                 }
-                                Button {
+                                PoidesterButton {
                                     visible:root.activePage === "displays"
                                     Layout.fillWidth:true
                                     text:root.tr("Обновить список экранов","Refresh displays")
                                     onClicked:displayManager.refresh()
                                 }
-                                Button {
+                                PoidesterButton {
                                     visible:root.activePage === "displays"
                                     Layout.fillWidth:true
                                     enabled:Qt.platform.os === "windows" && featureFlags.isEnabled("live-wallpaper")
                                     text:root.tr("Запустить обои на выбранном экране","Start wallpaper on selected display")
                                     onClicked:{ root.wallpaperError=""; wallpaperManager.startSelected() }
                                 }
-                                Button {
+                                PoidesterButton {
                                     visible:root.activePage === "displays"
                                     Layout.fillWidth:true
                                     enabled:Qt.platform.os === "windows" && featureFlags.isEnabled("live-wallpaper")
                                     text:root.tr("Запустить на всех экранах","Start on all displays")
                                     onClicked:{ root.wallpaperError=""; wallpaperManager.startAll() }
                                 }
-                                Button {
+                                PoidesterButton {
                                     visible:root.activePage === "displays"
                                     Layout.fillWidth:true
                                     enabled:wallpaperManager.running
@@ -1242,12 +1242,12 @@ ApplicationWindow {
                                 }
                                 Text { visible:root.activePage === "widgets"; text:root.tr("ВИДЖЕТЫ И МОДУЛИ","WIDGETS & MODULES"); color:"#9bb1d1"; font.pixelSize:10; font.bold:true; font.letterSpacing:1.1 }
                                 Text { visible:root.activePage === "widgets"; text:root.tr("Включай нужные карточки. Данные обновляются автоматически.","Enable the cards you need. Live data refreshes automatically."); color:"#92a4bf"; font.pixelSize:11; wrapMode:Text.WordWrap; Layout.fillWidth:true }
-                                CheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Часы и время","Clock"); checked:featureFlags.isEnabled("widget-clock"); onToggled:featureFlags.setEnabled("widget-clock",checked); palette.windowText: "#e1eaf8" }
-                                CheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Календарь","Calendar"); checked:featureFlags.isEnabled("widget-calendar"); onToggled:featureFlags.setEnabled("widget-calendar",checked); palette.windowText:"#e1eaf8" }
-                                CheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Состояние системы","System status"); checked:featureFlags.isEnabled("widget-system-monitor"); onToggled:featureFlags.setEnabled("widget-system-monitor",checked); palette.windowText:"#e1eaf8" }
-                                CheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Сейчас играет","Now playing"); checked:featureFlags.isEnabled("widget-music"); onToggled:featureFlags.setEnabled("widget-music",checked); palette.windowText:"#e1eaf8" }
-                                CheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Мысль дня","Daily thought"); checked:featureFlags.isEnabled("widget-quote"); onToggled:featureFlags.setEnabled("widget-quote",checked); palette.windowText:"#e1eaf8" }
-                                CheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Pomodoro","Pomodoro focus"); checked:featureFlags.isEnabled("widget-pomodoro"); onToggled:featureFlags.setEnabled("widget-pomodoro",checked); palette.windowText:"#e1eaf8" }
+                                PoidesterCheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Часы и время","Clock"); checked:featureFlags.isEnabled("widget-clock"); onToggled:featureFlags.setEnabled("widget-clock",checked); palette.windowText: "#e1eaf8" }
+                                PoidesterCheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Календарь","Calendar"); checked:featureFlags.isEnabled("widget-calendar"); onToggled:featureFlags.setEnabled("widget-calendar",checked); palette.windowText:"#e1eaf8" }
+                                PoidesterCheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Состояние системы","System status"); checked:featureFlags.isEnabled("widget-system-monitor"); onToggled:featureFlags.setEnabled("widget-system-monitor",checked); palette.windowText:"#e1eaf8" }
+                                PoidesterCheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Сейчас играет","Now playing"); checked:featureFlags.isEnabled("widget-music"); onToggled:featureFlags.setEnabled("widget-music",checked); palette.windowText:"#e1eaf8" }
+                                PoidesterCheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Мысль дня","Daily thought"); checked:featureFlags.isEnabled("widget-quote"); onToggled:featureFlags.setEnabled("widget-quote",checked); palette.windowText:"#e1eaf8" }
+                                PoidesterCheckBox { visible:root.activePage === "widgets"; Layout.fillWidth:true; text:root.tr("Pomodoro","Pomodoro focus"); checked:featureFlags.isEnabled("widget-pomodoro"); onToggled:featureFlags.setEnabled("widget-pomodoro",checked); palette.windowText:"#e1eaf8" }
                                 Text { visible:root.activePage === "audio"; text:root.tr("Реакция сцены на звук","Audio-reactive scene"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
                                 Text { visible:root.activePage === "audio" && nowPlaying.playing && featureFlags.isEnabled("widget-music"); text:(nowPlaying.artist.length > 0 ? nowPlaying.artist + " — " : "") + nowPlaying.title; color:"#b8d7ff"; font.pixelSize:11; wrapMode:Text.WordWrap; Layout.fillWidth:true }
                                 HelpTip {
@@ -1258,21 +1258,21 @@ ApplicationWindow {
                                     accentColor:root.themeAccent
                                 }
                                 Text { visible:root.activePage === "audio"; text:root.tr("Можно анализировать микрофон или системный звук через WASAPI Loopback. Для второго режима включи переключатель в настройках.","Analyze microphone input or system playback through WASAPI Loopback. Enable its switch in Settings for the second mode."); color:"#92a4bf"; font.pixelSize:10; wrapMode:Text.WordWrap; Layout.fillWidth:true }
-                                Button {
+                                PoidesterButton {
                                     visible:root.activePage === "audio"
                                     Layout.fillWidth:true
                                     enabled:featureFlags.isEnabled("audio-reactive") && !audioReactive.active
                                     text:root.tr("Анализ микрофона / входа","Analyze microphone / input")
                                     onClicked:audioReactive.start()
                                 }
-                                Button {
+                                PoidesterButton {
                                     visible:root.activePage === "audio"
                                     Layout.fillWidth:true
                                     enabled:featureFlags.isEnabled("audio-reactive") && featureFlags.isEnabled("audio-loopback") && !audioReactive.active
                                     text:root.tr("Захват системного звука (WASAPI)","Capture system audio (WASAPI)")
                                     onClicked:audioReactive.startLoopback()
                                 }
-                                Button {
+                                PoidesterButton {
                                     visible:root.activePage === "audio" && audioReactive.active
                                     Layout.fillWidth:true
                                     text:root.tr("Остановить анализ","Stop analysis")
@@ -1286,19 +1286,19 @@ ApplicationWindow {
                                 Text { visible:root.activePage === "audio"; text:"High  "+Math.round(audioReactive.high*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
                                 ProgressBar { visible:root.activePage === "audio"; Layout.fillWidth:true; from:0; to:1; value:audioReactive.high }
                                 Text { visible:root.activePage === "color"; text:root.tr("Основной цвет сцены","Scene base color"); color:"#e9f0fc"; font.pixelSize:14; font.bold:true }
-                                Button {
+                                PoidesterButton {
                                     visible:root.activePage === "color"
                                     Layout.fillWidth:true
                                     text:appSettings.sceneTextureUrl.length > 0 ? root.tr("Заменить текстуру","Replace texture") : root.tr("Импортировать текстуру","Import texture")
                                     onClicked:appSettings.importSceneTexture()
                                 }
-                                Button {
+                                PoidesterButton {
                                     visible:root.activePage === "color"
                                     Layout.fillWidth:true
                                     text:appSettings.environmentMapUrl.length > 0 ? root.tr("Заменить HDRI окружение","Replace environment map") : root.tr("Импортировать HDRI окружение","Import environment map")
                                     onClicked:appSettings.importEnvironmentMap()
                                 }
-                                Button {
+                                PoidesterButton {
                                     visible:root.activePage === "color" && appSettings.environmentMapUrl.length > 0
                                     Layout.fillWidth:true
                                     text:root.tr("Убрать HDRI окружение","Clear environment map")
@@ -1309,16 +1309,16 @@ ApplicationWindow {
                                     text:root.tr("Карта окружения активна для освещения PBR-сцены. Поддержка HDR/EXR зависит от декодера Qt на целевой системе.","Environment lighting is active for the PBR scene. HDR/EXR decoding depends on Qt image plugins on the target system.")
                                     color:"#8294af"; font.pixelSize:10; wrapMode:Text.WordWrap; Layout.fillWidth:true
                                 }
-                                Button {
+                                PoidesterButton {
                                     visible:root.activePage === "color" && appSettings.sceneTextureUrl.length > 0
                                     Layout.fillWidth:true
                                     text:root.tr("Убрать текстуру","Remove texture")
                                     onClicked:appSettings.clearSceneTexture()
                                 }
                                 Text { visible:root.activePage === "color"; text:"Metalness  "+Math.round(appSettings.sceneMetalness*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
-                                Slider { visible:root.activePage === "color"; Layout.fillWidth:true; from:0; to:1; value:appSettings.sceneMetalness; onMoved:appSettings.sceneMetalness=value }
+                                PoidesterSlider { visible:root.activePage === "color"; Layout.fillWidth:true; from:0; to:1; value:appSettings.sceneMetalness; onMoved:appSettings.sceneMetalness=value }
                                 Text { visible:root.activePage === "color"; text:"Roughness  "+Math.round(appSettings.sceneRoughness*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
-                                Slider { visible:root.activePage === "color"; Layout.fillWidth:true; from:0.02; to:1; value:appSettings.sceneRoughness; onMoved:appSettings.sceneRoughness=value }
+                                PoidesterSlider { visible:root.activePage === "color"; Layout.fillWidth:true; from:0.02; to:1; value:appSettings.sceneRoughness; onMoved:appSettings.sceneRoughness=value }
                                 HelpTip {
                                     visible:root.activePage === "shader"
                                     Layout.alignment:Qt.AlignRight
@@ -1342,7 +1342,7 @@ ApplicationWindow {
                                     wrapMode:Text.WordWrap
                                     Layout.fillWidth:true
                                 }
-                                ComboBox {
+                                PoidesterComboBox {
                                     id: materialProfile
                                     visible:root.activePage === "shader"
                                     Layout.fillWidth:true
@@ -1368,9 +1368,9 @@ ApplicationWindow {
                                     }
                                 }
                                 Text { visible:root.activePage === "shader"; text:root.tr("Металличность","Metalness")+"  "+Math.round(appSettings.sceneMetalness*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
-                                Slider { visible:root.activePage === "shader"; Layout.fillWidth:true; from:0; to:1; value:appSettings.sceneMetalness; onMoved:appSettings.sceneMetalness=value }
+                                PoidesterSlider { visible:root.activePage === "shader"; Layout.fillWidth:true; from:0; to:1; value:appSettings.sceneMetalness; onMoved:appSettings.sceneMetalness=value }
                                 Text { visible:root.activePage === "shader"; text:root.tr("Шероховатость","Roughness")+"  "+Math.round(appSettings.sceneRoughness*100)+"%"; color:"#dce8f8"; font.pixelSize:11 }
-                                Slider { visible:root.activePage === "shader"; Layout.fillWidth:true; from:0.02; to:1; value:appSettings.sceneRoughness; onMoved:appSettings.sceneRoughness=value }
+                                PoidesterSlider { visible:root.activePage === "shader"; Layout.fillWidth:true; from:0.02; to:1; value:appSettings.sceneRoughness; onMoved:appSettings.sceneRoughness=value }
                                 Text {
                                     visible:root.activePage === "shader"
                                     text:root.tr("ПОСТОБРАБОТКА СЦЕНЫ","SCENE POST-PROCESSING")
@@ -1379,7 +1379,7 @@ ApplicationWindow {
                                     font.bold:true
                                     font.letterSpacing:1.1
                                 }
-                                CheckBox {
+                                PoidesterCheckBox {
                                     visible:root.activePage === "shader"
                                     text:root.tr("Glow / Bloom","Glow / Bloom")
                                     checked:appSettings.postGlowEnabled
@@ -1391,7 +1391,7 @@ ApplicationWindow {
                                     color:"#dce8f8"
                                     font.pixelSize:11
                                 }
-                                Slider {
+                                PoidesterSlider {
                                     visible:root.activePage === "shader" && appSettings.postGlowEnabled
                                     Layout.fillWidth:true
                                     from:0
@@ -1399,7 +1399,7 @@ ApplicationWindow {
                                     value:appSettings.postGlowIntensity
                                     onMoved:appSettings.postGlowIntensity=value
                                 }
-                                CheckBox {
+                                PoidesterCheckBox {
                                     visible:root.activePage === "shader"
                                     text:root.tr("Vignette","Vignette")
                                     checked:appSettings.postVignetteEnabled
@@ -1411,7 +1411,7 @@ ApplicationWindow {
                                     color:"#dce8f8"
                                     font.pixelSize:11
                                 }
-                                Slider {
+                                PoidesterSlider {
                                     visible:root.activePage === "shader" && appSettings.postVignetteEnabled
                                     Layout.fillWidth:true
                                     from:0
@@ -1419,20 +1419,20 @@ ApplicationWindow {
                                     value:appSettings.postVignetteStrength
                                     onMoved:appSettings.postVignetteStrength=value
                                 }
-                                CheckBox {
+                                PoidesterCheckBox {
                                     visible:root.activePage === "shader"
                                     text:root.tr("Цветокоррекция","Color adjustments")
                                     checked:appSettings.postColorAdjustmentsEnabled
                                     onToggled:appSettings.postColorAdjustmentsEnabled=checked
                                 }
 
-                                CheckBox {
+                                PoidesterCheckBox {
                                     visible:root.activePage === "shader"
                                     text:root.tr("CRT / Scanlines","CRT / Scanlines")
                                     checked:appSettings.postCrtEnabled
                                     onToggled:appSettings.postCrtEnabled=checked
                                 }
-                                CheckBox {
+                                PoidesterCheckBox {
                                     visible:root.activePage === "shader"
                                     text:root.tr("Glitch","Glitch")
                                     checked:appSettings.postGlitchEnabled
@@ -1444,7 +1444,7 @@ ApplicationWindow {
                                     color:"#dce8f8"
                                     font.pixelSize:11
                                 }
-                                Slider {
+                                PoidesterSlider {
                                     visible:root.activePage === "shader" && appSettings.postGlitchEnabled
                                     Layout.fillWidth:true
                                     from:0
@@ -1455,8 +1455,8 @@ ApplicationWindow {
                                 RowLayout {
                                     visible:root.activePage === "shader" && featureFlags.isEnabled("undo-redo")
                                     Layout.fillWidth:true
-                                    Button { Layout.fillWidth:true; text:root.tr("↶ Отменить","↶ Undo"); enabled:appSettings.canUndo; onClicked:appSettings.undo() }
-                                    Button { Layout.fillWidth:true; text:root.tr("Повторить ↷","Redo ↷"); enabled:appSettings.canRedo; onClicked:appSettings.redo() }
+                                    PoidesterButton { Layout.fillWidth:true; text:root.tr("↶ Отменить","↶ Undo"); enabled:appSettings.canUndo; onClicked:appSettings.undo() }
+                                    PoidesterButton { Layout.fillWidth:true; text:root.tr("Повторить ↷","Redo ↷"); enabled:appSettings.canRedo; onClicked:appSettings.redo() }
                                 }
                                 Text {
                                     visible:root.activePage === "shader"
@@ -1478,19 +1478,19 @@ ApplicationWindow {
                                     visible:root.activePage === "shader"
                                     Layout.fillWidth:true
                                     spacing:7
-                                    Button {
+                                    PoidesterButton {
                                         text:"Dither"
                                         onClicked:shaderSourceEditor.text = "void MAIN()\n{\n    float grain = mod(floor(UV0.x * 320.0) + floor(UV0.y * 180.0) * 2.0, 4.0) / 4.0;\n    vec3 colorA = vec3(0.035, 0.08, 0.16);\n    vec3 colorB = vec3(0.12, 0.72, 0.88);\n    vec3 base = mix(colorA, colorB, smoothstep(0.15, 0.9, UV0.y + 0.18 * sin(UV0.x * 18.0)));\n    base = floor(base * 7.0 + grain) / 7.0;\n    BASE_COLOR = vec4(base, 1.0);\n    EMISSIVE_COLOR = base * 0.22;\n}"
                                     }
-                                    Button {
+                                    PoidesterButton {
                                         text:root.tr("Голограмма","Hologram")
                                         onClicked:shaderSourceEditor.text = "void MAIN()\n{\n    float scan = 0.5 + 0.5 * sin(UV0.y * 240.0);\n    float wave = 0.5 + 0.5 * sin(UV0.x * 19.0 + UV0.y * 12.0);\n    vec3 cyan = vec3(0.08, 0.82, 0.95);\n    vec3 violet = vec3(0.52, 0.18, 0.95);\n    vec3 base = mix(cyan, violet, wave);\n    base *= 0.72 + scan * 0.28;\n    BASE_COLOR = vec4(base, 1.0);\n    EMISSIVE_COLOR = base * 0.38;\n}"
                                     }
-                                    Button {
+                                    PoidesterButton {
                                         text:root.tr("Жидкий свет","Liquid light")
                                         onClicked:shaderSourceEditor.text = "void MAIN()\n{\n    float a = sin(UV0.x * 13.0 + sin(UV0.y * 9.0) * 2.0);\n    float b = cos(UV0.y * 17.0 - UV0.x * 5.0);\n    float flow = 0.5 + 0.5 * sin(a + b);\n    vec3 deep = vec3(0.025, 0.045, 0.14);\n    vec3 light = vec3(0.18, 0.72, 0.95);\n    vec3 base = mix(deep, light, smoothstep(0.25, 0.88, flow));\n    BASE_COLOR = vec4(base, 1.0);\n    EMISSIVE_COLOR = base * 0.32;\n}"
                                     }
-                                    Button {
+                                    PoidesterButton {
                                         text:root.tr("Призма","Prism")
                                         onClicked:shaderSourceEditor.text = "void MAIN()\n{\n    float bands = 0.5 + 0.5 * sin(UV0.x * 24.0 + UV0.y * 15.0);\n    vec3 spectrum = 0.5 + 0.5 * cos(vec3(0.0, 2.1, 4.2) + bands * 5.0);\n    BASE_COLOR = vec4(spectrum, 1.0);\n    EMISSIVE_COLOR = spectrum * 0.24;\n}"
                                     }
@@ -1512,18 +1512,18 @@ ApplicationWindow {
                                 RowLayout {
                                     visible:root.activePage === "shader"
                                     Layout.fillWidth:true
-                                    Button {
+                                    PoidesterButton {
                                         Layout.fillWidth:true
                                         text:root.tr("Применить к 3D-сцене","Apply to 3D scene")
                                         onClicked:shaderCompiler.compileFragment(shaderSourceEditor.text)
                                     }
-                                    Button {
+                                    PoidesterButton {
                                         Layout.fillWidth:true
                                         text:root.tr("Экспорт .frag","Export .frag")
                                         enabled:shaderCompiler.compiled
                                         onClicked:shaderCompiler.exportCompiledShader()
                                     }
-                                    Button {
+                                    PoidesterButton {
                                         Layout.fillWidth:true
                                         text:root.tr("Сбросить","Reset")
                                         enabled:shaderCompiler.hasAppliedShader
@@ -1546,7 +1546,7 @@ ApplicationWindow {
                                     wrapMode:Text.WordWrap
                                     Layout.fillWidth:true
                                 }
-                                Button {
+                                PoidesterButton {
                                     visible:root.activePage === "shader"
                                     Layout.fillWidth:true
                                     text:root.tr("Открыть цветовую студию","Open Color Studio")
@@ -1563,35 +1563,35 @@ ApplicationWindow {
                                     accent: root.themeAccent
                                     onColorPicked: function(selectedColor) { appSettings.sceneColor = selectedColor }
                                 }
-                                CheckBox {
+                                PoidesterCheckBox {
                                     visible:root.activePage === "weather"
                                     text:"Rain"
                                     checked:appSettings.weatherRain
                                     onToggled:appSettings.weatherRain=checked
                                     palette.windowText:"#dce8f8"
                                 }
-                                CheckBox {
+                                PoidesterCheckBox {
                                     visible:root.activePage === "weather"
                                     text:"Snow"
                                     checked:appSettings.weatherSnow
                                     onToggled:appSettings.weatherSnow=checked
                                     palette.windowText:"#dce8f8"
                                 }
-                                CheckBox {
+                                PoidesterCheckBox {
                                     visible:root.activePage === "weather"
                                     text:"Fog"
                                     checked:appSettings.weatherFog
                                     onToggled:appSettings.weatherFog=checked
                                     palette.windowText:"#dce8f8"
                                 }
-                                CheckBox {
+                                PoidesterCheckBox {
                                     visible:root.activePage === "weather"
                                     text:"Aurora glow"
                                     checked:appSettings.weatherAurora
                                     onToggled:appSettings.weatherAurora=checked
                                     palette.windowText:"#dce8f8"
                                 }
-                                TextField {
+                                PoidesterTextField {
                                     id: customPresetName
                                     visible:root.activePage === "presets"
                                     Layout.fillWidth:true
@@ -1693,7 +1693,7 @@ ApplicationWindow {
                                                 }
                                             }
                                         }
-                                        Button {
+                                        PoidesterButton {
                                             text:"×"
                                             implicitWidth:34
                                             onClicked:appSettings.removePreset(index)
@@ -1702,7 +1702,7 @@ ApplicationWindow {
                                 }
                                 Item { Layout.fillHeight:true }
                                 Text { text:root.tr("КАЧЕСТВО РЕНДЕРА","RENDER QUALITY"); color:"#8294af"; font.pixelSize:10; font.bold:true }
-                                ComboBox { Layout.fillWidth:true; model:["Eco","Balanced","Ultra"]; currentIndex:appSettings.performance==="eco"?0:appSettings.performance==="ultra"?2:1; onActivated:appSettings.performance=currentIndex===0?"eco":currentIndex===2?"ultra":"balanced" }
+                                PoidesterComboBox { Layout.fillWidth:true; model:["Eco","Balanced","Ultra"]; currentIndex:appSettings.performance==="eco"?0:appSettings.performance==="ultra"?2:1; onActivated:appSettings.performance=currentIndex===0?"eco":currentIndex===2?"ultra":"balanced" }
                             }
                         }
                     }
@@ -1737,7 +1737,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Text { text: root.tr("Быстрое меню", "Quick Hub"); color: "#f2f6ff"; font.pixelSize: 19; font.bold: true }
                     Item { Layout.fillWidth: true }
-                    Button { text: "×"; onClicked: quickHub.close() }
+                    PoidesterButton { text: "×"; onClicked: quickHub.close() }
                 }
                 Text {
                     text: root.tr("Быстрый выбор сцены и основных инструментов", "Quick access to scenes and core tools")
@@ -1751,7 +1751,7 @@ ApplicationWindow {
                     rowSpacing: 8
                     Repeater {
                         model: root.presets
-                        delegate: Button {
+                        delegate: PoidesterButton {
                             required property string modelData
                             required property int index
                             Layout.fillWidth: true
@@ -1767,13 +1767,13 @@ ApplicationWindow {
                 GridLayout {
                     Layout.fillWidth: true
                     columns: 3
-                    Button { Layout.fillWidth: true; text: root.tr("Аудио", "Audio"); onClicked: { root.activePage = "audio"; quickHub.close() } }
-                    Button { Layout.fillWidth: true; text: root.tr("Погода", "Weather"); onClicked: { root.activePage = "weather"; quickHub.close() } }
-                    Button { Layout.fillWidth: true; text: root.tr("Шейдеры", "Shader Lab"); onClicked: { root.activePage = "shader"; quickHub.close() } }
-                    Button { Layout.fillWidth: true; text: root.tr("Цвет", "Color"); onClicked: { root.activePage = "color"; quickHub.close() } }
-                    Button { Layout.fillWidth: true; text: root.tr("Мониторы", "Displays"); onClicked: { root.activePage = "displays"; quickHub.close() } }
-                    Button { Layout.fillWidth: true; text: root.previewPaused ? root.tr("Продолжить", "Resume") : root.tr("Пауза", "Pause"); onClicked: { root.previewPaused = !root.previewPaused; quickHub.close() } }
-                    Button {
+                    PoidesterButton { Layout.fillWidth: true; text: root.tr("Аудио", "Audio"); onClicked: { root.activePage = "audio"; quickHub.close() } }
+                    PoidesterButton { Layout.fillWidth: true; text: root.tr("Погода", "Weather"); onClicked: { root.activePage = "weather"; quickHub.close() } }
+                    PoidesterButton { Layout.fillWidth: true; text: root.tr("Шейдеры", "Shader Lab"); onClicked: { root.activePage = "shader"; quickHub.close() } }
+                    PoidesterButton { Layout.fillWidth: true; text: root.tr("Цвет", "Color"); onClicked: { root.activePage = "color"; quickHub.close() } }
+                    PoidesterButton { Layout.fillWidth: true; text: root.tr("Мониторы", "Displays"); onClicked: { root.activePage = "displays"; quickHub.close() } }
+                    PoidesterButton { Layout.fillWidth: true; text: root.previewPaused ? root.tr("Продолжить", "Resume") : root.tr("Пауза", "Pause"); onClicked: { root.previewPaused = !root.previewPaused; quickHub.close() } }
+                    PoidesterButton {
                         Layout.fillWidth:true
                         text:videoCapture.recording ? root.tr("Остановить запись","Stop recording") : root.tr("Записать WebM","Record WebM")
                         enabled:featureFlags.isEnabled("video-capture")
@@ -1803,7 +1803,7 @@ ApplicationWindow {
                 Flickable {
                     anchors.fill:parent; anchors.margins:18; clip:true
                     contentWidth:width; contentHeight:settingsColumn.implicitHeight
-                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                    ScrollBar.vertical: PoidesterScrollBar { policy: ScrollBar.AsNeeded }
                     ColumnLayout { id:settingsColumn; width:parent.width; spacing:14
                     RowLayout { Layout.fillWidth:true
                         Text { text:root.tr("Внешний вид интерфейса","Interface appearance"); color:"#f0f5ff"; font.pixelSize:21; font.bold:true }
@@ -1827,22 +1827,22 @@ ApplicationWindow {
                                 MouseArea { anchors.fill:parent; onClicked:appSettings.accentColor=parent.modelData }
                             }
                         }
-                        Button { text:root.tr("Свой цвет…","Custom color…"); onClicked:appSettings.chooseAccentColor() }
+                        PoidesterButton { text:root.tr("Свой цвет…","Custom color…"); onClicked:appSettings.chooseAccentColor() }
                     }
                     Text { text:root.tr("ПРОЗРАЧНОСТЬ ПАНЕЛЕЙ","PANEL OPACITY"); color:"#cbd8eb"; font.pixelSize:11; font.bold:true }
-                    Slider { Layout.fillWidth:true; from:0.55; to:1.0; value:appSettings.surfaceOpacity; onMoved:appSettings.surfaceOpacity=value }
+                    PoidesterSlider { Layout.fillWidth:true; from:0.55; to:1.0; value:appSettings.surfaceOpacity; onMoved:appSettings.surfaceOpacity=value }
                     Text { text:Math.round(appSettings.surfaceOpacity*100)+"%"; color:root.themeAccent; font.pixelSize:10 }
-                    CheckBox { text:root.tr("Сильное свечение 3D-сцены","Enhanced 3D glow"); checked:appSettings.postGlowEnabled; onToggled:appSettings.postGlowEnabled=checked; palette.windowText:"#e1eaf8" }
+                    PoidesterCheckBox { text:root.tr("Сильное свечение 3D-сцены","Enhanced 3D glow"); checked:appSettings.postGlowEnabled; onToggled:appSettings.postGlowEnabled=checked; palette.windowText:"#e1eaf8" }
                     Text { text:root.tr("ИНТЕНСИВНОСТЬ СВЕЧЕНИЯ","GLOW INTENSITY"); color:"#cbd8eb"; font.pixelSize:11; font.bold:true }
-                    Slider { Layout.fillWidth:true; from:0.4; to:2.8; value:appSettings.postGlowIntensity; onMoved:appSettings.postGlowIntensity=value }
+                    PoidesterSlider { Layout.fillWidth:true; from:0.4; to:2.8; value:appSettings.postGlowIntensity; onMoved:appSettings.postGlowIntensity=value }
                     Text { text:root.tr("СКРУГЛЕНИЕ УГЛОВ","CORNER ROUNDNESS"); color:"#cbd8eb"; font.pixelSize:11; font.bold:true }
-                    Slider { Layout.fillWidth:true; from:8; to:30; stepSize:1; value:appSettings.cornerRadius; onMoved:appSettings.cornerRadius=Math.round(value) }
+                    PoidesterSlider { Layout.fillWidth:true; from:8; to:30; stepSize:1; value:appSettings.cornerRadius; onMoved:appSettings.cornerRadius=Math.round(value) }
                     Text { text:appSettings.cornerRadius+" px"; color:root.themeAccent; font.pixelSize:10 }
                     Text { text:root.tr("МАСШТАБ ИНТЕРФЕЙСА","INTERFACE SCALE"); color:"#cbd8eb"; font.pixelSize:11; font.bold:true }
-                    Slider { Layout.fillWidth:true; from:0.85; to:1.15; stepSize:0.01; value:appSettings.interfaceScale; onMoved:appSettings.interfaceScale=value }
+                    PoidesterSlider { Layout.fillWidth:true; from:0.85; to:1.15; stepSize:0.01; value:appSettings.interfaceScale; onMoved:appSettings.interfaceScale=value }
                     Text { text:Math.round(appSettings.interfaceScale*100)+"%"; color:root.themeAccent; font.pixelSize:10 }
                     Text { text:root.tr("Язык интерфейса","Interface language"); color:"#cbd8eb"; font.pixelSize:12 }
-                    CheckBox {
+                    PoidesterCheckBox {
                         visible:Qt.platform.os === "windows"
                         Layout.fillWidth:true
                         text:root.tr("Запускать вместе с Windows","Start with Windows")
@@ -1866,7 +1866,7 @@ ApplicationWindow {
                         wrapMode:Text.WordWrap
                         Layout.fillWidth:true
                     }
-                    ComboBox { Layout.fillWidth:true; model:["Русский","English"]; currentIndex:appSettings.language === "ru" ? 0 : 1; onActivated:appSettings.language=currentIndex===0?"ru":"en" }
+                    PoidesterComboBox { Layout.fillWidth:true; model:["Русский","English"]; currentIndex:appSettings.language === "ru" ? 0 : 1; onActivated:appSettings.language=currentIndex===0?"ru":"en" }
                     Repeater {
                         model:root.themes
                         delegate: Rectangle {
@@ -1936,24 +1936,24 @@ ApplicationWindow {
                         columns:2
                         columnSpacing:12
                         rowSpacing:2
-                        CheckBox { Layout.fillWidth:true; text:root.tr("Дождь","Rain"); checked:featureFlags.isEnabled("weather-rain"); onToggled:featureFlags.setEnabled("weather-rain",checked); palette.windowText:"#e1eaf8" }
-                        CheckBox { Layout.fillWidth:true; text:root.tr("Снег","Snow"); checked:featureFlags.isEnabled("weather-snow"); onToggled:featureFlags.setEnabled("weather-snow",checked); palette.windowText:"#e1eaf8" }
-                        CheckBox { Layout.fillWidth:true; text:root.tr("Туман","Fog"); checked:featureFlags.isEnabled("weather-fog"); onToggled:featureFlags.setEnabled("weather-fog",checked); palette.windowText:"#e1eaf8" }
-                        CheckBox { Layout.fillWidth:true; text:root.tr("Сияние","Aurora"); checked:featureFlags.isEnabled("weather-aurora"); onToggled:featureFlags.setEnabled("weather-aurora",checked); palette.windowText:"#e1eaf8" }
-                        CheckBox { Layout.fillWidth:true; text:root.tr("Аудио-реакция","Audio reactive"); checked:featureFlags.isEnabled("audio-reactive"); onToggled:featureFlags.setEnabled("audio-reactive",checked); palette.windowText:"#e1eaf8" }
-                        CheckBox { Layout.fillWidth:true; text:root.tr("Системный звук (WASAPI)","System audio (WASAPI)"); checked:featureFlags.isEnabled("audio-loopback"); onToggled:featureFlags.setEnabled("audio-loopback",checked); palette.windowText:"#e1eaf8" }
-                        CheckBox { Layout.fillWidth:true; text:root.tr("Живые обои","Live wallpaper"); checked:featureFlags.isEnabled("live-wallpaper"); onToggled:featureFlags.setEnabled("live-wallpaper",checked); palette.windowText:"#e1eaf8" }
-                        CheckBox { Layout.fillWidth:true; text:root.tr("Эко-режим от батареи","Battery eco mode"); checked:featureFlags.isEnabled("battery-profile"); onToggled:featureFlags.setEnabled("battery-profile",checked); palette.windowText:"#e1eaf8" }
-                        CheckBox { Layout.fillWidth:true; text:root.tr("Сейчас играет","Now Playing"); checked:featureFlags.isEnabled("widget-music"); onToggled:featureFlags.setEnabled("widget-music",checked); palette.windowText:"#e1eaf8" }
-                        CheckBox { Layout.fillWidth:true; text:root.tr("Авто-пауза при простое","Pause after idle"); checked:featureFlags.isEnabled("auto-pause"); onToggled:featureFlags.setEnabled("auto-pause",checked); palette.windowText:"#e1eaf8" }
-                        CheckBox { Layout.fillWidth:true; text:root.tr("Пауза в полноэкранных приложениях","Pause for fullscreen apps"); checked:featureFlags.isEnabled("fullscreen-pause"); onToggled:featureFlags.setEnabled("fullscreen-pause",checked); palette.windowText:"#e1eaf8" }
-                        CheckBox { Layout.fillWidth:true; text:root.tr("Частицы","Particles"); checked:featureFlags.isEnabled("scene-particles"); onToggled:featureFlags.setEnabled("scene-particles",checked); palette.windowText:"#e1eaf8" }
-                        CheckBox { Layout.fillWidth:true; text:root.tr("Текстуры","Textures"); checked:featureFlags.isEnabled("scene-texture"); onToggled:featureFlags.setEnabled("scene-texture",checked); palette.windowText:"#e1eaf8" }
-                        CheckBox { Layout.fillWidth:true; text:root.tr("Океан","Ocean scene"); checked:featureFlags.isEnabled("scene-ocean"); onToggled:featureFlags.setEnabled("scene-ocean",checked); palette.windowText:"#e1eaf8" }
-                        CheckBox { Layout.fillWidth:true; text:root.tr("Планета","Planet scene"); checked:featureFlags.isEnabled("scene-planet"); onToggled:featureFlags.setEnabled("scene-planet",checked); palette.windowText:"#e1eaf8" }
-                        CheckBox { Layout.fillWidth:true; text:root.tr("Чёрная дыра","Black hole scene"); checked:featureFlags.isEnabled("scene-black-hole"); onToggled:featureFlags.setEnabled("scene-black-hole",checked); palette.windowText:"#e1eaf8" }
-                        CheckBox { Layout.fillWidth:true; text:root.tr("Нейротуннель","Neuro tunnel"); checked:featureFlags.isEnabled("scene-neuro-tunnel"); onToggled:featureFlags.setEnabled("scene-neuro-tunnel",checked); palette.windowText:"#e1eaf8" }
-                        CheckBox { Layout.fillWidth:true; text:root.tr("Астероиды","Asteroids"); checked:featureFlags.isEnabled("scene-asteroids"); onToggled:featureFlags.setEnabled("scene-asteroids",checked); palette.windowText:"#e1eaf8" }
+                        PoidesterCheckBox { Layout.fillWidth:true; text:root.tr("Дождь","Rain"); checked:featureFlags.isEnabled("weather-rain"); onToggled:featureFlags.setEnabled("weather-rain",checked); palette.windowText:"#e1eaf8" }
+                        PoidesterCheckBox { Layout.fillWidth:true; text:root.tr("Снег","Snow"); checked:featureFlags.isEnabled("weather-snow"); onToggled:featureFlags.setEnabled("weather-snow",checked); palette.windowText:"#e1eaf8" }
+                        PoidesterCheckBox { Layout.fillWidth:true; text:root.tr("Туман","Fog"); checked:featureFlags.isEnabled("weather-fog"); onToggled:featureFlags.setEnabled("weather-fog",checked); palette.windowText:"#e1eaf8" }
+                        PoidesterCheckBox { Layout.fillWidth:true; text:root.tr("Сияние","Aurora"); checked:featureFlags.isEnabled("weather-aurora"); onToggled:featureFlags.setEnabled("weather-aurora",checked); palette.windowText:"#e1eaf8" }
+                        PoidesterCheckBox { Layout.fillWidth:true; text:root.tr("Аудио-реакция","Audio reactive"); checked:featureFlags.isEnabled("audio-reactive"); onToggled:featureFlags.setEnabled("audio-reactive",checked); palette.windowText:"#e1eaf8" }
+                        PoidesterCheckBox { Layout.fillWidth:true; text:root.tr("Системный звук (WASAPI)","System audio (WASAPI)"); checked:featureFlags.isEnabled("audio-loopback"); onToggled:featureFlags.setEnabled("audio-loopback",checked); palette.windowText:"#e1eaf8" }
+                        PoidesterCheckBox { Layout.fillWidth:true; text:root.tr("Живые обои","Live wallpaper"); checked:featureFlags.isEnabled("live-wallpaper"); onToggled:featureFlags.setEnabled("live-wallpaper",checked); palette.windowText:"#e1eaf8" }
+                        PoidesterCheckBox { Layout.fillWidth:true; text:root.tr("Эко-режим от батареи","Battery eco mode"); checked:featureFlags.isEnabled("battery-profile"); onToggled:featureFlags.setEnabled("battery-profile",checked); palette.windowText:"#e1eaf8" }
+                        PoidesterCheckBox { Layout.fillWidth:true; text:root.tr("Сейчас играет","Now Playing"); checked:featureFlags.isEnabled("widget-music"); onToggled:featureFlags.setEnabled("widget-music",checked); palette.windowText:"#e1eaf8" }
+                        PoidesterCheckBox { Layout.fillWidth:true; text:root.tr("Авто-пауза при простое","Pause after idle"); checked:featureFlags.isEnabled("auto-pause"); onToggled:featureFlags.setEnabled("auto-pause",checked); palette.windowText:"#e1eaf8" }
+                        PoidesterCheckBox { Layout.fillWidth:true; text:root.tr("Пауза в полноэкранных приложениях","Pause for fullscreen apps"); checked:featureFlags.isEnabled("fullscreen-pause"); onToggled:featureFlags.setEnabled("fullscreen-pause",checked); palette.windowText:"#e1eaf8" }
+                        PoidesterCheckBox { Layout.fillWidth:true; text:root.tr("Частицы","Particles"); checked:featureFlags.isEnabled("scene-particles"); onToggled:featureFlags.setEnabled("scene-particles",checked); palette.windowText:"#e1eaf8" }
+                        PoidesterCheckBox { Layout.fillWidth:true; text:root.tr("Текстуры","Textures"); checked:featureFlags.isEnabled("scene-texture"); onToggled:featureFlags.setEnabled("scene-texture",checked); palette.windowText:"#e1eaf8" }
+                        PoidesterCheckBox { Layout.fillWidth:true; text:root.tr("Океан","Ocean scene"); checked:featureFlags.isEnabled("scene-ocean"); onToggled:featureFlags.setEnabled("scene-ocean",checked); palette.windowText:"#e1eaf8" }
+                        PoidesterCheckBox { Layout.fillWidth:true; text:root.tr("Планета","Planet scene"); checked:featureFlags.isEnabled("scene-planet"); onToggled:featureFlags.setEnabled("scene-planet",checked); palette.windowText:"#e1eaf8" }
+                        PoidesterCheckBox { Layout.fillWidth:true; text:root.tr("Чёрная дыра","Black hole scene"); checked:featureFlags.isEnabled("scene-black-hole"); onToggled:featureFlags.setEnabled("scene-black-hole",checked); palette.windowText:"#e1eaf8" }
+                        PoidesterCheckBox { Layout.fillWidth:true; text:root.tr("Нейротуннель","Neuro tunnel"); checked:featureFlags.isEnabled("scene-neuro-tunnel"); onToggled:featureFlags.setEnabled("scene-neuro-tunnel",checked); palette.windowText:"#e1eaf8" }
+                        PoidesterCheckBox { Layout.fillWidth:true; text:root.tr("Астероиды","Asteroids"); checked:featureFlags.isEnabled("scene-asteroids"); onToggled:featureFlags.setEnabled("scene-asteroids",checked); palette.windowText:"#e1eaf8" }
                     }
                     Item { Layout.fillHeight:true }
                     Rectangle { Layout.fillWidth:true; height:42; radius:12; color:"#315b9a"

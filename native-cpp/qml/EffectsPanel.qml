@@ -19,6 +19,7 @@ Item {
         contentWidth: width
         contentHeight: effectsColumn.implicitHeight
         clip: true
+        ScrollBar.vertical: PoidesterScrollBar { }
         ColumnLayout {
             id: effectsColumn
             width: parent.width
@@ -78,14 +79,14 @@ Item {
                         Text { text: root.tr("Яркость эффектов","Effect intensity"); color: "#eef4ff"; font.pixelSize: 12; font.bold: true }
                         Text { text: Math.round(appSettings.backgroundEffectsIntensity * 100) + "%"; color: root.accent; font.pixelSize: 10 }
                     }
-                    Slider {
+                    PoidesterSlider {
                         Layout.fillWidth: true
                         from: 0.35
                         to: 1.0
                         value: appSettings.backgroundEffectsIntensity
                         onMoved: appSettings.backgroundEffectsIntensity = value
                     }
-                    Button {
+                    PoidesterButton {
                         text: root.tr("Максимум","Max")
                         onClicked: appSettings.backgroundEffectsIntensity = 1.0
                     }
@@ -125,7 +126,7 @@ Item {
                                 Text { text: root.language === "ru" ? modelData.ru : modelData.title; color: "#eff4ff"; font.pixelSize: 12; font.bold: true }
                                 Text { text: root.language === "ru" ? modelData.desc : modelData.descEn; color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                             }
-                            Switch { checked: effectOn(modelData.id); onToggled: setEnabled(modelData.id, checked) }
+                            PoidesterSwitch { checked: effectOn(modelData.id); onToggled: setEnabled(modelData.id, checked) }
                         }
                     }
                 }
@@ -137,21 +138,21 @@ Item {
                     anchors.fill: parent; anchors.margins: 14
                     Text { text: root.tr("Быстрые пресеты","Quick mixes"); color: "#eaf1ff"; font.pixelSize: 12; font.bold: true }
                     Item { Layout.fillWidth: true }
-                    Button {
+                    PoidesterButton {
                         text: root.tr("Космос","Cosmic")
                         onClicked: {
                             setEnabled("stars",true); setEnabled("beam",true); setEnabled("gradient",true)
                             setEnabled("grid",false); setEnabled("boids",false); setEnabled("zigzag",false); setEnabled("cursorGlow",true); setEnabled("plasma",false); setEnabled("flux",false); setEnabled("liquid",true); setEnabled("dotfield",false); setEnabled("rings",true)
                         }
                     }
-                    Button {
+                    PoidesterButton {
                         text: root.tr("Техно","Tech")
                         onClicked: {
                             setEnabled("grid",true); setEnabled("beam",true); setEnabled("zigzag",true)
                             setEnabled("boids",true); setEnabled("stars",false); setEnabled("gradient",true); setEnabled("cursorGlow",true); setEnabled("plasma",true); setEnabled("flux",true); setEnabled("liquid",false); setEnabled("dotfield",true); setEnabled("rings",false)
                         }
                     }
-                    Button {
+                    PoidesterButton {
                         text: root.tr("Очистить","Clear")
                         onClicked: {
                             setEnabled("boids",false); setEnabled("beam",false); setEnabled("grid",false)

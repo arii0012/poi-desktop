@@ -11,7 +11,7 @@ Item {
     property string description: ""
     property color accentColor: "#6e9fff"
 
-    Button {
+    PoidesterButton {
         id: trigger
         anchors.fill: parent
         text: "?"
@@ -120,7 +120,7 @@ Item {
                 wrapMode: Text.WordWrap
             }
             Item { Layout.fillHeight: true }
-            Button {
+            PoidesterButton {
                 Layout.alignment: Qt.AlignRight
                 text: qsTr("Закрыть")
                 onClicked: preview.close()

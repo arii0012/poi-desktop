@@ -38,8 +38,8 @@ Item {
                 Text { text: root.tr("Твоё пространство", "Your workspace"); color: root.textColor; font.pixelSize: 23; font.bold: true }
             }
             Item { Layout.fillWidth: true }
-            Button { text: productivityManager.quietMode ? root.tr("◉ Тихий режим: вкл", "◉ Quiet: on") : root.tr("◉ Тихий режим: выкл", "◉ Quiet: off"); onClicked: productivityManager.toggleQuietMode() }
-            Button { text: productivityManager.minimalMode ? root.tr("Вернуть интерфейс", "Restore interface") : root.tr("Минимализм", "Minimal mode"); onClicked: productivityManager.toggleMinimalMode() }
+            PoidesterButton { text: productivityManager.quietMode ? root.tr("◉ Тихий режим: вкл", "◉ Quiet: on") : root.tr("◉ Тихий режим: выкл", "◉ Quiet: off"); onClicked: productivityManager.toggleQuietMode() }
+            PoidesterButton { text: productivityManager.minimalMode ? root.tr("Вернуть интерфейс", "Restore interface") : root.tr("Минимализм", "Minimal mode"); onClicked: productivityManager.toggleMinimalMode() }
         }
         Rectangle {
             Layout.fillWidth: true; Layout.preferredHeight: 138
@@ -115,12 +115,13 @@ Item {
                     }
                     RowLayout {
                         Layout.fillWidth: true
-                        TextField { id: taskInput; Layout.fillWidth: true; placeholderText: root.tr("Новая задача…", "New task…"); onAccepted: addTaskButton.clicked() }
-                        Button { id: addTaskButton; text: "+"; enabled: taskInput.text.trim().length > 0; onClicked: { productivityManager.addTask(taskInput.text); taskInput.clear() } }
+                        PoidesterTextField { id: taskInput; Layout.fillWidth: true; placeholderText: root.tr("Новая задача…", "New task…"); onAccepted: addTaskButton.clicked() }
+                        PoidesterButton { id: addTaskButton; text: "+"; enabled: taskInput.text.trim().length > 0; onClicked: { productivityManager.addTask(taskInput.text); taskInput.clear() } }
                     }
                     ListView {
                         Layout.fillWidth: true; Layout.fillHeight: true
                         clip: true; spacing: 6
+                        ScrollBar.vertical: PoidesterScrollBar { }
                         model: productivityManager.tasks
                         delegate: Rectangle {
                             required property int index
@@ -129,7 +130,7 @@ Item {
                             color: Qt.darker(root.surface, 1.14)
                             RowLayout {
                                 anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 7; spacing: 7
-                                CheckBox { checked: modelData.done; onToggled: productivityManager.setTaskDone(index, checked) }
+                                PoidesterCheckBox { checked: modelData.done; onToggled: productivityManager.setTaskDone(index, checked) }
                                 Text { Layout.fillWidth: true; text: modelData.title; color: modelData.done ? root.mutedColor : root.textColor; font.pixelSize: 11; elide: Text.ElideRight; font.strikeout: modelData.done }
                                 ToolButton { text: "×"; onClicked: productivityManager.removeTask(index) }
                             }
@@ -155,7 +156,7 @@ Item {
                             {title:root.tr("Яркость","Brightness"),key:"display",icon:"☼"},
                             {title:root.tr("Уведомления","Notifications"),key:"notifications",icon:"◉"}
                         ]
-                        delegate: Button {
+                        delegate: PoidesterButton {
                             required property var modelData
                             Layout.fillWidth: true
                             text: modelData.icon + "  " + modelData.title

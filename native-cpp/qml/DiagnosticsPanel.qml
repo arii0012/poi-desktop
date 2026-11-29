@@ -35,10 +35,10 @@ Item {
                 Text { text: root.tr("Состояние poidester", "poidester application health"); color: "#f2f6ff"; font.pixelSize: 24; font.bold: true }
                 Text { text: root.tr("Последние события приложения и сообщения Qt.", "Recent application events and Qt messages."); color: "#91a3bd"; font.pixelSize: 10 }
             }
-            Button { text: root.tr("Обновить", "Refresh"); onClicked: root.refreshLogs() }
-            Button { text: updateChecker.checking ? root.tr("Проверка…", "Checking…") : root.tr("Проверить обновления", "Check updates"); enabled: !updateChecker.checking; onClicked: updateChecker.checkForUpdates() }
-            Button { text: root.tr("Копировать", "Copy"); onClicked: root.statusText = appSettings.copyLogsToClipboard() ? root.tr("Журнал скопирован", "Log copied") : root.tr("Не удалось скопировать журнал", "Could not copy log") }
-            Button { text: root.tr("Папка", "Folder"); onClicked: root.statusText = appSettings.openLogFolder() ? root.tr("Папка открыта", "Folder opened") : root.tr("Не удалось открыть папку", "Could not open folder") }
+            PoidesterButton { text: root.tr("Обновить", "Refresh"); onClicked: root.refreshLogs() }
+            PoidesterButton { text: updateChecker.checking ? root.tr("Проверка…", "Checking…") : root.tr("Проверить обновления", "Check updates"); enabled: !updateChecker.checking; onClicked: updateChecker.checkForUpdates() }
+            PoidesterButton { text: root.tr("Копировать", "Copy"); onClicked: root.statusText = appSettings.copyLogsToClipboard() ? root.tr("Журнал скопирован", "Log copied") : root.tr("Не удалось скопировать журнал", "Could not copy log") }
+            PoidesterButton { text: root.tr("Папка", "Folder"); onClicked: root.statusText = appSettings.openLogFolder() ? root.tr("Папка открыта", "Folder opened") : root.tr("Не удалось открыть папку", "Could not open folder") }
         }
         Rectangle {
             Layout.fillWidth: true
@@ -57,7 +57,7 @@ Item {
                     Text { Layout.fillWidth: true; text: updateChecker.status.length > 0 ? updateChecker.status : root.tr("Проверь наличие нового релиза на GitHub.", "Check GitHub for a new release."); color: "#c5d4e8"; font.pixelSize: 10; wrapMode: Text.WordWrap }
                     Text { visible: updateChecker.latestVersion.length > 0; text: root.tr("Версия: ", "Version: ") + updateChecker.latestVersion; color: "#8fa6c4"; font.pixelSize: 9 }
                 }
-                Button {
+                PoidesterButton {
                     visible: updateChecker.updateAvailable && updateChecker.releaseUrl.length > 0
                     text: root.tr("Открыть релиз", "Open release")
                     onClicked: updateChecker.openReleasePage()

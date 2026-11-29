@@ -62,7 +62,7 @@ Item {
                 Text { text: root.tr("Порядок и состав виджетов", "Widget order and visibility"); color: root.textColor; font.pixelSize: 25; font.bold: true }
                 Text { text: root.tr("Измени порядок карточек — расположение сразу обновится на панели виджетов и сохранится.", "Reorder cards; the dashboard updates immediately and remembers your layout."); color: root.mutedColor; font.pixelSize: 11; wrapMode: Text.WordWrap }
             }
-            Button { text: root.tr("По умолчанию", "Reset"); onClicked: root.resetOrder() }
+            PoidesterButton { text: root.tr("По умолчанию", "Reset"); onClicked: root.resetOrder() }
         }
         RowLayout {
             Layout.fillWidth: true
@@ -75,6 +75,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
+            ScrollBar.vertical: PoidesterScrollBar { }
             spacing: 9
             model: appSettings.widgetOrder
             delegate: Rectangle {
@@ -100,18 +101,18 @@ Item {
                         Text { text: root.titleFor(modelData); color: root.textColor; font.pixelSize: 13; font.bold: true }
                         Text { text: root.tr("Позиция в сетке виджетов", "Position in the widget grid"); color: root.mutedColor; font.pixelSize: 9 }
                     }
-                    CheckBox {
+                    PoidesterCheckBox {
                         visible: modelData !== "atmosphere"
                         text: root.tr("Показывать", "Visible")
                         checked: modelData === "atmosphere" || featureFlags.isEnabled(root.flagFor(modelData))
                         onToggled: featureFlags.setEnabled(root.flagFor(modelData), checked)
                     }
-                    Button {
+                    PoidesterButton {
                         text: "↑"
                         enabled: index > 0
                         onClicked: appSettings.moveWidgetItem(modelData, -1)
                     }
-                    Button {
+                    PoidesterButton {
                         text: "↓"
                         enabled: index < appSettings.widgetOrder.length - 1
                         onClicked: appSettings.moveWidgetItem(modelData, 1)

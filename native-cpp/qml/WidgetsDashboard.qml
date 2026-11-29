@@ -6,7 +6,7 @@ ScrollView {
     id: root
     clip: true
     contentWidth: availableWidth
-    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+    ScrollBar.vertical: PoidesterScrollBar { policy: ScrollBar.AsNeeded }
 
     property string language: "ru"
     property color accent: "#6e9fff"
@@ -165,7 +165,7 @@ ScrollView {
             Text { text: root.tr("РАБОЧИЙ СТОЛ","DESKTOP WIDGETS"); color: root.textColor; font.pixelSize: 20; font.bold: true }
             Text { text: root.tr("Персональные карточки и быстрый доступ к информации","Personal cards and quick access to information"); color: root.mutedColor; font.pixelSize: 10 }
         }
-        Button {
+        PoidesterButton {
             text: root.tr("Настроить расположение","Arrange layout")
             onClicked: root.openLayoutEditor()
         }
@@ -441,12 +441,12 @@ ScrollView {
             }
             RowLayout {
                 Layout.fillWidth: true
-                Button {
+                PoidesterButton {
                     Layout.fillWidth: true
                     text: root.focusRunning ? root.tr("Пауза", "Pause") : root.tr("Старт", "Start")
                     onClicked: root.focusRunning = !root.focusRunning
                 }
-                Button {
+                PoidesterButton {
                     Layout.fillWidth: true
                     text: root.tr("Сброс", "Reset")
                     onClicked: { root.focusRunning = false; root.focusSeconds = root.focusDuration }
@@ -454,7 +454,7 @@ ScrollView {
             }
             RowLayout {
                 Layout.fillWidth: true
-                Button {
+                PoidesterButton {
                     Layout.fillWidth: true
                     text: root.tr("Фокус · 25 мин", "Focus · 25 min")
                     highlighted: !root.focusBreak
@@ -465,7 +465,7 @@ ScrollView {
                         root.focusSeconds = 1500
                     }
                 }
-                Button {
+                PoidesterButton {
                     Layout.fillWidth: true
                     text: root.tr("Перерыв · 5 мин", "Break · 5 min")
                     highlighted: root.focusBreak
@@ -504,7 +504,7 @@ ScrollView {
             Text { Layout.fillWidth: true; text: root.sceneName; color: root.textColor; font.pixelSize: 19; font.bold: true }
             Text { Layout.fillWidth: true; text: root.tr("Текущая 3D-сцена рабочего стола", "Current 3D desktop scene"); color: root.mutedColor; font.pixelSize: 10; wrapMode: Text.WordWrap }
             Item { Layout.fillHeight: true }
-            Button { Layout.fillWidth: true; text: root.tr("Открыть сцены", "Open scenes"); onClicked: root.openScenes() }
+            PoidesterButton { Layout.fillWidth: true; text: root.tr("Открыть сцены", "Open scenes"); onClicked: root.openScenes() }
         }
     }
     }

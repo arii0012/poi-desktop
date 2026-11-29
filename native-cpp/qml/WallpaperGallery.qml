@@ -61,7 +61,7 @@ Item {
                 Text { text: root.tr("Карточки показывают тип сцены и описание — без маленьких превью. Нажми, чтобы применить.","Cards show the scene type and details — no tiny previews. Click to apply."); color: "#93a5c1"; font.pixelSize: 11 }
             }
             Item { Layout.fillWidth: true }
-            TextField {
+            PoidesterTextField {
                 Layout.preferredWidth: 230
                 placeholderText: root.tr("Найти сцену…","Search scenes…")
                 text: root.searchText
@@ -116,7 +116,7 @@ Item {
                     }
                     RowLayout {
                         spacing: 8
-                        Button {
+                        PoidesterButton {
                             text: appSettings.sceneTextureUrl.length > 0 ? root.tr("Заменить", "Replace") : root.tr("Загрузить фото", "Import photo")
                             onClicked: {
                                 if (appSettings.importSceneTexture()) {
@@ -126,7 +126,7 @@ Item {
                                 }
                             }
                         }
-                        Button {
+                        PoidesterButton {
                             visible: appSettings.sceneTextureUrl.length > 0
                             text: root.tr("Убрать", "Remove")
                             onClicked: appSettings.clearSceneTexture()
@@ -150,6 +150,7 @@ Item {
                 contentWidth: width
                 contentHeight: content.implicitHeight
                 clip: true
+                ScrollBar.vertical: PoidesterScrollBar { }
                 ColumnLayout {
                     id: content
                     width: scroll.width
