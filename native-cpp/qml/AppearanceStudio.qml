@@ -155,10 +155,11 @@ Item {
                             delegate: Rectangle {
                                 required property var modelData
                                 Layout.fillWidth: true; height: 34; radius: 10
-                                color: appSettings.theme === modelData.id ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.2) : root.panelFill
-                                border.width: appSettings.theme === modelData.id ? 2 : 1
-                                border.color: appSettings.theme === modelData.id ? root.accent : root.borderColor
-                                Text { anchors.centerIn: parent; text: modelData.name; color: "#e8effb"; font.pixelSize: 10; font.bold: appSettings.theme === modelData.id }
+                                property bool selectedTheme: appSettings.theme === modelData.id || (modelData.id === "liquid-glass" && appSettings.theme === "liquid")
+                                color: selectedTheme ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.2) : root.panelFill
+                                border.width: selectedTheme ? 2 : 1
+                                border.color: selectedTheme ? root.accent : root.borderColor
+                                Text { anchors.centerIn: parent; text: modelData.name; color: "#e8effb"; font.pixelSize: 10; font.bold: parent.selectedTheme }
                                 MouseArea { anchors.fill: parent; onClicked: {
                                     appSettings.theme = modelData.id
                                     appSettings.accentColor = modelData.color
