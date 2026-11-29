@@ -10,6 +10,25 @@ Window {
     property bool paused: false
     readonly property bool motionEnabled: !paused && appSettings.performance !== "eco"
     readonly property bool ultraQuality: appSettings.performance === "ultra"
+    property bool lowFpsMode: false
+
+    // Adapt the live desktop wallpaper independently from the app preview.
+    // The sample loop runs only while this desktop window is actually visible.
+    FrameAnimation {
+        id: wallpaperFrameMeter
+        running: wallpaper.visible && !wallpaper.paused && appSettings.performance !== "eco"
+    }
+    Timer {
+        interval: 1000
+        repeat: true
+        running: wallpaper.visible && !wallpaper.paused && appSettings.performance !== "eco"
+        onTriggered: {
+            if (wallpaperFrameMeter.smoothFrameTime > 1 / 28)
+                wallpaper.lowFpsMode = true
+            else if (wallpaperFrameMeter.smoothFrameTime > 0 && wallpaperFrameMeter.smoothFrameTime < 1 / 42)
+                wallpaper.lowFpsMode = false
+        }
+    }
     color: "#070b18"
     flags: Qt.FramelessWindowHint | Qt.Tool
 
@@ -23,15 +42,15 @@ Window {
             // Balanced deliberately avoids SSAA: it multiplies the wallpaper's
             // render cost on every monitor. Ultra opts into MSAA and post FX.
             antialiasingMode: wallpaper.ultraQuality ? SceneEnvironment.MSAA : SceneEnvironment.NoAA
-            glowEnabled: wallpaper.ultraQuality && appSettings.postGlowEnabled
+            glowEnabled: wallpaper.ultraQuality && !wallpaper.lowFpsMode && appSettings.postGlowEnabled
             glowBloom: 0.32
             glowIntensity: appSettings.postGlowIntensity
             glowStrength: 1.15
-            vignetteEnabled: wallpaper.ultraQuality && appSettings.postVignetteEnabled
+            vignetteEnabled: wallpaper.ultraQuality && !wallpaper.lowFpsMode && appSettings.postVignetteEnabled
             vignetteStrength: appSettings.postVignetteStrength * 15.0
             vignetteRadius: 0.38
             vignetteColor: "#050812"
-            colorAdjustmentsEnabled: wallpaper.ultraQuality && appSettings.postColorAdjustmentsEnabled
+            colorAdjustmentsEnabled: wallpaper.ultraQuality && !wallpaper.lowFpsMode && appSettings.postColorAdjustmentsEnabled
             adjustmentSaturation: 1.18
             adjustmentContrast: 1.06
         }
@@ -114,7 +133,7 @@ Window {
             }
         }
         Repeater3D {
-            model: appSettings.currentScene === "Asteroids" && featureFlags.isEnabled("scene-asteroids") ? (appSettings.performance === "eco" ? 8 : appSettings.performance === "ultra" ? 42 : 20) : 0
+            model: appSettings.currentScene === "Asteroids" && featureFlags.isEnabled("scene-asteroids") ? (appSettings.performance === "eco" ? 8 : wallpaper.lowFpsMode ? 12 : appSettings.performance === "ultra" ? 42 : 20) : 0
             delegate: Model {
                 required property int index
                 source: "#Sphere"
@@ -125,7 +144,7 @@ Window {
             }
         }
         Repeater3D {
-            model: appSettings.currentScene === "Particles" && featureFlags.isEnabled("scene-particles") ? (appSettings.performance === "eco" ? 8 : appSettings.performance === "ultra" ? 28 : 16) : 0
+            model: appSettings.currentScene === "Particles" && featureFlags.isEnabled("scene-particles") ? (appSettings.performance === "eco" ? 8 : wallpaper.lowFpsMode ? 10 : appSettings.performance === "ultra" ? 28 : 16) : 0
             delegate: Model {
                 required property int index
                 source: "#Sphere"
