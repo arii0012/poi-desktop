@@ -61,6 +61,26 @@ ApplicationWindow {
         if (scene === "Ocean") return radialXZ <= 2.8 && Math.abs(gy) <= 0.5
         if (scene === "Neuro Tunnel") return Math.abs(Math.sqrt(gx * gx + gy * gy) - 2.35) <= 0.5
         if (scene === "Asteroids") return (index % 7 === 0 || index % 11 === 0) && distance3D > 1.8
+        const ax = Math.abs(gx)
+        const az = Math.abs(gz)
+        const half = (root.voxelDimension - 1) * 0.5
+        if (scene === "Voxel Hero") {
+            const head = gy > half * 0.38 && ax <= half * 0.48 && az <= half * 0.48
+            const body = gy >= -half * 0.42 && gy <= half * 0.38 && ax <= half * 0.48 && az <= half * 0.42
+            const arms = ax > half * 0.48 && gy >= -half * 0.28 && gy <= half * 0.32 && az <= half * 0.34
+            const legs = gy < -half * 0.42 && ax <= half * 0.48 && az <= half * 0.38
+            return head || body || arms || legs
+        }
+        if (scene === "Retro Console") {
+            const shell = ax <= half && gy >= -half && gy <= half * 0.28 && az <= half * 0.72
+            const topPanel = gy > half * 0.28 && ax <= half * 0.72 && az <= half * 0.62
+            return shell || topPanel
+        }
+        if (scene === "Game Controller") {
+            const centerBody = gy >= -half * 0.38 && gy <= half * 0.52 && ax <= half && az <= half * 0.62
+            const grips = ax > half * 0.48 && gy < half * 0.12 && gy >= -half && az <= half * 0.78
+            return centerBody || grips
+        }
         return distance3D >= 2.25 && distance3D <= 3.25
     }
     // Build only the voxels that belong to the selected shape. Creating hundreds
@@ -654,7 +674,13 @@ ApplicationWindow {
                     position: Qt.vector3d(gx * (29 - (root.voxelDimension - 5) * 3), gy * (29 - (root.voxelDimension - 5) * 3), gz * (29 - (root.voxelDimension - 5) * 3))
                     scale: Qt.vector3d(0.14, 0.14, 0.14) * appSettings.modelScale
                     materials: PrincipledMaterial {
-                        baseColor: ((modelData + Math.floor(modelData / 7)) % 4 === 0) ? "#c7a6ff" : root.themeAccent
+                        baseColor: root.activeScene === "Voxel Hero"
+                            ? (gy > voxelHalf * 0.38 ? "#ffcf91" : gy < -voxelHalf * 0.42 ? "#4c77c9" : "#9b6bd5")
+                            : root.activeScene === "Retro Console"
+                                ? (gy > voxelHalf * 0.28 ? "#6fe0d1" : "#526078")
+                                : root.activeScene === "Game Controller"
+                                    ? ((gx > 0 && gy > 0) ? "#ff7894" : ((gx < 0 && gy > 0) ? "#7ed8ff" : "#687b98"))
+                                    : (((modelData + Math.floor(modelData / 7)) % 4 === 0) ? "#c7a6ff" : root.themeAccent)
                         metalness: appSettings.sceneMetalness
                         roughness: appSettings.sceneRoughness
                         emissiveFactor: Qt.vector3d(0.08, 0.12, 0.24)
