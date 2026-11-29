@@ -330,13 +330,18 @@ ApplicationWindow {
     // The selected visual theme is applied to the native Qt interface, not just stored.
     property color themeAccent: appSettings.accentColor
     property color themeSelection: Qt.darker(themeAccent, 2.0)
-    property color themeSurface: appSettings.theme === "black-aura" ? "#090a0f" : appSettings.theme === "minimal" ? "#151b25"
-        : appSettings.theme === "sunset" ? "#2a171c"
-        : appSettings.theme === "arctic" ? "#142536"
-        : appSettings.theme === "graphite" ? "#1b241b"
-        : appSettings.theme === "rose" ? "#291b2a"
-        : appSettings.theme === "oceanic" ? "#102a32" : "#111b2c"
-    property color themeWindow: appSettings.theme === "black-aura" ? "#030408" : appSettings.theme === "liquid-glass" ? "#0a1422" : appSettings.theme === "aurora" ? "#081711"
+    property color themeSurface: appSettings.theme === "black-aura" ? "#090a0f"
+        : appSettings.theme === "liquid-glass" || appSettings.theme === "liquid" ? "#162b40"
+        : appSettings.theme === "midnight" ? "#111e32"
+        : appSettings.theme === "aurora" ? "#142d27"
+        : appSettings.theme === "neon" ? "#271433"
+        : appSettings.theme === "minimal" ? "#151b25"
+        : appSettings.theme === "sunset" ? "#3a2024"
+        : appSettings.theme === "arctic" ? "#19394a"
+        : appSettings.theme === "graphite" ? "#242b1f"
+        : appSettings.theme === "rose" ? "#3b2538"
+        : appSettings.theme === "oceanic" ? "#173740" : "#111b2c"
+    property color themeWindow: appSettings.theme === "black-aura" ? "#030408" : appSettings.theme === "liquid-glass" || appSettings.theme === "liquid" ? "#0a1422" : appSettings.theme === "aurora" ? "#081711"
         : appSettings.theme === "neon" ? "#160b20"
         : appSettings.theme === "minimal" ? "#10141b"
         : appSettings.theme === "midnight" ? "#07121d"
@@ -351,11 +356,19 @@ ApplicationWindow {
     property color themeCard: appSettings.theme === "black-aura" ? Qt.rgba(0.075,0.08,0.12,0.96) : appSettings.cardStyle === "solid" ? Qt.lighter(themeSurface, 1.22) : appSettings.cardStyle === "outline" ? Qt.rgba(Qt.lighter(themeSurface, 1.22).r, Qt.lighter(themeSurface, 1.22).g, Qt.lighter(themeSurface, 1.22).b, 0.10) : Qt.rgba(Qt.lighter(themeSurface, 1.22).r, Qt.lighter(themeSurface, 1.22).g, Qt.lighter(themeSurface, 1.22).b, appSettings.surfaceOpacity)
     property color themeBorder: appSettings.theme === "black-aura" ? Qt.rgba(0.48,0.36,0.88,0.54) : Qt.rgba(themeAccent.r, themeAccent.g, themeAccent.b, appSettings.cardStyle === "outline" ? 0.82 : appSettings.cardStyle === "solid" ? 0.24 : 0.42)
     function accentForTheme(id) {
-        return id === "black-aura" ? "#9b78ff" : id === "liquid-glass" ? "#70d9ff" : id === "sunset" ? "#ff9a68" : id === "arctic" ? "#8bdcff"
+        return id === "black-aura" ? "#9b78ff" : id === "liquid" || id === "liquid-glass" ? "#70d9ff" : id === "sunset" ? "#ff9a68" : id === "arctic" ? "#8bdcff"
             : id === "graphite" ? "#b7e36a" : id === "rose" ? "#f08bb4"
             : id === "oceanic" ? "#5fd7d0" : id === "aurora" ? "#42cfa8"
             : id === "neon" ? "#e17cff" : id === "minimal" ? "#c4d2e6"
             : id === "midnight" ? "#58b8e8" : "#78a8ff"
+    }
+    Connections {
+        target: appSettings
+        function onThemeChanged() {
+            const nextAccent = root.accentForTheme(appSettings.theme)
+            if (appSettings.accentColor.toString().toLowerCase() !== nextAccent.toLowerCase())
+                appSettings.accentColor = nextAccent
+        }
     }
     Behavior on themeAccent { ColorAnimation { duration: 420; easing.type: Easing.InOutCubic } }
     Behavior on themeWindow { ColorAnimation { duration: 520; easing.type: Easing.InOutCubic } }
@@ -365,7 +378,7 @@ ApplicationWindow {
 
     Rectangle {
         anchors.fill: parent; radius: appSettings.cornerRadius; color: root.themeWindow
-        border.color: "#28364d"; border.width: 1; clip: true
+        border.color: root.themeBorder; border.width: 1; clip: true
         // Native Qt Quick 3D viewport remains behind all interactive controls.
         View3D {
             anchors.fill: parent
