@@ -1486,6 +1486,9 @@ ApplicationWindow {
                                     Layout.preferredHeight: 350
                                     value: appSettings.sceneColor
                                     language: appSettings.language
+                                    surface: root.themeCard
+                                    borderColor: root.themeBorder
+                                    accent: root.themeAccent
                                     onColorPicked: function(selectedColor) { appSettings.sceneColor = selectedColor }
                                 }
                                 CheckBox {
