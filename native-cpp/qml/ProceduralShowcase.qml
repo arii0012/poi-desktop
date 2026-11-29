@@ -13,6 +13,8 @@ Node {
     property real offsetX: 0
     property real offsetY: 0
     property real offsetZ: 0
+    property vector3d objectRotation: Qt.vector3d(0, 0, 0)
+    eulerRotation: objectRotation
     property var activeParts: partsFor(modelName)
     // Keep the main silhouette and only a small set of detail meshes on slow GPUs.
     // The full model remains available when the frame-time monitor recovers.
