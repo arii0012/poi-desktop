@@ -8,6 +8,7 @@ Item {
     property real pointerY: height * 0.5
     property int frame: 0
     property bool motionEnabled: true
+    property bool pointerDirty: false
     // Static backgrounds are painted once. Only explicitly animated effects run a timer.
     property bool hasAnimatedEffects: effects.boids || effects.beam || effects.stars ||
                                       effects.zigzag || effects.plasma || effects.flux ||
@@ -21,7 +22,9 @@ Item {
         onPositionChanged: {
             root.pointerX = mouse.x
             root.pointerY = mouse.y
-            if (root.effects.grid || root.effects.cursorGlow) field.requestPaint()
+            // Do not repaint the full-window canvas at mouse-event frequency.
+            if (root.motionEnabled && (root.effects.grid || root.effects.cursorGlow))
+                root.pointerDirty = true
         }
     }
 
@@ -220,6 +223,17 @@ Item {
                 ctx.fillRect(0, 0, width, height)
                 ctx.globalAlpha = 1
             }
+        }
+    }
+
+    Timer {
+        // Coalesce pointer-driven canvas redraws to at most ~11 FPS.
+        interval: 90
+        repeat: false
+        running: root.visible && root.motionEnabled && root.pointerDirty
+        onTriggered: {
+            root.pointerDirty = false
+            field.requestPaint()
         }
     }
 
