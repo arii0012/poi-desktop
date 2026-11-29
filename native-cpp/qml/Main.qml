@@ -48,7 +48,36 @@ ApplicationWindow {
     property bool settingsOpen: false
     property int previewFps: renderFrameMeter.smoothFrameTime > 0 ? Math.round(1.0 / renderFrameMeter.smoothFrameTime) : 0
     property bool lowFpsMode: false
-    property int voxelDimension: lowFpsMode || appSettings.performance === "eco" ? 5 : 7
+    property int voxelDimension: lowFpsMode || appSettings.performance === "eco" ? 5
+        : appSettings.performance === "ultra" ? 7 : 6
+    function voxelVisibleFor(scene, gx, gy, gz, index) {
+        const radialXZ = Math.sqrt(gx * gx + gz * gz)
+        const distance3D = Math.sqrt(gx * gx + gy * gy + gz * gz)
+        if (scene === "Cube") return true
+        if (scene === "Torus") return Math.pow(radialXZ - 2.15, 2) + gy * gy <= 1.7
+        if (scene === "Cylinder") return radialXZ <= 2.8
+        if (scene === "Cone") return radialXZ <= (3 - gy) * 0.82 && gy >= -3
+        if (scene === "Black Hole") return Math.abs(radialXZ - 2.3) <= 0.55 && Math.abs(gy) <= 0.5
+        if (scene === "Ocean") return radialXZ <= 2.8 && Math.abs(gy) <= 0.5
+        if (scene === "Neuro Tunnel") return Math.abs(Math.sqrt(gx * gx + gy * gy) - 2.35) <= 0.5
+        if (scene === "Asteroids") return (index % 7 === 0 || index % 11 === 0) && distance3D > 1.8
+        return distance3D >= 2.25 && distance3D <= 3.25
+    }
+    // Build only the voxels that belong to the selected shape. Creating hundreds
+    // of hidden Quick 3D nodes was wasting CPU/GPU time on the previous version.
+    property var visibleVoxelIndices: {
+        const dimension = root.voxelDimension
+        const scene = root.activeScene
+        const half = (dimension - 1) * 0.5
+        const indices = []
+        for (let i = 0; i < dimension * dimension * dimension; ++i) {
+            const gx = (i % dimension) - half
+            const gy = (Math.floor(i / dimension) % dimension) - half
+            const gz = Math.floor(i / (dimension * dimension)) - half
+            if (root.voxelVisibleFor(scene, gx, gy, gz, i)) indices.push(i)
+        }
+        return indices
+    }
     property string presetIoMessage: ""
     property string wallpaperError: ""
     property var taskSnapshot: []
@@ -612,28 +641,22 @@ ApplicationWindow {
             Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cylinder"; source: "#Cylinder"; scale: Qt.vector3d(1.55,1.8,1.55) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 17000 / appSettings.modelRotationSpeed; loops: Animation.Infinite; running: visible && !root.scenePaused && !root.lowFpsMode } }
             Model { visible: !appSettings.pixelModelMode && root.activeScene === "Cone"; source: "#Cone"; scale: Qt.vector3d(1.65,1.9,1.65) * appSettings.modelScale; materials: [standardSphereMaterial]; NumberAnimation on eulerRotation.y { from: 0; to: 360; duration: 17000; loops: Animation.Infinite; running: visible && !root.scenePaused && !root.lowFpsMode } }
             Repeater3D {
-                model: appSettings.pixelModelMode ? root.voxelDimension * root.voxelDimension * root.voxelDimension : 0
+                model: appSettings.pixelModelMode ? root.visibleVoxelIndices : []
                 delegate: Model {
-                    required property int index
+                    required property int modelData
                     property real voxelHalf: (root.voxelDimension - 1) * 0.5
-                    property real gx: (index % root.voxelDimension) - voxelHalf
-                    property real gy: (Math.floor(index / root.voxelDimension) % root.voxelDimension) - voxelHalf
-                    property real gz: Math.floor(index / (root.voxelDimension * root.voxelDimension)) - voxelHalf
-                    property real radialXZ: Math.sqrt(gx*gx + gz*gz)
-                    property real distance3D: Math.sqrt(gx*gx + gy*gy + gz*gz)
-                    visible: root.activeScene === "Cube" ? true
-                        : root.activeScene === "Torus" ? Math.pow(radialXZ - 2.15, 2) + gy*gy <= 1.7
-                        : root.activeScene === "Cylinder" ? radialXZ <= 2.8
-                        : root.activeScene === "Cone" ? radialXZ <= (3 - gy) * 0.82 && gy >= -3
-                        : root.activeScene === "Black Hole" ? Math.abs(radialXZ - 2.3) <= 0.55 && Math.abs(gy) <= 0.5
-                        : root.activeScene === "Ocean" ? radialXZ <= 2.8 && Math.abs(gy) <= 0.5
-                        : root.activeScene === "Neuro Tunnel" ? Math.abs(Math.sqrt(gx*gx + gy*gy) - 2.35) <= 0.5
-                        : root.activeScene === "Asteroids" ? (index % 7 === 0 || index % 11 === 0) && distance3D > 1.8
-                        : distance3D >= 2.25 && distance3D <= 3.25
+                    property real gx: (modelData % root.voxelDimension) - voxelHalf
+                    property real gy: (Math.floor(modelData / root.voxelDimension) % root.voxelDimension) - voxelHalf
+                    property real gz: Math.floor(modelData / (root.voxelDimension * root.voxelDimension)) - voxelHalf
                     source: "#Cube"
-                    position: Qt.vector3d(gx * (root.voxelDimension === 5 ? 29 : 23), gy * (root.voxelDimension === 5 ? 29 : 23), gz * (root.voxelDimension === 5 ? 29 : 23))
-                    scale: Qt.vector3d(0.14,0.14,0.14) * appSettings.modelScale
-                    materials: PrincipledMaterial { baseColor: ((index + Math.floor(index / 7)) % 4 === 0) ? "#c7a6ff" : root.themeAccent; metalness: appSettings.sceneMetalness; roughness: appSettings.sceneRoughness; emissiveFactor: Qt.vector3d(0.08,0.12,0.24) }
+                    position: Qt.vector3d(gx * (29 - (root.voxelDimension - 5) * 3), gy * (29 - (root.voxelDimension - 5) * 3), gz * (29 - (root.voxelDimension - 5) * 3))
+                    scale: Qt.vector3d(0.14, 0.14, 0.14) * appSettings.modelScale
+                    materials: PrincipledMaterial {
+                        baseColor: ((modelData + Math.floor(modelData / 7)) % 4 === 0) ? "#c7a6ff" : root.themeAccent
+                        metalness: appSettings.sceneMetalness
+                        roughness: appSettings.sceneRoughness
+                        emissiveFactor: Qt.vector3d(0.08, 0.12, 0.24)
+                    }
                 }
             }
             Repeater3D {
