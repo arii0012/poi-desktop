@@ -1044,6 +1044,8 @@ ApplicationWindow {
                                 importedStatus: root.importedModelStatus
                                 importedError: root.importedModelError
                                 models: root.scenes
+                                cameraDistance: root.cameraDistance
+                                onCameraDistanceRequested: function(distance) { root.cameraDistance = distance }
                                 onModelSelected: function(modelName) { root.activeScene = modelName }
                                 onResetViewRequested: {
                                     root.viewerYawDelta = 0
