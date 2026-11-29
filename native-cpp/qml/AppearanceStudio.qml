@@ -6,7 +6,7 @@ Item {
     id: root
     property string language: "ru"
     property color accent: "#78a8ff"
-    property color surface: "#17243a"
+    property color surface: root.panelFill
     property color borderColor: "#344a69"
     property real themeRadius: appSettings.theme === "liquid-glass" ? Math.max(22, appSettings.cornerRadius)
         : appSettings.theme === "black-aura" ? Math.max(10, appSettings.cornerRadius * 0.78)
@@ -127,7 +127,7 @@ Item {
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 450
+                Layout.preferredHeight: 478
                 radius: 18
                 color: root.surface
                 border.color: root.borderColor
@@ -155,7 +155,7 @@ Item {
                             delegate: Rectangle {
                                 required property var modelData
                                 Layout.fillWidth: true; height: 34; radius: 10
-                                color: appSettings.theme === modelData.id ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.2) : "#17243a"
+                                color: appSettings.theme === modelData.id ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.2) : root.panelFill
                                 border.width: appSettings.theme === modelData.id ? 2 : 1
                                 border.color: appSettings.theme === modelData.id ? root.accent : root.borderColor
                                 Text { anchors.centerIn: parent; text: modelData.name; color: "#e8effb"; font.pixelSize: 10; font.bold: appSettings.theme === modelData.id }
@@ -172,10 +172,14 @@ Item {
                         }
                     }
                     Text { text: root.tr("СВОЙ ЦВЕТ АКЦЕНТА", "CUSTOM ACCENT COLOR"); color: "#dce7f8"; font.pixelSize: 10; font.bold: true }
-                    RowLayout {
+                    GridLayout {
                         Layout.fillWidth: true
-                        spacing: 14
+                        columns: width > 560 ? 2 : 1
+                        columnSpacing: 14
+                        rowSpacing: 12
                         Rectangle {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
                             Layout.preferredWidth: 250
                             Layout.preferredHeight: 126
                             radius: 12
@@ -216,6 +220,7 @@ Item {
                         }
                         ColumnLayout {
                             Layout.fillWidth: true
+                            Layout.minimumWidth: 0
                             spacing: 8
                             Text { text: root.tr("Оттенок", "Hue"); color: "#a9bad1"; font.pixelSize: 10 }
                             Rectangle {
