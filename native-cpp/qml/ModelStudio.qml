@@ -80,7 +80,7 @@ Item {
     }
     function resetViewer() {
         appSettings.modelViewerSettings = {
-            startAngle: -30, tilt: 14, environmentIntensity: 1.8,
+            startAngle: -30, rotationX: 0, rotationY: 0, rotationZ: 0, tilt: 14, environmentIntensity: 1.8,
             autoRotateDelay: 4.1, shadowOpacity: 0.7, offsetX: 0, offsetY: 0, offsetZ: 0,
             exposure: 2, autoRotateSpeed: 0.3, autoRotate: true, floating: true
         }
@@ -329,7 +329,7 @@ Item {
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 980
+                Layout.preferredHeight: 1190
                 radius: root.themeRadius; color: root.surface; border.color: root.borderColor
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 16; spacing: 9
@@ -407,6 +407,27 @@ Item {
                         Text { text: appSettings.modelViewerSettings.offsetZ.toFixed(2); color: root.accent; font.pixelSize: 10 }
                     }
                     Slider { Layout.fillWidth: true; from: -2; to: 2; value: appSettings.modelViewerSettings.offsetZ; onMoved: root.setViewerValue("offsetZ", value) }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("Поворот по X", "Rotation X"); color: "#cbd8eb"; font.pixelSize: 10 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: Math.round(appSettings.modelViewerSettings.rotationX) + "°"; color: root.accent; font.pixelSize: 10 }
+                    }
+                    Slider { Layout.fillWidth: true; from: -180; to: 180; stepSize: 1; value: appSettings.modelViewerSettings.rotationX; onMoved: root.setViewerValue("rotationX", value) }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("Поворот по Y", "Rotation Y"); color: "#cbd8eb"; font.pixelSize: 10 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: Math.round(appSettings.modelViewerSettings.rotationY) + "°"; color: root.accent; font.pixelSize: 10 }
+                    }
+                    Slider { Layout.fillWidth: true; from: -180; to: 180; stepSize: 1; value: appSettings.modelViewerSettings.rotationY; onMoved: root.setViewerValue("rotationY", value) }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.tr("Поворот по Z", "Rotation Z"); color: "#cbd8eb"; font.pixelSize: 10 }
+                        Item { Layout.fillWidth: true }
+                        Text { text: Math.round(appSettings.modelViewerSettings.rotationZ) + "°"; color: root.accent; font.pixelSize: 10 }
+                    }
+                    Slider { Layout.fillWidth: true; from: -180; to: 180; stepSize: 1; value: appSettings.modelViewerSettings.rotationZ; onMoved: root.setViewerValue("rotationZ", value) }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { text: root.tr("Задержка автоповорота", "Auto-rotate delay"); color: "#cbd8eb"; font.pixelSize: 10 }
