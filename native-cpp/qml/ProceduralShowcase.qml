@@ -123,20 +123,14 @@ Node {
             source: modelData.shape
             position: Qt.vector3d(modelData.x * 62, modelData.y * 62, modelData.z * 62)
             scale: Qt.vector3d(modelData.sx, modelData.sy, modelData.sz) * root.modelScale * 0.62
-            materials: [
-                root.lowQuality ? simpleMaterial : pbrMaterial
-            ]
-            DefaultMaterial {
-                id: simpleMaterial
-                diffuseColor: modelData.color
-                lighting: DefaultMaterial.FragmentLighting
-            }
+            materials: [pbrMaterial]
             PrincipledMaterial {
                 id: pbrMaterial
                 baseColor: modelData.color
+                lighting: root.lowQuality ? PrincipledMaterial.NoLighting : PrincipledMaterial.FragmentLighting
                 metalness: root.metalness
                 roughness: root.roughness
-                emissiveFactor: Qt.vector3d(0.10, 0.12, 0.16)
+                emissiveFactor: root.lowQuality ? Qt.vector3d(0, 0, 0) : Qt.vector3d(0.10, 0.12, 0.16)
             }
         }
     }
