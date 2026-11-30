@@ -299,7 +299,7 @@ Item {
                 }
             }
             Rectangle {
-                Layout.fillWidth: true; Layout.preferredHeight: 332
+                Layout.fillWidth: true; Layout.preferredHeight: 490
                 radius: root.themeRadius; color: root.surface; border.color: root.borderColor
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 16; spacing: 10
