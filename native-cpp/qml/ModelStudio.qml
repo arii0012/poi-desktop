@@ -335,6 +335,14 @@ Item {
                         PoidesterButton { Layout.fillWidth: true; text: root.tr("Сатин", "Satin"); accentColor: "#d3b9ff"; onClicked: root.applyMaterialPreset("satin") }
                         PoidesterButton { Layout.fillWidth: true; text: root.tr("Хром", "Chrome"); accentColor: "#e1e9f5"; onClicked: root.applyMaterialPreset("chrome") }
                     }
+                    Text {
+                        Layout.fillWidth: true
+                        text: root.tr("Пресеты управляют материалами процедурных объектов и примитивов. Импортированные GLB/glTF сохраняют материалы исходной модели.",
+                                      "Presets control procedural objects and primitives. Imported GLB/glTF files keep their source materials.")
+                        color: "#91a4c0"
+                        font.pixelSize: 9
+                        wrapMode: Text.WordWrap
+                    }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { visible: root.primitiveSelected; text: root.tr("Скорость вращения", "Rotation speed"); color: "#eaf1ff"; font.pixelSize: 10 }
