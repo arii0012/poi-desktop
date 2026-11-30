@@ -59,7 +59,7 @@ ComboBox {
             implicitHeight: contentHeight
             model: control.popup.visible ? control.delegateModel : null
             currentIndex: control.highlightedIndex
-            ScrollIndicator.vertical: ScrollIndicator { }
+            ScrollBar.vertical: PoidesterScrollBar { }
         }
         background: Rectangle {
             radius: 12

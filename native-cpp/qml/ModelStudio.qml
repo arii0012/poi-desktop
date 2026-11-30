@@ -85,6 +85,20 @@ Item {
             exposure: 2, autoRotateSpeed: 0.3, autoRotate: true, floating: true
         }
     }
+    function applyMaterialPreset(name) {
+        const presets = {
+            matte:   { metalness: 0.03, roughness: 0.94, light: 1.05 },
+            plastic: { metalness: 0.04, roughness: 0.28, light: 1.2 },
+            satin:   { metalness: 0.42, roughness: 0.38, light: 1.35 },
+            chrome:  { metalness: 0.96, roughness: 0.075, light: 1.75 }
+        }
+        const preset = presets[name]
+        if (!preset) return
+        appSettings.sceneMetalness = preset.metalness
+        appSettings.sceneRoughness = preset.roughness
+        appSettings.modelLightIntensity = preset.light
+    }
+
 
     Flickable {
         anchors.fill: parent
@@ -285,7 +299,7 @@ Item {
                 }
             }
             Rectangle {
-                Layout.fillWidth: true; Layout.preferredHeight: 246
+                Layout.fillWidth: true; Layout.preferredHeight: 332
                 radius: root.themeRadius; color: root.surface; border.color: root.borderColor
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 16; spacing: 10
@@ -310,6 +324,17 @@ Item {
                         Text { text: Math.round(appSettings.sceneRoughness * 100) + "%"; color: root.accent; font.pixelSize: 10 }
                     }
                     PoidesterSlider { visible: root.primitiveSelected; Layout.fillWidth: true; from: 0.02; to: 1; value: appSettings.sceneRoughness; onMoved: appSettings.sceneRoughness = value }
+                    Text { text: root.tr("ПРЕСЕТЫ МАТЕРИАЛА", "MATERIAL PRESETS"); color: "#91a4c0"; font.pixelSize: 9; font.bold: true; font.letterSpacing: 1 }
+                    GridLayout {
+                        Layout.fillWidth: true
+                        columns: 2
+                        rowSpacing: 7
+                        columnSpacing: 7
+                        PoidesterButton { Layout.fillWidth: true; text: root.tr("Матовый", "Matte"); accentColor: "#a9b5c8"; onClicked: root.applyMaterialPreset("matte") }
+                        PoidesterButton { Layout.fillWidth: true; text: root.tr("Пластик", "Plastic"); accentColor: "#6cbbff"; onClicked: root.applyMaterialPreset("plastic") }
+                        PoidesterButton { Layout.fillWidth: true; text: root.tr("Сатин", "Satin"); accentColor: "#d3b9ff"; onClicked: root.applyMaterialPreset("satin") }
+                        PoidesterButton { Layout.fillWidth: true; text: root.tr("Хром", "Chrome"); accentColor: "#e1e9f5"; onClicked: root.applyMaterialPreset("chrome") }
+                    }
                     RowLayout {
                         Layout.fillWidth: true
                         Text { visible: root.primitiveSelected; text: root.tr("Скорость вращения", "Rotation speed"); color: "#eaf1ff"; font.pixelSize: 10 }
