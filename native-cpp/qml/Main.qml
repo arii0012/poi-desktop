@@ -901,12 +901,17 @@ ApplicationWindow {
                     Item { Layout.fillWidth: true }
                     Repeater {
                         model: [{t:"—",a:0},{t:windowController.maximized?"❐":"□",a:1},{t:"×",a:2}]
-                        delegate: Rectangle {
+                        delegate: PoidesterToolButton {
                             required property var modelData
-                            width: 38; height: 34; radius: 9
-                            color: ctl.containsMouse ? (modelData.a===2?"#b83e55":"#29364d") : "transparent"
-                            Text { anchors.centerIn: parent; text: modelData.t; color: "#dce6f7"; font.pixelSize: 17 }
-                            MouseArea { id: ctl; anchors.fill: parent; hoverEnabled: true; onClicked: modelData.a===0?windowController.minimize():modelData.a===1?windowController.toggleMaximize():windowController.close() }
+                            width: 38
+                            height: 34
+                            text: modelData.t
+                            accentColor: modelData.a === 2 ? "#e45d77" : root.themeAccent
+                            onClicked: {
+                                if (modelData.a === 0) windowController.minimize()
+                                else if (modelData.a === 1) windowController.toggleMaximize()
+                                else windowController.close()
+                            }
                         }
                     }
                 }

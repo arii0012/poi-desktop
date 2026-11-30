@@ -174,7 +174,7 @@ Item {
                         color: root.previewColor
                         border.color: "#ffffff66"
                     }
-                    TextField {
+                    PoidesterTextField {
                         id: hexField
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
@@ -196,7 +196,7 @@ Item {
                     font.pixelSize: 9
                     wrapMode: Text.WordWrap
                 }
-                Button {
+                PoidesterButton {
                     Layout.fillWidth: true
                     text: root.tr("Применить цвет", "Apply color")
                     palette.button: root.accent

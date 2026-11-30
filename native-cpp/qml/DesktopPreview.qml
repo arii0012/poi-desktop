@@ -36,8 +36,8 @@ Item {
                     Text { text: root.tr("Дважды нажми на ярлык, чтобы открыть приложение. Список берётся из меню «Пуск».","Double-click a shortcut to launch it. Apps are discovered from the Windows Start Menu."); color: "#9badc8"; font.pixelSize: 10 }
                 }
                 Item { Layout.fillWidth: true }
-                Button { text: root.orbitMode ? root.tr("Сетка","Grid") : root.tr("Орбита 3D","3D orbit"); onClicked: root.orbitMode = !root.orbitMode }
-                Button { text: root.editMode ? root.tr("Готово","Done") : root.tr("Настроить значки","Configure icons"); onClicked: root.editMode = !root.editMode }
+                PoidesterButton { text: root.orbitMode ? root.tr("Сетка","Grid") : root.tr("Орбита 3D","3D orbit"); onClicked: root.orbitMode = !root.orbitMode }
+                PoidesterButton { text: root.editMode ? root.tr("Готово","Done") : root.tr("Настроить значки","Configure icons"); onClicked: root.editMode = !root.editMode }
             }
             Item {
                 Layout.fillWidth: true; Layout.fillHeight: true
@@ -156,8 +156,8 @@ Item {
                     Text { text: root.editMode ? root.tr("Нажимай на значки, чтобы скрыть или вернуть их в макет.","Click icons to hide or restore them in this preview.") : root.tr("Двойной щелчок запускает ярлык. Добавление на настоящий рабочий стол — только по кнопке ниже.","Double-click launches a shortcut. Adding it to the real desktop requires the button below."); color: "#91a4c0"; font.pixelSize: 10; wrapMode: Text.WordWrap }
                     Text { visible: root.shortcutStatus.length > 0; text: root.shortcutStatus; color: "#8ce0b4"; font.pixelSize: 9 }
                 }
-                Button { visible: root.selectedPath.length > 0 && !root.editMode && !root.selectedShortcutOnDesktop; text: root.tr("Добавить на рабочий стол","Add to Windows desktop"); onClicked: { const ok = systemIntegration.addDesktopShortcut(root.selectedPath); root.shortcutStatus = ok ? root.tr("Ярлык создан на рабочем столе Windows.","Shortcut created on the Windows desktop.") : root.tr("Не удалось создать ярлык или он уже существует.","Could not create shortcut or it already exists."); if (ok) root.selectedShortcutOnDesktop = true } }
-                Button { visible: root.selectedPath.length > 0 && !root.editMode && root.selectedShortcutOnDesktop; text: root.tr("Убрать","Remove"); onClicked: { const ok = systemIntegration.removeDesktopShortcut(root.selectedPath); root.shortcutStatus = ok ? root.tr("Ярлык poidester удалён.","poidester shortcut removed.") : root.tr("Нет ярлыка, созданного poidester.","No poidester-created shortcut found."); if (ok) root.selectedShortcutOnDesktop = false } }
+                PoidesterButton { visible: root.selectedPath.length > 0 && !root.editMode && !root.selectedShortcutOnDesktop; text: root.tr("Добавить на рабочий стол","Add to Windows desktop"); onClicked: { const ok = systemIntegration.addDesktopShortcut(root.selectedPath); root.shortcutStatus = ok ? root.tr("Ярлык создан на рабочем столе Windows.","Shortcut created on the Windows desktop.") : root.tr("Не удалось создать ярлык или он уже существует.","Could not create shortcut or it already exists."); if (ok) root.selectedShortcutOnDesktop = true } }
+                PoidesterButton { visible: root.selectedPath.length > 0 && !root.editMode && root.selectedShortcutOnDesktop; text: root.tr("Убрать","Remove"); onClicked: { const ok = systemIntegration.removeDesktopShortcut(root.selectedPath); root.shortcutStatus = ok ? root.tr("Ярлык poidester удалён.","poidester shortcut removed.") : root.tr("Нет ярлыка, созданного poidester.","No poidester-created shortcut found."); if (ok) root.selectedShortcutOnDesktop = false } }
                 Text { text: root.tr("Ярлыков: ","Shortcuts: ") + systemIntegration.desktopApplications.length; color: root.accent; font.pixelSize: 10; font.bold: true }
             }
         }

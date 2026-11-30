@@ -75,11 +75,11 @@ Item {
                 Text { text: root.toastTitle; color: "#f0f5ff"; font.pixelSize: 12; font.bold: true; Layout.fillWidth: true; elide: Text.ElideRight }
                 Text { text: root.toastMessage; color: "#a7b6cb"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.fillWidth: true; maximumLineCount: 2; elide: Text.ElideRight }
             }
-            ToolButton {
+            PoidesterButton {
                 text: root.tr("Открыть", "Open")
                 onClicked: { root.toastVisible = false; hideTimer.stop(); root.openRequested() }
             }
-            ToolButton {
+            PoidesterToolButton {
                 text: "×"
                 onClicked: { root.toastVisible = false; hideTimer.stop() }
             }
